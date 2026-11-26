@@ -16,6 +16,7 @@ These are the false-positive guards. A finding against any of them is a bug in t
 
 | Fixture | Covers |
 |---|---|
+| `clean_all_domains.usda` | Authored metadata, valid mesh, and bound preview material with zero findings across the three audits |
 | `static_mesh_clean.usda` | A wholly valid static mesh with matching extent, normals, and UVs |
 | `animated_points_valid.usda` | Valid deforming mesh; `points` authored only as time samples |
 | `animated_normals_primvars.usda` | Valid deforming mesh; points, normals, extent, and UVs all time-sampled only |
@@ -38,6 +39,7 @@ Some fixes cannot be pinned by a zero-findings assertion, because the pre-fix co
 | `static_mesh_out_of_range_indices.usda` | `out_of_range_face_vertex_indices` |
 | `static_mesh_missing_points.usda` | `missing_points` |
 | `assets_missing_texture.usda` | One missing authored asset (`./tex/absent.exr`) |
+| `material_unbound.usda` | One unused material with a valid surface graph |
 
 ## Supporting files
 
