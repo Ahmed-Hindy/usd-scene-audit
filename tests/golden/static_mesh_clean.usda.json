@@ -456,7 +456,8 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  },
  "scene_prefix": {
   "stage": "<fixtures>/static_mesh_clean.usda",
@@ -538,6 +539,7 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  }
 }

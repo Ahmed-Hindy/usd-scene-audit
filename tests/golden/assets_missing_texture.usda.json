@@ -308,7 +308,8 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  },
  "scene_prefix": {
   "stage": "<fixtures>/assets_missing_texture.usda",
@@ -401,6 +402,7 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  }
 }

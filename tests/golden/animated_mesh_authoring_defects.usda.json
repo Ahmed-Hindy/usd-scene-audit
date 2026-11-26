@@ -685,7 +685,8 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  },
  "scene_prefix": {
   "stage": "<fixtures>/animated_mesh_authoring_defects.usda",
@@ -767,6 +768,7 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  }
 }

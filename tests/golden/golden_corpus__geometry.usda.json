@@ -6622,7 +6622,8 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  },
  "scene_prefix": {
   "stage": "<fixtures>/golden_corpus/geometry.usda",
@@ -6747,6 +6748,7 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  }
 }

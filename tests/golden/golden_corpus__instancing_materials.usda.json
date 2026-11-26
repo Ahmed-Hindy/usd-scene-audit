@@ -6634,7 +6634,8 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  },
  "scene_prefix": {
   "stage": "<fixtures>/golden_corpus/instancing_materials.usda",
@@ -6893,6 +6894,7 @@
   "check_errors": {
    "count": 0,
    "examples": []
-  }
+  },
+  "structure_findings": []
  }
 }

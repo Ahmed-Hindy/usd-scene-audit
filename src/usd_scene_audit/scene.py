@@ -19,6 +19,7 @@ from usd_scene_audit.common import (
     add_example,
     prims_with_prototypes,
 )
+from usd_scene_audit.scene_structure import analyze_structure
 
 
 
@@ -814,6 +815,14 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None, *, _run: 
     inventory = scan_prims(stage, prims, report, prefix_style_re, findings)
     check_sibling_names(inventory, report["naming"], findings)
     check_material_bindings(stage, inventory, report["materials"], findings)
+    report["structure_findings"] = analyze_structure(stage, prims, used_layers, inventory.shown, error_log)
+    findings.extend(
+        Finding.create(
+            row["code"], "scene", row["prim_path"], data=row,
+            identity=relative_asset(row["layer"], stage_path) if "layer" in row else None,
+        )
+        for row in report["structure_findings"]
+    )
     with Ar.ResolverContextBinder(stage.GetPathResolverContext()):
         check_assets(used_layers, report["assets"], error_log, findings, stage_path)
 
