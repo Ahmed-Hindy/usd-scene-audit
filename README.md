@@ -134,6 +134,12 @@ Add spelling exemptions with repeated `--text-allow-term` arguments.
 
 Audits high-level scene composition, material bindings, material references, and broad naming counts. Prefix-style naming checks are disabled by default and the active naming policy is recorded in the JSON report.
 
+The `assets` report lists texture formats and counts missing and unverifiable
+textures. `<UDIM>` and `%04d` patterns resolve when a numeric tile file is
+found. Patterns with no verified tiles are counted as unverifiable. Gaps
+between the first and last verified tiles are informational because sparse
+UDIM layouts are valid.
+
 Authored asset references are resolved through USD's asset resolution layer (`Ar`), so package-relative paths into `.usdz` archives and paths served by a custom resolver are judged correctly. Each authored reference is classified as:
 
 - `resolved_asset_count`: the resolver found the asset.

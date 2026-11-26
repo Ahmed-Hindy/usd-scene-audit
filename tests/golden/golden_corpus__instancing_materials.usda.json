@@ -6617,7 +6617,18 @@
    "missing_authored_asset_count": 0,
    "missing_authored_assets": [],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
   },
   "check_errors": {
    "count": 0,
@@ -6864,7 +6875,18 @@
    "missing_authored_asset_count": 0,
    "missing_authored_assets": [],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
   },
   "check_errors": {
    "count": 0,

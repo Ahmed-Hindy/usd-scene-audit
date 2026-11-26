@@ -278,6 +278,40 @@
     "<fixtures>/golden_corpus/tex/beauty.####.exr (authored from 1 layer(s))",
     "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr (authored from 1 layer(s))",
     "s3://bucket/tex.exr (authored from 1 layer(s))"
+   ],
+   "authored_texture_count": 11,
+   "unique_texture_count": 10,
+   "missing_texture_count": 5,
+   "missing_textures": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "tex/search_path_only.exr"
+   ],
+   "unverifiable_texture_count": 3,
+   "unverifiable_textures": [
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr"
+   ],
+   "udim_set_count": 2,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 10
+   },
+   "texture_paths": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/color.<UDIM>.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/found.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr",
+    "tex/search_path_only.exr"
    ]
   },
   "check_errors": {
@@ -353,6 +387,40 @@
     "<fixtures>/golden_corpus/tex/beauty.####.exr (authored from 1 layer(s))",
     "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr (authored from 1 layer(s))",
     "s3://bucket/tex.exr (authored from 1 layer(s))"
+   ],
+   "authored_texture_count": 11,
+   "unique_texture_count": 10,
+   "missing_texture_count": 5,
+   "missing_textures": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "tex/search_path_only.exr"
+   ],
+   "unverifiable_texture_count": 3,
+   "unverifiable_textures": [
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr"
+   ],
+   "udim_set_count": 2,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 10
+   },
+   "texture_paths": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/color.<UDIM>.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/found.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr",
+    "tex/search_path_only.exr"
    ]
   },
   "check_errors": {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import time
 from collections import Counter, defaultdict
@@ -34,7 +35,8 @@ ASSET_URI_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]+://")
 
 # Asset paths that stand in for a family of files rather than one file. Their
 # existence cannot be decided by resolving the authored string.
-UDIM_TOKEN_PATTERN = re.compile(r"<UDIM>", re.IGNORECASE)
+UDIM_TOKEN_PATTERN = re.compile(r"<UDIM>|%0?4d", re.IGNORECASE)
+TEXTURE_EXTENSIONS = {".bmp", ".dds", ".exr", ".hdr", ".jpeg", ".jpg", ".png", ".tga", ".tif", ".tiff", ".tx"}
 
 # Frame-sequence tokens. Both alternatives are bounded deliberately:
 #   - "$F" needs a non-alphanumeric follower, so the Houdini-style "$F4" matches
@@ -188,36 +190,91 @@ def asset_identifier(layer: Sdf.Layer, asset_path: str) -> str:
     return Sdf.ComputeAssetPathRelativeToLayer(layer, asset_path)
 
 
-def classify_authored_asset(layer: Sdf.Layer, asset_path: str) -> tuple[str, str]:
+def local_udim_numbers(pattern_path: Path) -> set[int]:
+    """Read tile numbers from regular files matching the exact filename pattern."""
+    name_parts = UDIM_TOKEN_PATTERN.split(os.path.normcase(pattern_path.name))
+    if len(name_parts) == 1:
+        return set()
+    # Capture the token position, since unrelated parts of the name may contain
+    # numbers too. A repeated token must name the same tile.
+    filename_pattern = re.compile(
+        re.escape(name_parts[0])
+        + r"(?P<tile>[0-9]{4})"
+        + r"(?P=tile)".join(re.escape(part) for part in name_parts[1:])
+    )
+    numbers = set()
+    try:
+        for candidate in pattern_path.parent.iterdir():
+            match = filename_pattern.fullmatch(os.path.normcase(candidate.name))
+            if match and int(match["tile"]) >= 1001 and candidate.is_file():
+                numbers.add(int(match["tile"]))
+    except OSError:
+        # A resolver may still find files outside this directory or filesystem.
+        pass
+    return numbers
+
+
+def resolve_udim_numbers(layer: Sdf.Layer, asset_path: str, identifier: str) -> set[int]:
+    """Find numeric UDIM tiles using local discovery and Ar resolution."""
+    resolver = Ar.GetResolver()
+    candidates = {int(tile) for tile in UDIM_PROBE_TILES}
+    if not ASSET_URI_PATTERN.match(identifier) and not Ar.IsPackageRelativePath(identifier):
+        paths = [Path(identifier)]
+        if not paths[0].is_absolute() and not asset_path.startswith(("./", "../", ".\\", "..\\")):
+            # A bare path can name a sibling of its authoring layer or a file
+            # on the resolver search path. Confirm every candidate through Ar.
+            paths.append(Path(asset_identifier(layer, f"./{asset_path}")))
+            for context in resolver.GetCurrentContext().Get():
+                if isinstance(context, Ar.DefaultResolverContext):
+                    paths.extend(Path(directory) / identifier for directory in context.GetSearchPath())
+        for path in paths:
+            candidates.update(local_udim_numbers(path))
+
+    numbers = set()
+    for tile in sorted(candidates):
+        probe = UDIM_TOKEN_PATTERN.sub(str(tile), asset_path)
+        resolved = str(resolver.Resolve(asset_identifier(layer, probe)))
+        if resolved and (
+            ASSET_URI_PATTERN.match(resolved) or Ar.IsPackageRelativePath(resolved) or not Path(resolved).is_dir()
+        ):
+            numbers.add(tile)
+    return numbers
+
+
+def classify_asset(layer: Sdf.Layer, asset_path: str) -> tuple[str, str, set[int]]:
     """Classify an authored asset path as resolved, missing, or unverifiable.
 
     Resolution goes through ``Ar`` rather than ``os.path``, so package-relative
     paths into ``.usdz`` archives and paths served by a custom resolver are
-    judged correctly. ``os.path.exists`` reports both as missing.
+    judged correctly. Also return the numbers of any resolved UDIM tiles.
     """
     resolver = Ar.GetResolver()
     identifier = asset_identifier(layer, asset_path)
 
+    if UDIM_TOKEN_PATTERN.search(asset_path):
+        tiles = resolve_udim_numbers(layer, asset_path, identifier)
+        return ("resolved" if tiles else "unverifiable"), identifier, tiles
+
     if has_variable_tokens(asset_path):
-        # Substitute into the authored path and re-anchor, so a probe works for
-        # search paths as well as for explicitly relative paths.
-        for tile in UDIM_PROBE_TILES:
-            probe = UDIM_TOKEN_PATTERN.sub(tile, asset_path)
-            if probe != asset_path and resolver.Resolve(asset_identifier(layer, probe)):
-                return "resolved", identifier
-        return "unverifiable", identifier
+        return "unverifiable", identifier, set()
 
     if resolver.Resolve(identifier):
-        return "resolved", identifier
+        return "resolved", identifier, set()
 
     if ASSET_URI_PATTERN.match(asset_path):
         # No registered resolver claimed this scheme, so existence cannot be
         # decided locally. Calling it missing would be a guess, and a stage that
         # legitimately references cloud assets would report false findings on any
         # machine without the matching resolver plugin installed.
-        return "unverifiable", identifier
+        return "unverifiable", identifier, set()
 
-    return "missing", identifier
+    return "missing", identifier, set()
+
+
+def classify_authored_asset(layer: Sdf.Layer, asset_path: str) -> tuple[str, str]:
+    """Return the classification and resolver identifier of an authored asset."""
+    status, identifier, _tiles = classify_asset(layer, asset_path)
+    return status, identifier
 
 
 def is_expected_prefix_name(name: str, prefix_style_re: re.Pattern[str]) -> bool:
@@ -304,6 +361,17 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
             "missing_authored_assets": [],
             "unverifiable_asset_count": 0,
             "unverifiable_assets": [],
+            "authored_texture_count": 0,
+            "unique_texture_count": 0,
+            "missing_texture_count": 0,
+            "missing_textures": [],
+            "unverifiable_texture_count": 0,
+            "unverifiable_textures": [],
+            "udim_set_count": 0,
+            "udim_tile_coverage_gap_count": 0,
+            "udim_tile_coverage_gaps": [],
+            "texture_extensions": {},
+            "texture_paths": [],
         },
         "check_errors": {"count": 0, "examples": []},
         "elapsed_seconds": None,
@@ -463,10 +531,19 @@ def check_assets(used_layers: list[Sdf.Layer], assets_report: dict, error_log: C
     """Classify every authored asset path in the used layers as resolved, missing, or unverifiable."""
     missing_assets: dict[str, set[str]] = defaultdict(set)
     unverifiable_assets: dict[str, set[str]] = defaultdict(set)
+    textures: dict[str, str] = {}
+    udim_sets: dict[str, set[int]] = defaultdict(set)
     for layer in used_layers:
         for asset in authored_asset_paths(layer, error_log):
-            status, identifier = classify_authored_asset(layer, asset)
+            status, identifier, tiles = classify_asset(layer, asset)
             assets_report["authored_asset_count"] += 1
+            texture_path = Ar.SplitPackageRelativePathInner(asset)[1] if Ar.IsPackageRelativePath(asset) else asset
+            extension = Path(texture_path).suffix.lower()
+            if extension in TEXTURE_EXTENSIONS:
+                assets_report["authored_texture_count"] += 1
+                textures[identifier] = extension
+                if UDIM_TOKEN_PATTERN.search(asset):
+                    udim_sets[identifier].update(tiles)
             if status == "resolved":
                 assets_report["resolved_asset_count"] += 1
             elif status == "missing":
@@ -479,6 +556,21 @@ def check_assets(used_layers: list[Sdf.Layer], assets_report: dict, error_log: C
             add_example(assets_report[key], f"{asset} (authored from {len(layers)} layer(s))", limit=120)
     assets_report["missing_authored_asset_count"] = len(missing_assets)
     assets_report["unverifiable_asset_count"] = len(unverifiable_assets)
+    for key, found in (("missing", missing_assets), ("unverifiable", unverifiable_assets)):
+        matches = sorted(textures.keys() & found.keys())
+        assets_report[f"{key}_texture_count"] = len(matches)
+        assets_report[f"{key}_textures"] = matches[:120]
+    assets_report["unique_texture_count"] = len(textures)
+    assets_report["texture_paths"] = sorted(textures)
+    assets_report["texture_extensions"] = dict(sorted(Counter(textures.values()).items()))
+    assets_report["udim_set_count"] = len(udim_sets)
+    for identifier, tiles in sorted(udim_sets.items()):
+        if not tiles:
+            continue
+        gaps = sorted(set(range(min(tiles), max(tiles) + 1)) - tiles)
+        assets_report["udim_tile_coverage_gap_count"] += len(gaps)
+        for tile in gaps:
+            add_example(assets_report["udim_tile_coverage_gaps"], f"{identifier} (tile {tile})", max_items=120)
 
 
 def sorted_used_layers(stage: Usd.Stage) -> list[Sdf.Layer]:
@@ -509,7 +601,8 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None) -> dict:
     inventory = scan_prims(stage, prims, report, prefix_style_re)
     check_sibling_names(inventory, report["naming"])
     check_material_bindings(stage, inventory, report["materials"])
-    check_assets(used_layers, report["assets"], error_log)
+    with Ar.ResolverContextBinder(stage.GetPathResolverContext()):
+        check_assets(used_layers, report["assets"], error_log)
 
     report["prims"] = {
         "total": sum(inventory.type_counts.values()),

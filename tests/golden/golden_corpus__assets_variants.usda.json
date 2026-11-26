@@ -273,7 +273,33 @@
     "<fixtures>/golden_corpus/tex/sampled_missing.exr (authored from 1 layer(s))"
    ],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 6,
+   "unique_texture_count": 6,
+   "missing_texture_count": 5,
+   "missing_textures": [
+    "<fixtures>/golden_corpus/tex/array_missing.exr",
+    "<fixtures>/golden_corpus/tex/background_missing.exr",
+    "<fixtures>/golden_corpus/tex/hero_missing.exr",
+    "<fixtures>/golden_corpus/tex/nested_variant_missing.exr",
+    "<fixtures>/golden_corpus/tex/sampled_missing.exr"
+   ],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 6
+   },
+   "texture_paths": [
+    "<fixtures>/golden_corpus/tex/array_missing.exr",
+    "<fixtures>/golden_corpus/tex/background_missing.exr",
+    "<fixtures>/golden_corpus/tex/found.exr",
+    "<fixtures>/golden_corpus/tex/hero_missing.exr",
+    "<fixtures>/golden_corpus/tex/nested_variant_missing.exr",
+    "<fixtures>/golden_corpus/tex/sampled_missing.exr"
+   ]
   },
   "check_errors": {
    "count": 0,
@@ -345,7 +371,33 @@
     "<fixtures>/golden_corpus/tex/sampled_missing.exr (authored from 1 layer(s))"
    ],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 6,
+   "unique_texture_count": 6,
+   "missing_texture_count": 5,
+   "missing_textures": [
+    "<fixtures>/golden_corpus/tex/array_missing.exr",
+    "<fixtures>/golden_corpus/tex/background_missing.exr",
+    "<fixtures>/golden_corpus/tex/hero_missing.exr",
+    "<fixtures>/golden_corpus/tex/nested_variant_missing.exr",
+    "<fixtures>/golden_corpus/tex/sampled_missing.exr"
+   ],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 6
+   },
+   "texture_paths": [
+    "<fixtures>/golden_corpus/tex/array_missing.exr",
+    "<fixtures>/golden_corpus/tex/background_missing.exr",
+    "<fixtures>/golden_corpus/tex/found.exr",
+    "<fixtures>/golden_corpus/tex/hero_missing.exr",
+    "<fixtures>/golden_corpus/tex/nested_variant_missing.exr",
+    "<fixtures>/golden_corpus/tex/sampled_missing.exr"
+   ]
   },
   "check_errors": {
    "count": 0,

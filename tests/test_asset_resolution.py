@@ -42,6 +42,8 @@ def test_udim_texture_is_counted_as_resolved_via_tile_probe(stage_path) -> None:
 
     assert report["assets"]["resolved_asset_count"] >= 1
     assert report["assets"]["unverifiable_asset_count"] == 0
+    assert report["assets"]["authored_texture_count"] == 1
+    assert report["assets"]["texture_extensions"] == {".exr": 1}
 
 
 def test_udim_pattern_without_tiles_is_unverifiable_not_missing(tmp_path) -> None:
@@ -62,6 +64,48 @@ def test_udim_pattern_without_tiles_is_unverifiable_not_missing(tmp_path) -> Non
     assert report["assets"]["unverifiable_asset_count"] == 1
 
 
+@pytest.mark.parametrize("token", ["<UDIM>", "%04d"])
+def test_udim_tiles_match_literal_filename_parts_and_must_be_files(tmp_path, token) -> None:
+    """Only numeric files in the literal path establish tile coverage."""
+    textures = tmp_path / "tex[literal]"
+    textures.mkdir()
+    (textures / "albedo[red].preview.1989.png").touch()
+    (textures / "albedo[red].1001.1989.png").mkdir()
+    (textures / "albedo[red].10004.1989.png").touch()
+    (textures / "albedor.1002.1989.png").touch()
+    wrong_dir = tmp_path / "texl"
+    wrong_dir.mkdir()
+    (wrong_dir / "albedo[red].1002.1989.png").touch()
+
+    stage_path = tmp_path / "root.usda"
+    stage = Usd.Stage.CreateNew(str(stage_path))
+    prim = UsdGeom.Xform.Define(stage, "/World").GetPrim()
+    prim.CreateAttribute("userProperties:tex", Sdf.ValueTypeNames.Asset).Set(
+        Sdf.AssetPath(f"tex[literal]/albedo[red].{token}.1989.png")
+    )
+    stage.GetRootLayer().Save()
+
+    assets = scene.analyze(stage_path)["assets"]
+    assert assets["resolved_asset_count"] == 0
+    assert assets["unverifiable_asset_count"] == assets["unverifiable_texture_count"] == 1
+    assert assets["missing_authored_asset_count"] == assets["missing_texture_count"] == 0
+    assert assets["udim_set_count"] == 1
+
+    (textures / "albedo[red].1003.1989.png").touch()
+    (textures / "albedo[red].1005.1989.png").touch()
+    assets = scene.analyze(stage_path)["assets"]
+    assert assets["resolved_asset_count"] == 1
+    assert assets["unverifiable_texture_count"] == assets["missing_texture_count"] == 0
+    assert assets["udim_tile_coverage_gap_count"] == 1
+    assert assets["udim_tile_coverage_gaps"][0].endswith(" (tile 1004)")
+
+    (textures / "albedo[red].1001.1989.png").rmdir()
+    (textures / "albedo[red].1001.1989.png").touch()
+    assets = scene.analyze(stage_path)["assets"]
+    assert assets["resolved_asset_count"] == 1
+    assert assets["udim_tile_coverage_gap_count"] == 2
+
+
 # ------------------------------------------------------------------ missing
 
 
@@ -70,6 +114,7 @@ def test_genuinely_missing_texture_is_still_reported(stage_path) -> None:
     report = scene.analyze(stage_path("assets_missing_texture.usda"))
 
     assert report["assets"]["missing_authored_asset_count"] == 1
+    assert report["assets"]["missing_texture_count"] == 1
     assert "absent.exr" in missing_paths(report)
 
 
