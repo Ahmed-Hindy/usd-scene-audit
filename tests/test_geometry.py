@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-import pytest
+import os
+
 import numpy as np
+import pytest
 from pxr import Gf, Sdf, Usd, UsdGeom, Vt
 
 from usd_scene_audit import geometry
@@ -138,13 +140,19 @@ def test_validate_normals_handles_empty_authored_array() -> None:
     ]
 
 
-def test_face_geometry_engines_report_same_issues() -> None:
-    """NumPy and Numba face checks should agree on exact issue counts."""
+@pytest.fixture
+def numba_engine() -> str:
+    """Require the Numba backend in CI, where the extra is always installed."""
     try:
-        resolve_face_analysis_engine("numba")
-    except RuntimeError:
+        return resolve_face_analysis_engine("numba")
+    except RuntimeError as exc:
+        if os.environ.get("USD_AUDIT_REQUIRE_NUMBA") == "1":
+            pytest.fail(f"Numba extra is required: {exc}")
         pytest.skip("Numba extra is not installed")
 
+
+def test_face_geometry_engines_report_same_issues(numba_engine: str) -> None:
+    """NumPy and Numba face checks should agree on exact issue counts."""
     points = np.array(
         [
             [0.0, 0.0, 0.0],
@@ -159,21 +167,16 @@ def test_face_geometry_engines_report_same_issues() -> None:
     indices = np.array([0, 1, 2, 0, 1, 1, 3, 0, 3, 4], dtype=np.int64)
 
     numpy_issues, _ = analyze_face_geometry(counts, indices, points, 5, face_analysis_engine="numpy")
-    numba_issues, _ = analyze_face_geometry(counts, indices, points, 5, face_analysis_engine="numba")
+    numba_issues, _ = analyze_face_geometry(counts, indices, points, 5, face_analysis_engine=numba_engine)
 
     assert dict(numba_issues) == dict(numpy_issues)
     assert numba_issues["faces_with_repeated_vertices"] == 1
     assert numba_issues["zero_area_triangles"] == 2
 
 
-def test_auto_face_engine_uses_numba_when_available() -> None:
+def test_auto_face_engine_uses_numba_when_available(numba_engine: str) -> None:
     """Auto should use the faster real-stage face engine when the extra is installed."""
-    try:
-        resolve_face_analysis_engine("numba")
-    except RuntimeError:
-        pytest.skip("Numba extra is not installed")
-
-    assert resolve_face_analysis_engine("auto") == resolve_face_analysis_engine("numba")
+    assert resolve_face_analysis_engine("auto") == numba_engine
 
 
 def test_mesh_record_skips_deep_face_checks_when_index_lengths_mismatch() -> None:
