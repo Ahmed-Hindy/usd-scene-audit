@@ -18,9 +18,10 @@ from usd_scene_audit.common import (
     CheckErrorLog,
     add_example,
     normalized_path,
-    open_stage,
     prims_with_prototypes,
 )
+from usd_scene_audit.findings import Finding
+from usd_scene_audit.reporting import AuditRun, stage_audit
 from usd_scene_audit.naming_policy import load_naming_policy as load_naming_policy, validate_naming_policy
 
 
@@ -89,10 +90,11 @@ def new_report(stage_path: Path, stage: Usd.Stage, prims: list[Usd.Prim], prefix
     }
 
 
-def note_hierarchy(hierarchy: dict, key: str, example: str) -> None:
+def note_hierarchy(hierarchy: dict, key: str, example: str, note: NoteOddity) -> None:
     """Count a hierarchy finding and keep a bounded example."""
     hierarchy[f"{key}_count"] += 1
     add_example(hierarchy[f"{key}_examples"], example)
+    note(key, example)
 
 
 def valid_parent(prim: Usd.Prim) -> Usd.Prim | None:
@@ -196,36 +198,36 @@ def record_depth(hierarchy: dict, depth: int, norm_path: str) -> None:
         add_example(hierarchy["max_depth_examples"], norm_path, 10)
 
 
-def check_scope_and_chain(prim: Usd.Prim, name: str, norm_path: str, hierarchy: dict) -> None:
+def check_scope_and_chain(prim: Usd.Prim, name: str, norm_path: str, hierarchy: dict, note: NoteOddity) -> None:
     """Note empty or leaf Scopes and single-child chains that repeat the parent name."""
     children = list(prim.GetChildren())
     if prim.GetTypeName() == "Scope" and not children:
-        note_hierarchy(hierarchy, "leaf_scope", norm_path)
+        note_hierarchy(hierarchy, "leaf_scope", norm_path, note)
         if not prim.HasAuthoredReferences() and not prim.HasPayload():
-            note_hierarchy(hierarchy, "empty_scope", norm_path)
+            note_hierarchy(hierarchy, "empty_scope", norm_path, note)
 
     if len(children) == 1 and not prim.IsA(UsdGeom.Mesh) and not prim.IsA(UsdShade.Material):
         child_name = children[0].GetName()
         if child_name == name or child_name.startswith(name):
-            note_hierarchy(hierarchy, "single_child_chain", f"{norm_path} -> {child_name}")
+            note_hierarchy(hierarchy, "single_child_chain", f"{norm_path} -> {child_name}", note)
 
 
 def check_mesh_placement(
-    prim: Usd.Prim, name: str, norm_path: str, parent: Usd.Prim | None, depth: int, hierarchy: dict
+    prim: Usd.Prim, name: str, norm_path: str, parent: Usd.Prim | None, depth: int, hierarchy: dict, note: NoteOddity
 ) -> None:
     """Note meshes whose parent or depth suggests a hierarchy mistake."""
     parent_type = (parent.GetTypeName() if parent else "<none>") or "<untyped>"
     parent_types = hierarchy["mesh_parent_type_counts"]
     parent_types[parent_type] = parent_types.get(parent_type, 0) + 1
     if parent and parent.GetName() == name and parent.GetTypeName() == "Xform":
-        note_hierarchy(hierarchy, "xform_mesh_same_name", norm_path)
+        note_hierarchy(hierarchy, "xform_mesh_same_name", norm_path, note)
     if parent and parent.IsA(UsdGeom.Mesh):
-        note_hierarchy(hierarchy, "mesh_with_mesh_child", norm_path)
+        note_hierarchy(hierarchy, "mesh_with_mesh_child", norm_path, note)
     if "_COL" in name and depth >= 5:
-        note_hierarchy(hierarchy, "deep_collision_like_mesh", norm_path)
+        note_hierarchy(hierarchy, "deep_collision_like_mesh", norm_path, note)
 
 
-def check_prim(prim: Usd.Prim, report: dict, note: NoteOddity, prefix_style_re: re.Pattern[str] | None) -> None:
+def check_prim(prim: Usd.Prim, report: dict, note: NoteOddity, prefix_style_re: re.Pattern[str] | None, note_group: NoteOddity) -> None:
     """Run every per-prim naming and hierarchy check."""
     path = str(prim.GetPath())
     norm_path = normalized_path(path)
@@ -237,13 +239,15 @@ def check_prim(prim: Usd.Prim, report: dict, note: NoteOddity, prefix_style_re: 
     record_depth(hierarchy, depth, norm_path)
     check_name(name, parent.GetName() if parent else "", norm_path, note, prefix_style_re)
     if parent and parent.GetName() == name and not is_internal_generated(parent.GetName()):
-        note_hierarchy(hierarchy, "same_name_parent_child", norm_path)
-    check_scope_and_chain(prim, name, norm_path, hierarchy)
+        note_hierarchy(hierarchy, "same_name_parent_child", norm_path, note_group)
+    check_scope_and_chain(prim, name, norm_path, hierarchy, note_group)
     if prim.IsA(UsdGeom.Mesh):
-        check_mesh_placement(prim, name, norm_path, parent, depth, hierarchy)
+        check_mesh_placement(prim, name, norm_path, parent, depth, hierarchy, note_group)
 
 
-def sibling_oddities(parent_child_names: dict[str, list[str]], oddity_counts: Counter[str]) -> tuple[list, list]:
+def sibling_oddities(
+    parent_child_names: dict[str, list[str]], oddity_counts: Counter[str], findings: list[Finding], run: AuditRun,
+) -> tuple[list, list]:
     """Return (duplicate sibling examples, case collision examples), counting every group.
 
     These two counts are one per colliding sibling group, not one per prim
@@ -256,20 +260,29 @@ def sibling_oddities(parent_child_names: dict[str, list[str]], oddity_counts: Co
         by_lower: dict[str, set[str]] = defaultdict(set)
         for child_name in child_names:
             by_lower[child_name.lower()].add(child_name)
-        for variants in by_lower.values():
+        for key, variants in by_lower.items():
             if len(variants) > 1:
                 oddity_counts["case_collision_names"] += 1
+                findings.append(Finding.create(
+                    "case_collision_names", "names", run.paths.stable(parent_path),
+                    identity=key, data={"names": sorted(variants)},
+                ))
                 if len(case_collision_examples) < MAX_EXAMPLES:
                     case_collision_examples.append(f"{normalized_path(parent_path)}: {', '.join(sorted(variants))}")
         # Sdf/Usd disallows true duplicate siblings, but keep the check for completeness.
         for child_name, count in Counter(child_names).items():
             if count > 1:
                 oddity_counts["duplicate_sibling_names"] += 1
+                findings.append(Finding.create(
+                    "duplicate_sibling_names", "names", run.paths.stable(parent_path),
+                    identity=child_name, data={"name": child_name, "siblings": count},
+                ))
                 if len(duplicate_sibling_examples) < MAX_EXAMPLES:
                     duplicate_sibling_examples.append(f"{normalized_path(parent_path)}/{child_name} x{count}")
     return duplicate_sibling_examples, case_collision_examples
 
 
+@stage_audit
 def analyze(
     stage_path: Path,
     prefix_style_pattern: str | None = None,
@@ -278,6 +291,7 @@ def analyze(
     text_lint: bool = False,
     text_allowed_terms: set[str] | None = None,
     on_finding: ReportFinding | None = None,
+    _run: AuditRun,
 ) -> dict:
     """Audit names and hierarchy while ignoring material reference resolution."""
     started = time.perf_counter()
@@ -293,9 +307,9 @@ def analyze(
         term.casefold() for term in (*policy.get("allowed_text_terms", ()), *(text_allowed_terms or ()))
     }
     replacements = {key.casefold(): value for key, value in policy.get("text_replacements", {}).items()}
-    stage = open_stage(stage_path)
+    stage = _run.stage
 
-    prims, _prototype_count = prims_with_prototypes(stage)
+    prims, _prototype_count = _run.inventory or prims_with_prototypes(stage)
     report = new_report(stage_path, stage, prims, prefix_style_pattern)
     if naming_policy is not None:
         report["naming_policy"]["convention"] = policy
@@ -307,6 +321,7 @@ def analyze(
     name_counts: Counter[str] = Counter()
     oddity_counts: Counter[str] = Counter()
     parent_child_names: dict[str, list[str]] = defaultdict(list)
+    findings: list[Finding] = []
 
     for prim in prims:
         name = prim.GetName()
@@ -318,20 +333,25 @@ def analyze(
         if is_internal_generated(name):
             continue
 
+        path = _run.paths.stable(str(prim.GetPath()))
         norm_path = normalized_path(str(prim.GetPath()))
 
-        def note(key: str, value: str, path: str = norm_path) -> None:
+        def note(key: str, value: str) -> None:
             note_oddity(report, oddity_counts, key, value)
+            findings.append(Finding.create(key, "names", path, data={"example": value}))
             if on_finding is not None:
-                on_finding(key, path, value)
+                on_finding(key, norm_path, value)
 
-        check_prim(prim, report, note, None if prim.GetTypeName() in exempt_types else prefix_style_re)
+        def note_group(key: str, value: str) -> None:
+            findings.append(Finding.create(key, "names", path, data={"example": value}))
+
+        check_prim(prim, report, note, None if prim.GetTypeName() in exempt_types else prefix_style_re, note_group)
         if policy:
             check_convention(prim, norm_path, note, policy)
         if text_lint:
             check_metadata_text(prim, norm_path, note, allowed_terms, replacements)
 
-    duplicate_sibling_examples, case_collision_examples = sibling_oddities(parent_child_names, oddity_counts)
+    duplicate_sibling_examples, case_collision_examples = sibling_oddities(parent_child_names, oddity_counts, findings, _run)
     report["name_oddities"]["duplicate_sibling_names"] = duplicate_sibling_examples
     report["name_oddities"]["case_collision_names"] = case_collision_examples
     report["name_oddity_counts"] = dict(oddity_counts)
@@ -343,6 +363,7 @@ def analyze(
     }
     report["name_oddities"] = dict(report["name_oddities"])
     report["check_errors"] = error_log.as_report()
+    report["_findings"] = [finding.as_report() for finding in findings]
     report["elapsed_seconds"] = round(time.perf_counter() - started, 3)
     return report
 

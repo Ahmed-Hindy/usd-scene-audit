@@ -27,9 +27,11 @@ from usd_scene_audit.common import (
     PrototypePaths as PrototypePaths,
     add_example,
     normalized_path,
-    open_stage,
     prims_with_prototypes,
 )
+
+from usd_scene_audit.findings import ISSUE_WEIGHTS, SERIOUS_ISSUE_NAMES, Finding
+from usd_scene_audit.reporting import AuditRun, record_check_failures, stage_audit
 
 FACE_CHUNK_SIZE = 100_000
 FACE_ANALYSIS_ENGINES = ("auto", "numpy", "numba")
@@ -1487,77 +1489,6 @@ def mesh_record(
     }
 
 
-ISSUE_WEIGHTS = {
-    "missing_points": 1000,
-    "missing_face_vertex_counts": 1000,
-    "missing_face_vertex_indices": 1000,
-    "points_wrong_type": 1000,
-    "face_vertex_counts_wrong_type": 1000,
-    "face_vertex_indices_wrong_type": 1000,
-    "face_vertex_count_index_length_mismatch": 800,
-    "negative_face_vertex_indices": 500,
-    "out_of_range_face_vertex_indices": 500,
-    "non_finite_points": 500,
-    "empty_points": 300,
-    "empty_or_negative_faces": 250,
-    "one_or_two_vertex_faces": 100,
-    "faces_with_repeated_vertices": 50,
-    "zero_area_triangles": 20,
-    "crease_index_count_mismatch": 800,
-    "crease_length_too_short": 250,
-    "crease_sharpness_count_mismatch": 100,
-    "crease_index_out_of_range": 500,
-    "corner_sharpness_count_mismatch": 100,
-    "corner_index_out_of_range": 500,
-    "hole_index_out_of_range": 500,
-    "geom_subset_index_out_of_range": 500,
-    "geom_subset_indices_wrong_type": 500,
-    "subdivision_attribute_wrong_type": 500,
-    "geom_subset_invalid_family": 100,
-    "invalid_subdivision_scheme": 100,
-    "primvar_length_mismatch": 100,
-    "primvar_element_size_mismatch": 100,
-    "primvar_index_out_of_range": 100,
-    "normals_length_mismatch": 50,
-    "normals_wrong_type": 100,
-    "authored_extent_mismatch": 10,
-    "extent_wrong_type": 10,
-    "negative_transform_determinant": 5,
-    "near_zero_transform_determinant": 100,
-}
-
-SERIOUS_ISSUE_NAMES = frozenset(
-    {
-        "missing_points",
-        "missing_face_vertex_counts",
-        "missing_face_vertex_indices",
-        "points_wrong_type",
-        "face_vertex_counts_wrong_type",
-        "face_vertex_indices_wrong_type",
-        "face_vertex_count_index_length_mismatch",
-        "negative_face_vertex_indices",
-        "out_of_range_face_vertex_indices",
-        "non_finite_points",
-        "empty_points",
-        "empty_or_negative_faces",
-        "one_or_two_vertex_faces",
-        "crease_index_count_mismatch",
-        "crease_length_too_short",
-        "crease_sharpness_count_mismatch",
-        "crease_index_out_of_range",
-        "corner_sharpness_count_mismatch",
-        "corner_index_out_of_range",
-        "hole_index_out_of_range",
-        "geom_subset_index_out_of_range",
-        "geom_subset_indices_wrong_type",
-        "subdivision_attribute_wrong_type",
-        "geom_subset_invalid_family",
-        "invalid_subdivision_scheme",
-        "primvar_index_out_of_range",
-        "near_zero_transform_determinant",
-    }
-)
-
 LIKELY_BENIGN_COLLISION_ISSUES = frozenset(
     {"faces_with_repeated_vertices", "zero_area_triangles", "authored_extent_mismatch"}
 )
@@ -1681,6 +1612,7 @@ def summarize_records(records: list[dict[str, Any]]) -> dict[str, Any]:
     "mesh_cache_mode",
     "frame",
 )
+@stage_audit
 def analyze(
     stage_path: Path,
     *,
@@ -1691,6 +1623,7 @@ def analyze(
     audit_mode: str = DEFAULT_AUDIT_MODE,
     mesh_cache_mode: str = DEFAULT_MESH_CACHE_MODE,
     frame: float | None = None,
+    _run: AuditRun,
 ) -> dict[str, Any]:
     """Analyze all meshes in a USD stage and its prototypes.
 
@@ -1699,7 +1632,7 @@ def analyze(
     options still work for one release, with a DeprecationWarning.
     """
     started = time.perf_counter()
-    phase_timer = PhaseTimer()
+    phase_timer = _run.timer
     settings = MeshCheckSettings(
         zero_area_epsilon=zero_area_epsilon,
         huge_coord_threshold=huge_coord_threshold,
@@ -1711,14 +1644,13 @@ def analyze(
         raise ValueError(f"Unsupported mesh cache mode: {mesh_cache_mode}")
     face_cache = FaceAnalysisCache(enabled=mesh_cache_mode == "face-hash")
     error_log = CheckErrorLog()
-    with phase_timer.phase("stage.open"):
-        stage = open_stage(stage_path)
+    stage = _run.stage
 
     time_code = resolve_time_code(frame, stage)
     with phase_timer.phase("stage.traverse"):
-        prims, prototype_count = prims_with_prototypes(stage)
+        prims, prototype_count = _run.inventory or prims_with_prototypes(stage)
         mesh_prims = [prim for prim in prims if prim.IsA(UsdGeom.Mesh)]
-        prototype_paths = PrototypePaths(stage)
+        prototype_paths = _run.paths
 
     records = audit_meshes(
         mesh_prims,
@@ -1730,8 +1662,16 @@ def analyze(
         prototype_paths=prototype_paths,
     )
     summary = summarize_records(records)
+    findings = record_check_failures(error_log.failures)
+    findings.extend(
+        Finding.create(code, "geometry", record["path"], count=count, data={
+            "category": record["category"], "details": record["details"].get(code, []),
+        })
+        for record in records for code, count in record["issues"].items()
+    )
 
     return {
+        "_findings": [finding.as_report() for finding in findings],
         "stage": str(stage_path),
         "default_prim": str(stage.GetDefaultPrim().GetPath()) if stage.GetDefaultPrim() else None,
         "prototype_count": prototype_count,

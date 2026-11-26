@@ -73,20 +73,16 @@ class CheckErrorLog:
 
     def __init__(self, limit: int = 40) -> None:
         self.entries: list[dict[str, str]] = []
+        self.failures: list[dict[str, str]] = []
         self.count = 0
         self.limit = limit
 
     def record(self, check: str, subject: str, error: BaseException) -> None:
         """Record one failed check, keeping the example list bounded."""
         self.count += 1
-        if len(self.entries) < self.limit:
-            self.entries.append(
-                {
-                    "check": check,
-                    "subject": subject,
-                    "error": f"{type(error).__name__}: {error}",
-                }
-            )
+        row = {"check": check, "subject": subject, "error": f"{type(error).__name__}: {error}"}
+        self.failures.append(row)
+        add_example(self.entries, row, self.limit)
 
     def as_report(self) -> dict[str, Any]:
         """Return a JSON-friendly summary of failed checks."""
