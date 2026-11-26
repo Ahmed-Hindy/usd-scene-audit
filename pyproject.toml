@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=2.0",
+    "tomli>=2.0 ; python_full_version < '3.11'",
     "usd-core>=25.5",
 ]
 
