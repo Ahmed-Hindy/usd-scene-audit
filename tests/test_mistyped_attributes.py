@@ -187,10 +187,10 @@ def test_mesh_that_escapes_every_phase_guard_is_counted_unaudited(tmp_path: Path
     _two_triangle_stage(path)
     real_classify = geometry.classify_mesh
 
-    def explode_on_bad(mesh_path, name):
+    def explode_on_bad(mesh_path, name, categories):
         if name == "Bad":
             raise RuntimeError("classification failed")
-        return real_classify(mesh_path, name)
+        return real_classify(mesh_path, name, categories)
 
     monkeypatch.setattr(geometry, "classify_mesh", explode_on_bad)
 
