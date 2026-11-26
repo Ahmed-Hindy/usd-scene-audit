@@ -37,11 +37,18 @@ uv run usd-geometry-audit scene.usd --frame 1001
 
 Reports record `requested_frame` (the value passed, or `null`) and `time_code` (the numeric frame evaluated, or `"earliest"`/`"default"`), so a report states which moment in time it describes.
 
-### What a single-frame audit can and cannot find
+### Comparing time samples
 
-Each audit evaluates one time code, so a defect is found only if it is present at that time code. A defect at a *specific* frame is reachable by auditing that frame: `--frame 5` finds a point that goes non-finite at frame 5.
+```bash
+uv run usd-geometry-audit scene.usd --time-samples attribute --max-samples 100
+uv run usd-geometry-audit scene.usd --time-samples stage-range --max-samples 24
+```
 
-What a single-frame audit cannot establish is that a value *changed* between frames — for example that a point count is 3 at one frame and 1 at another while `faceVertexIndices` stays static. That requires comparing samples, which needs a sampling pass. `tests/fixtures/animated_topology_change.usda` captures that case and is the regression target for adding time-sampled checks.
+The default audit runs at one time code. Enable `--time-samples attribute` to check the authored point, topology, and extent sample times. Use `stage-range` for one-time-code increments starting at the authored stage start, including the end. A stage without an authored range uses the attribute sample times.
+
+`--max-samples` caps the evaluations per mesh. The audit spreads selected samples across the range and includes both endpoints when the budget allows. Defects at unsampled times can be missed. The JSON report records the options under `time_sampling` and the cost under `phase_timings["mesh.time_samples"]`.
+
+The sampling pass detects non-finite points, point counts changing against unchanged topology, changes in the face topology, animated points exceeding a static extent, and authored samples outside the stage range. It also warns when the largest point displacement between samples with the same topology exceeds `--max-displacement-ratio` times the earlier bounding-box diagonal. The default ratio is 10.
 
 ## Mesh Categories
 

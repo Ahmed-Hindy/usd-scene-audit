@@ -45,6 +45,7 @@ FACE_CHUNK_SIZE = 100_000
 FACE_ANALYSIS_ENGINES = ("auto", "numpy", "numba")
 AUDIT_MODES = ("fast", "standard", "exhaustive")
 MESH_CACHE_MODES = ("off", "face-hash")
+TIME_SAMPLE_MODES = ("none", "stage-range", "attribute")
 
 # Defaults shared by analyze() and the CLI, so a library call with no options
 # audits exactly like the command with no flags.
@@ -54,6 +55,8 @@ DEFAULT_EXTENT_TOLERANCE = 1e-4
 DEFAULT_GEOMETRY_ENGINE = "auto"
 DEFAULT_AUDIT_MODE = "exhaustive"
 DEFAULT_MESH_CACHE_MODE = "off"
+DEFAULT_MAX_SAMPLES = 100
+DEFAULT_MAX_DISPLACEMENT_RATIO = 10.0
 _NUMBA_FACE_KERNEL = None
 _NUMBA_IMPORT_ERROR: Exception | None = None
 
@@ -1200,13 +1203,20 @@ class MeshCheckSettings:
     extent_tolerance: float = DEFAULT_EXTENT_TOLERANCE
     face_analysis_engine: str = "numpy"
     audit_mode: str = DEFAULT_AUDIT_MODE
+    time_samples: str = "none"
+    max_samples: int = DEFAULT_MAX_SAMPLES
+    max_displacement_ratio: float = DEFAULT_MAX_DISPLACEMENT_RATIO
     mesh_categories: MeshCategoryPatterns = DEFAULT_MESH_CATEGORIES
 
     def __post_init__(self) -> None:
-        for name in ("zero_area_epsilon", "huge_coord_threshold", "extent_tolerance"):
+        for name in ("zero_area_epsilon", "huge_coord_threshold", "extent_tolerance", "max_displacement_ratio"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a finite, non-negative number, got {value!r}")
+        if self.time_samples not in TIME_SAMPLE_MODES:
+            raise ValueError(f"Unsupported time sample mode: {self.time_samples}")
+        if type(self.max_samples) is not int or self.max_samples < 1:
+            raise ValueError("max_samples must be a positive integer")
         if self.audit_mode not in AUDIT_MODES:
             raise ValueError(f"Unsupported audit mode: {self.audit_mode}")
         if self.face_analysis_engine not in ("numpy", "numba"):
@@ -1291,6 +1301,113 @@ def point_issues(points_np, huge_coord_threshold: float) -> tuple[Counter[str], 
             for i in range(min(10, huge_positions.size))
         ]
     return issues, details
+
+
+def evenly_spaced_sample_indices(count: int, limit: int) -> range | list[int]:
+    """Choose a bounded deterministic subset, including both endpoints when possible."""
+    if count <= limit:
+        return range(count)
+    if limit == 1:
+        return [0]
+    return [index * (count - 1) // (limit - 1) for index in range(limit)]
+
+
+def sampled_mesh_issues(mesh: UsdGeom.Mesh, settings: MeshCheckSettings):
+    """Check selected times for point corruption, topology changes, and suspect motion."""
+    points_attr = mesh.GetPointsAttr()
+    counts_attr = mesh.GetFaceVertexCountsAttr()
+    indices_attr = mesh.GetFaceVertexIndicesAttr()
+    topology_varies = counts_attr.ValueMightBeTimeVarying() or indices_attr.ValueMightBeTimeVarying()
+    extent_attr = mesh.GetExtentAttr()
+    authored_times = Usd.Attribute.GetUnionedTimeSamples([points_attr, counts_attr, indices_attr, extent_attr])
+    if not authored_times:
+        return
+
+    stage = mesh.GetPrim().GetStage()
+    has_stage_range = stage.HasAuthoredTimeCodeRange()
+    start = stage.GetStartTimeCode()
+    end = stage.GetEndTimeCode()
+    valid_stage_range = has_stage_range and math.isfinite(end - start) and end >= start
+    if valid_stage_range and (authored_times[0] < start or authored_times[-1] > end):
+        yield {
+            "issue": "geometry_samples_outside_stage_range",
+            "stage_range": [start, end],
+            "authored_sample_range": [authored_times[0], authored_times[-1]],
+        }
+
+    if settings.time_samples == "stage-range" and valid_stage_range:
+        offsets = evenly_spaced_sample_indices(math.ceil(end - start) + 1, settings.max_samples)
+        samples = (min(start + offset, end) for offset in offsets)
+    else:
+        selection = evenly_spaced_sample_indices(len(authored_times), settings.max_samples)
+        samples = (authored_times[index] for index in selection)
+
+    static_extent = None
+    if points_attr.ValueMightBeTimeVarying() and extent_attr.HasAuthoredValueOpinion():
+        if not extent_attr.ValueMightBeTimeVarying():
+            static_extent, _ = read_extent(mesh, Usd.TimeCode.EarliestTime())
+
+    previous_time = None
+    previous_count = None
+    previous_points = None
+    previous_topology = None
+    for sample in samples:
+        time_code = Usd.TimeCode(sample)
+        points, _ = shaped_array(points_attr.Get(time_code), 3)
+        if points is None:
+            continue
+        topology = (counts_attr.Get(time_code), indices_attr.Get(time_code)) if topology_varies else None
+        topology_changed = previous_time is not None and previous_topology != topology
+        if topology_changed:
+            yield {"issue": "animated_topology_change", "previous_time": previous_time, "time": sample}
+        if previous_count is not None and len(points) != previous_count and not topology_changed:
+            yield {
+                "issue": "animated_point_count_change",
+                "previous_time": previous_time,
+                "time": sample,
+                "previous_count": previous_count,
+                "point_count": len(points),
+            }
+
+        finite_points = None
+        if points.size:
+            finite = np.isfinite(points).all(axis=1)
+            if not finite.all():
+                bad = np.flatnonzero(~finite)
+                yield {
+                    "issue": "animated_non_finite_points",
+                    "time": sample,
+                    "count": int(bad.size),
+                    "bad_point_examples": bad[:10].tolist(),
+                }
+            else:
+                finite_points = points
+
+        if finite_points is not None and static_extent is not None:
+            low, high = static_extent
+            if (points.min(axis=0) < np.asarray(low) - settings.extent_tolerance).any() or (
+                points.max(axis=0) > np.asarray(high) + settings.extent_tolerance
+            ).any():
+                yield {"issue": "animated_points_outside_static_extent", "time": sample}
+        if not topology_changed and previous_points is not None and finite_points is not None:
+            if len(previous_points) == len(finite_points):
+                previous_span = previous_points.max(axis=0).astype(np.float64) - previous_points.min(axis=0)
+                diagonal = float(np.linalg.norm(previous_span))
+                if diagonal > 0:
+                    distance = np.linalg.norm(finite_points.astype(np.float64) - previous_points, axis=1)
+                    ratio = float(distance.max()) / diagonal
+                    if ratio > settings.max_displacement_ratio:
+                        yield {
+                            "issue": "animated_large_point_displacement",
+                            "previous_time": previous_time,
+                            "time": sample,
+                            "max_displacement_ratio": ratio,
+                        }
+
+        previous_time = sample
+        previous_count = len(points)
+        previous_points = finite_points
+        previous_topology = topology
 
 
 def extent_issues(mesh: UsdGeom.Mesh, time_code: Usd.TimeCode, bounds, extent_tolerance: float):
@@ -1440,11 +1557,11 @@ def mesh_record(
     with phase_timer.phase("mesh.subdivision"), recorded_failure("subdivision", path, error_log):
         for finding in validate_subdivision(mesh, known_point_count, known_face_count, time_code):
             issues[finding["issue"]] += 1
-            add_example(details, finding["issue"], finding, 10)
+            add_example(details.setdefault(finding["issue"], []), finding, 10)
     with phase_timer.phase("mesh.geom_subsets"), recorded_failure("geom_subsets", path, error_log):
         for finding in validate_geom_subsets(mesh, known_point_count, known_face_count, time_code, path):
             issues[finding["issue"]] += 1
-            add_example(details, finding["issue"], finding, 10)
+            add_example(details.setdefault(finding["issue"], []), finding, 10)
 
     bounds = None
     with phase_timer.phase("mesh.bounds_extent"), recorded_failure("bounds_extent", path, error_log):
@@ -1468,6 +1585,12 @@ def mesh_record(
             ):
                 issues[primvar_issue["issue"]] += 1
                 add_example(details.setdefault(primvar_issue["issue"], []), primvar_issue, 10)
+
+    if settings.time_samples != "none":
+        with phase_timer.phase("mesh.time_samples"), recorded_failure("time_samples", path, error_log):
+            for finding in sampled_mesh_issues(mesh, settings):
+                issues[finding["issue"]] += 1
+                add_example(details.setdefault(finding["issue"], []), finding, 10)
 
     with phase_timer.phase("mesh.transforms"):
         determinant = transform_determinant(prim, xform_cache, error_log, subject=path)
@@ -1624,6 +1747,9 @@ def analyze(
     audit_mode: str = DEFAULT_AUDIT_MODE,
     mesh_cache_mode: str = DEFAULT_MESH_CACHE_MODE,
     frame: float | None = None,
+    time_samples: str = "none",
+    max_samples: int = DEFAULT_MAX_SAMPLES,
+    max_displacement_ratio: float = DEFAULT_MAX_DISPLACEMENT_RATIO,
     naming_policy: dict | None = None,
     _run: AuditRun,
 ) -> dict[str, Any]:
@@ -1641,6 +1767,9 @@ def analyze(
         extent_tolerance=extent_tolerance,
         face_analysis_engine=resolve_face_analysis_engine(geometry_engine),
         audit_mode=audit_mode,
+        time_samples=time_samples,
+        max_samples=max_samples,
+        max_displacement_ratio=max_displacement_ratio,
         mesh_categories=compile_mesh_categories(
             validate_naming_policy(naming_policy) if naming_policy is not None else {}
         ),
@@ -1691,6 +1820,15 @@ def analyze(
         "geometry_engine": geometry_engine,
         "face_analysis_engine": settings.face_analysis_engine,
         "requested_frame": frame,
+        **(
+            {"time_sampling": {
+                "mode": time_samples,
+                "max_samples": max_samples,
+                "max_displacement_ratio": max_displacement_ratio,
+            }}
+            if time_samples != "none"
+            else {}
+        ),
         "time_code": describe_time_code(time_code),
         "mesh_cache": face_cache.stats(),
         "summary_counts": summary["summary_counts"],
@@ -1772,7 +1910,23 @@ def main() -> None:
             "default value for static geometry."
         ),
     )
+    parser.add_argument(
+        "--time-samples", choices=TIME_SAMPLE_MODES, default="none",
+        help="Audit authored attribute times or sample the stage range in addition to the selected frame.",
+    )
+    parser.add_argument(
+        "--max-samples", type=int, default=DEFAULT_MAX_SAMPLES,
+        help="Maximum time samples evaluated per mesh when time sampling is enabled.",
+    )
+    parser.add_argument(
+        "--max-displacement-ratio", type=float, default=DEFAULT_MAX_DISPLACEMENT_RATIO,
+        help="Warn when displacement between samples exceeds this many earlier bounding-box diagonals.",
+    )
     args = parser.parse_args()
+    if args.max_samples < 1:
+        parser.error("--max-samples must be a positive integer")
+    if not math.isfinite(args.max_displacement_ratio) or args.max_displacement_ratio < 0:
+        parser.error("--max-displacement-ratio must be a finite, non-negative number")
 
     try:
         naming_policy = {"naming_policy": load_naming_policy(args.naming_policy)} if args.naming_policy else {}
@@ -1787,6 +1941,9 @@ def main() -> None:
         audit_mode=args.audit_mode,
         mesh_cache_mode=args.mesh_cache,
         frame=args.frame,
+        time_samples=args.time_samples,
+        max_samples=args.max_samples,
+        max_displacement_ratio=args.max_displacement_ratio,
         **naming_policy,
     )
     if args.json_out:
