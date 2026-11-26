@@ -429,16 +429,6 @@ def expected_primvar_length(
     return None
 
 
-def attr_length(value) -> int:
-    """Return length for array-like values, or zero for absent scalars."""
-    if value is None:
-        return 0
-    try:
-        return len(value)
-    except TypeError:
-        return 1
-
-
 def issue_details(details: dict[str, Any], key: str, value: Any, limit: int = 10) -> None:
     """Append bounded issue detail on a mesh record."""
     details.setdefault(key, [])
@@ -996,12 +986,15 @@ def validate_primvars(
         interpolation = primvar.GetInterpolation() or ""
         expected = expected_primvar_length(interpolation, point_count, face_count, face_vertex_count)
         value = primvar.Get(time_code)
-        value_len = attr_length(value)
-        indices = primvar.GetIndices(time_code)
-        indices_len = attr_length(indices)
-        is_indexed = indices is not None and indices_len > 0
-        element_size = max(1, int(primvar.GetElementSize() or 1))
-        value_element_count = value_len // element_size if element_size else value_len
+        is_array = attr.GetTypeName().isArray
+        value_len = (len(value) if is_array else 1) if value is not None else 0
+        # GetIndices returns an empty array for missing values as well as for an
+        # explicitly empty index array. Use the attribute to distinguish them.
+        indices = indices_attr.Get(time_code) if primvar.IsIndexed() else None
+        is_indexed = indices is not None
+        indices_len = len(indices) if is_indexed else 0
+        element_size = max(1, primvar.GetElementSize()) if is_array else 1
+        value_element_count = value_len // element_size
         if value_len and value_len % element_size:
             issues.append(
                 {
@@ -1028,7 +1021,7 @@ def validate_primvars(
                     }
                 )
 
-        if is_indexed and value_len:
+        if is_indexed and indices_len:
             indices_np = np.asarray(indices, dtype=np.int64)
             bad_positions = np.flatnonzero((indices_np < 0) | (indices_np >= value_element_count))
             bad_indices = indices_np[bad_positions[:10]].astype(int).tolist()

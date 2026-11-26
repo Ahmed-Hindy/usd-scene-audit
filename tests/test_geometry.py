@@ -26,7 +26,50 @@ def _triangle_mesh(stage: Usd.Stage, path: str) -> UsdGeom.Mesh:
     return mesh
 
 
-def test_validate_primvars_uses_logical_element_count() -> None:
+def test_validate_primvars_uses_usd_scalar_cardinality() -> None:
+    stage = Usd.Stage.CreateInMemory()
+    mesh = _triangle_mesh(stage, "/World/Mesh")
+    primvars = UsdGeom.PrimvarsAPI(mesh)
+    for name, type_name, value in (
+        ("color", Sdf.ValueTypeNames.Color3f, Gf.Vec3f(1, 0, 0)),
+        ("direction", Sdf.ValueTypeNames.Vector3f, Gf.Vec3f(0, 1, 0)),
+        ("label", Sdf.ValueTypeNames.String, "wood"),
+    ):
+        primvars.CreatePrimvar(name, type_name, UsdGeom.Tokens.constant).Set(value)
+
+    assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == []
+
+
+@pytest.mark.parametrize("values, indices, expected", [
+    ([], [0, 1, 2], {"issue": "primvar_index_out_of_range", "value_count": 0, "bad_index_examples": [0, 1, 2]}),
+    ([1, 2, 3], [], {"issue": "primvar_length_mismatch", "interpolation": "vertex", "expected": 3, "actual": 0,
+                      "value_count": 3, "index_count": 0, "element_size": 1}),
+])
+def test_validate_primvars_rejects_empty_indexed_data(values, indices, expected) -> None:
+    stage = Usd.Stage.CreateInMemory()
+    mesh = _triangle_mesh(stage, "/World/Mesh")
+    primvar = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("weights", Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
+    primvar.Set(values)
+    primvar.SetIndices(indices)
+
+    assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == [
+        {"primvar": "weights", **expected}
+    ]
+
+
+def test_validate_primvars_treats_blocked_indices_as_unindexed() -> None:
+    stage = Usd.Stage.CreateInMemory()
+    mesh = _triangle_mesh(stage, "/World/Mesh")
+    primvar = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("weights", Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
+    primvar.Set([1, 2, 3])
+    primvar.SetIndices([0, 1, 2])
+    primvar.BlockIndices()
+
+    assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == []
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_validate_primvars_uses_logical_element_count(indexed: bool) -> None:
     """Primvars with elementSize describe grouped values, not multiplied values."""
     stage = Usd.Stage.CreateInMemory()
     mesh = _triangle_mesh(stage, "/World/Mesh")
@@ -36,7 +79,11 @@ def test_validate_primvars_uses_logical_element_count() -> None:
         UsdGeom.Tokens.vertex,
         elementSize=2,
     )
-    primvar.Set(Vt.FloatArray([1, 2, 3, 4, 5, 6]))
+    if indexed:
+        primvar.Set(Vt.FloatArray([1, 2, 3, 4]))
+        primvar.SetIndices([1, 0, 1])
+    else:
+        primvar.Set(Vt.FloatArray([1, 2, 3, 4, 5, 6]))
 
     issues = validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3)
 
