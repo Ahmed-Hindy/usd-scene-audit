@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from pxr import Usd, UsdGeom
 
-from usd_scene_audit import names_hierarchy, scene
+from usd_scene_audit import geometry, names_hierarchy, scene
 
 
 def _write_named_stage(path: Path) -> None:
@@ -153,6 +153,46 @@ def test_names_hierarchy_audits_conventions_and_human_facing_text(tmp_path: Path
         "exempt_types": ["Scope"],
     }
     assert ("policy_banned_token", "/TempAsset_COL", "/TempAsset_COL: Temp") in findings
+
+
+def test_naming_policy_replaces_studio_rules_for_both_audits(tmp_path: Path) -> None:
+    """Keep the preset behavior and allow one file to customize both audits."""
+    stage_path = tmp_path / "studio.usda"
+    stage = Usd.Stage.CreateNew(str(stage_path))
+    for path in ("/World/Asset_COL", "/World/Asset_Hull"):
+        mesh = UsdGeom.Mesh.Define(stage, path)
+        mesh.CreatePointsAttr([(0, 0, 0), (1, 0, 0), (2, 0, 0)])
+        mesh.CreateFaceVertexCountsAttr([3])
+        mesh.CreateFaceVertexIndicesAttr([0, 1, 2])
+    UsdGeom.Xform.Define(stage, "/World/Tunel")
+    stage.GetRootLayer().Save()
+    default_names = names_hierarchy.analyze(stage_path)
+    default_geometry = geometry.analyze(stage_path, audit_mode="standard")
+    assert default_names["name_oddities"]["possible_tunnel_typo"] == ["/World/Tunel"]
+    assert default_geometry["examples"]["zero_area_triangles"][0]["path"] == "/World/Asset_Hull"
+
+    policy_path = tmp_path / "custom.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "name_rules": [
+                    {
+                        "pattern": "_COL$",
+                        "code": "use_hull_suffix",
+                        "message": "Use the Hull suffix.",
+                    }
+                ],
+                "mesh_categories": {"collision_like": ["_Hull$"]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    policy = names_hierarchy.load_naming_policy(policy_path)
+    names = names_hierarchy.analyze(stage_path, naming_policy=policy)
+    geometry_report = geometry.analyze(stage_path, audit_mode="standard", naming_policy=policy)
+    assert "possible_tunnel_typo" not in names["name_oddities"]
+    assert names["name_oddities"]["naming_policy:use_hull_suffix"] == ["/World/Asset_COL: Use the Hull suffix."]
+    assert geometry_report["examples"]["zero_area_triangles"][0]["path"] == "/World/Asset_COL"
 
 
 def _write_case_collision_stage(path: Path, group_count: int) -> None:

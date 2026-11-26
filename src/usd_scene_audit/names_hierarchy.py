@@ -22,8 +22,16 @@ from usd_scene_audit.common import (
 )
 from usd_scene_audit.findings import Finding
 from usd_scene_audit.reporting import AuditRun, stage_audit
-from usd_scene_audit.naming_policy import load_naming_policy as load_naming_policy, validate_naming_policy
-
+from usd_scene_audit.naming_policy import (
+    DEFAULT_MESH_CATEGORIES,
+    DEFAULT_NAME_RULES,
+    MeshCategoryPatterns,
+    NameRule,
+    compile_mesh_categories,
+    compile_name_rules,
+    load_naming_policy,
+    validate_naming_policy,
+)
 
 # Records one name oddity: (oddity key, normalized prim path).
 NoteOddity = Callable[[str, str], None]
@@ -109,26 +117,18 @@ def check_name(
     norm_path: str,
     note: NoteOddity,
     prefix_style_re: re.Pattern[str] | None,
+    name_rules: tuple[NameRule, ...] = DEFAULT_NAME_RULES,
 ) -> None:
     """Note naming-convention oddities for one prim name."""
     if prefix_style_re and not is_prefix_style_name(name, prefix_style_re):
         note("non_prefix_style", norm_path)
     if name.endswith("_"):
         note("trailing_underscore", norm_path)
-    if re.search(r"_COL_$", name):
-        note("trailing_col_underscore", norm_path)
-    if (
-        parent_name
-        and name.startswith(parent_name + "_")
-        and (re.search(r"_C(?:_\d+)?$", name) or re.search(r"_CO$", name))
-    ):
-        note("truncated_collision_suffix", norm_path)
-    if re.search(r"tunel", name, re.IGNORECASE):
-        note("possible_tunnel_typo", norm_path)
-    if re.search(r"foiliage", name, re.IGNORECASE):
-        note("possible_foliage_typo", norm_path)
-    if re.search(r"exterior", name):
-        note("lowercase_token_in_name", norm_path)
+    for rule in name_rules:
+        if rule.require_parent_prefix and (not parent_name or not name.startswith(parent_name + "_")):
+            continue
+        if rule.pattern.search(name):
+            note(rule.code, f"{norm_path}: {rule.message}" if rule.message else norm_path)
 
 
 def check_convention(
@@ -213,7 +213,14 @@ def check_scope_and_chain(prim: Usd.Prim, name: str, norm_path: str, hierarchy: 
 
 
 def check_mesh_placement(
-    prim: Usd.Prim, name: str, norm_path: str, parent: Usd.Prim | None, depth: int, hierarchy: dict, note: NoteOddity
+    prim: Usd.Prim,
+    name: str,
+    norm_path: str,
+    parent: Usd.Prim | None,
+    depth: int,
+    hierarchy: dict,
+    mesh_categories: MeshCategoryPatterns,
+    note: NoteOddity,
 ) -> None:
     """Note meshes whose parent or depth suggests a hierarchy mistake."""
     parent_type = (parent.GetTypeName() if parent else "<none>") or "<untyped>"
@@ -223,11 +230,20 @@ def check_mesh_placement(
         note_hierarchy(hierarchy, "xform_mesh_same_name", norm_path, note)
     if parent and parent.IsA(UsdGeom.Mesh):
         note_hierarchy(hierarchy, "mesh_with_mesh_child", norm_path, note)
-    if "_COL" in name and depth >= 5:
+    if depth >= 5 and any(pattern.search(name) for pattern in mesh_categories.deep_collision_like):
         note_hierarchy(hierarchy, "deep_collision_like_mesh", norm_path, note)
 
 
-def check_prim(prim: Usd.Prim, report: dict, note: NoteOddity, prefix_style_re: re.Pattern[str] | None, note_group: NoteOddity) -> None:
+def check_prim(
+    prim: Usd.Prim,
+    report: dict,
+    note: NoteOddity,
+    prefix_style_re: re.Pattern[str] | None,
+    note_group: NoteOddity,
+    *,
+    name_rules: tuple[NameRule, ...] = DEFAULT_NAME_RULES,
+    mesh_categories: MeshCategoryPatterns = DEFAULT_MESH_CATEGORIES,
+) -> None:
     """Run every per-prim naming and hierarchy check."""
     path = str(prim.GetPath())
     norm_path = normalized_path(path)
@@ -237,12 +253,12 @@ def check_prim(prim: Usd.Prim, report: dict, note: NoteOddity, prefix_style_re: 
 
     depth = len([part for part in path.split("/") if part])
     record_depth(hierarchy, depth, norm_path)
-    check_name(name, parent.GetName() if parent else "", norm_path, note, prefix_style_re)
+    check_name(name, parent.GetName() if parent else "", norm_path, note, prefix_style_re, name_rules)
     if parent and parent.GetName() == name and not is_internal_generated(parent.GetName()):
         note_hierarchy(hierarchy, "same_name_parent_child", norm_path, note_group)
     check_scope_and_chain(prim, name, norm_path, hierarchy, note_group)
     if prim.IsA(UsdGeom.Mesh):
-        check_mesh_placement(prim, name, norm_path, parent, depth, hierarchy, note_group)
+        check_mesh_placement(prim, name, norm_path, parent, depth, hierarchy, mesh_categories, note_group)
 
 
 def sibling_oddities(
@@ -303,9 +319,9 @@ def analyze(
         prefix_style_pattern = policy.get("prefix_style_pattern")
     prefix_style_re = re.compile(prefix_style_pattern) if prefix_style_pattern else None
     exempt_types = set(policy.get("prefix_style_exempt_types", ()))
-    allowed_terms = {
-        term.casefold() for term in (*policy.get("allowed_text_terms", ()), *(text_allowed_terms or ()))
-    }
+    name_rules = compile_name_rules(policy)
+    mesh_categories = compile_mesh_categories(policy)
+    allowed_terms = {term.casefold() for term in (*policy.get("allowed_text_terms", ()), *(text_allowed_terms or ()))}
     replacements = {key.casefold(): value for key, value in policy.get("text_replacements", {}).items()}
     stage = _run.stage
 
@@ -345,7 +361,15 @@ def analyze(
         def note_group(key: str, value: str) -> None:
             findings.append(Finding.create(key, "names", path, data={"example": value}))
 
-        check_prim(prim, report, note, None if prim.GetTypeName() in exempt_types else prefix_style_re, note_group)
+        check_prim(
+            prim,
+            report,
+            note,
+            None if prim.GetTypeName() in exempt_types else prefix_style_re,
+            note_group,
+            name_rules=name_rules,
+            mesh_categories=mesh_categories,
+        )
         if policy:
             check_convention(prim, norm_path, note, policy)
         if text_lint:

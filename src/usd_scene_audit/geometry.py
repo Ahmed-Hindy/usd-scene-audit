@@ -33,6 +33,14 @@ from usd_scene_audit.common import (
 from usd_scene_audit.findings import ISSUE_WEIGHTS, SERIOUS_ISSUE_NAMES, Finding
 from usd_scene_audit.reporting import AuditRun, record_check_failures, stage_audit
 
+from usd_scene_audit.naming_policy import (
+    DEFAULT_MESH_CATEGORIES,
+    MeshCategoryPatterns,
+    compile_mesh_categories,
+    load_naming_policy,
+    validate_naming_policy,
+)
+
 FACE_CHUNK_SIZE = 100_000
 FACE_ANALYSIS_ENGINES = ("auto", "numpy", "numba")
 AUDIT_MODES = ("fast", "standard", "exhaustive")
@@ -194,19 +202,11 @@ def describe_time_code(time_code: Usd.TimeCode) -> str | float:
     return float(time_code.GetValue())
 
 
-def classify_mesh(path: str, name: str) -> str:
+def classify_mesh(path: str, name: str, categories: MeshCategoryPatterns = DEFAULT_MESH_CATEGORIES) -> str:
     """Classify mesh names without excluding anything from analysis."""
-    collision_patterns = (
-        "_COL" in name
-        or name.endswith("_C")
-        or name.endswith("_CO")
-        or bool(re.search(r"_C_\d+$", name))
-        or bool(re.search(r"_C\d+$", name))
-        or "collision" in name.lower()
-    )
-    if collision_patterns:
+    if any(pattern.search(name) for pattern in categories.collision_like):
         return "collision_like"
-    if any(token in path.lower() for token in ("/proxy", "/helper", "/helpers", "/guide", "/guides")):
+    if any(pattern.search(path) for pattern in categories.unknown_helper_like):
         return "unknown_helper_like"
     return "render_like"
 
@@ -1200,6 +1200,7 @@ class MeshCheckSettings:
     extent_tolerance: float = DEFAULT_EXTENT_TOLERANCE
     face_analysis_engine: str = "numpy"
     audit_mode: str = DEFAULT_AUDIT_MODE
+    mesh_categories: MeshCategoryPatterns = DEFAULT_MESH_CATEGORIES
 
     def __post_init__(self) -> None:
         for name in ("zero_area_epsilon", "huge_coord_threshold", "extent_tolerance"):
@@ -1390,7 +1391,7 @@ def mesh_record(
     path = prototype_paths.stable(prim_path) if prototype_paths is not None else prim_path
     name = prim.GetName()
     mesh = UsdGeom.Mesh(prim)
-    category = classify_mesh(prim_path, name)
+    category = classify_mesh(prim_path, name, settings.mesh_categories)
 
     points_np, counts_np, indices_np, issues, details = read_topology(mesh, time_code, phase_timer)
     point_count = len(points_np) if points_np is not None else 0
@@ -1623,6 +1624,7 @@ def analyze(
     audit_mode: str = DEFAULT_AUDIT_MODE,
     mesh_cache_mode: str = DEFAULT_MESH_CACHE_MODE,
     frame: float | None = None,
+    naming_policy: dict | None = None,
     _run: AuditRun,
 ) -> dict[str, Any]:
     """Analyze all meshes in a USD stage and its prototypes.
@@ -1639,6 +1641,9 @@ def analyze(
         extent_tolerance=extent_tolerance,
         face_analysis_engine=resolve_face_analysis_engine(geometry_engine),
         audit_mode=audit_mode,
+        mesh_categories=compile_mesh_categories(
+            validate_naming_policy(naming_policy) if naming_policy is not None else {}
+        ),
     )
     if mesh_cache_mode not in MESH_CACHE_MODES:
         raise ValueError(f"Unsupported mesh cache mode: {mesh_cache_mode}")
@@ -1732,6 +1737,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", type=Path)
     parser.add_argument("--json-out", type=Path)
+    parser.add_argument("--naming-policy", type=Path, help="JSON file containing optional mesh category patterns.")
     parser.add_argument("--zero-area-epsilon", type=float, default=DEFAULT_ZERO_AREA_EPSILON)
     parser.add_argument("--huge-coord-threshold", type=float, default=DEFAULT_HUGE_COORD_THRESHOLD)
     parser.add_argument("--extent-tolerance", type=float, default=DEFAULT_EXTENT_TOLERANCE)
@@ -1768,6 +1774,10 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    try:
+        naming_policy = {"naming_policy": load_naming_policy(args.naming_policy)} if args.naming_policy else {}
+    except ValueError as exc:
+        parser.error(str(exc))
     report = analyze(
         args.stage,
         zero_area_epsilon=args.zero_area_epsilon,
@@ -1777,6 +1787,7 @@ def main() -> None:
         audit_mode=args.audit_mode,
         mesh_cache_mode=args.mesh_cache,
         frame=args.frame,
+        **naming_policy,
     )
     if args.json_out:
         args.json_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

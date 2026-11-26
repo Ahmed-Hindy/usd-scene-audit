@@ -130,6 +130,19 @@ Enable `--text-lint` to check `documentation` and `displayName` for repeated wor
 repeated whitespace, lowercase sentence starts, and configured spelling replacements.
 Add spelling exemptions with repeated `--text-allow-term` arguments.
 
+The bundled [studio-default preset](src/usd_scene_audit/studio-default.json) maintains
+the original spelling, collision suffix, and helper-path rules. These patterns
+come from one studio's conventions. Supply a `name_rules` list in your policy to
+replace the preset name rules. Each entry has a regex `pattern`, a unique `code`,
+and a `message`. Custom findings use the code `naming_policy:<code>`. Use an empty
+list to disable studio name rules.
+
+Pass the same `--naming-policy` to `usd-geometry-audit` to customize category
+patterns. Under `mesh_categories`, `collision_like` matches mesh names and
+`unknown_helper_like` matches full prim paths. `deep_collision_like` matches
+names at depth five or greater in the hierarchy audit. Each supplied list
+replaces the corresponding preset list. An empty list disables that match.
+
 ### `usd-scene-audit`
 
 Audits high-level scene composition, material bindings, material references, and broad naming counts. Prefix-style naming checks are disabled by default and the active naming policy is recorded in the JSON report.

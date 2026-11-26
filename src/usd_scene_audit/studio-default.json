@@ -1,0 +1,18 @@
+{
+  "name_rules": [
+    {"pattern": "_COL_$", "code": "trailing_col_underscore"},
+    {
+      "pattern": "_C(?:_\\d+)?$|_CO$",
+      "code": "truncated_collision_suffix",
+      "require_parent_prefix": true
+    },
+    {"pattern": "(?i)tunel", "code": "possible_tunnel_typo"},
+    {"pattern": "(?i)foiliage", "code": "possible_foliage_typo"},
+    {"pattern": "exterior", "code": "lowercase_token_in_name"}
+  ],
+  "mesh_categories": {
+    "collision_like": ["_COL", "_C$", "_CO$", "_C_\\d+$", "_C\\d+$", "(?ai)collision"],
+    "unknown_helper_like": ["(?ai)/(?:proxy|helpers?|guides?)"],
+    "deep_collision_like": ["_COL"]
+  }
+}
