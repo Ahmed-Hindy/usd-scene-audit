@@ -150,6 +150,17 @@ Example:
 uv run usd-geometry-audit scene.usd --audit-mode standard --mesh-cache face-hash --json-out usd_geometry_audit_standard_cached.json
 ```
 
+### Cache key benchmark
+
+The cache now uses SHA-256 over the array bytes and includes each array's shape and dtype in its key. An in-memory NumPy benchmark on a Ryzen 9 5950X with Windows and Python 3.13.11 audited 20 meshes of 125,000 triangles each. Triangles use distinct vertices with random float32 coordinates. The repeated run reused the same point values across all meshes, and the unique run offset each mesh's points. Counts and indices were identical across both runs. Times are the median of five runs through `analyze_face_geometry()`.
+
+| Point arrays | Cache off | Previous BLAKE2b key | SHA-256 key | Cache hits |
+| --- | ---: | ---: | ---: | ---: |
+| Repeated | 0.445 s | 0.258 s | 0.107 s | 19 |
+| Unique | 0.405 s | 0.650 s | 0.474 s | 0 |
+
+The new key reduced hash overhead on both inputs. The cache stays opt-in because a run with zero hits still pays for hashing.
+
 ## Large Scene Performance Notes
 
 One large USD scene audit showed that the original bottleneck was not Numba-sized face math. It was authored normal validation walking huge normal arrays in Python. Vectorized normal and indexed-primvar checks reduced the full exact audit from roughly 11 minutes to about 68 seconds on the test machine.

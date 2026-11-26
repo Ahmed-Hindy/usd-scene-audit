@@ -12,7 +12,7 @@ import re
 import time
 import warnings
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,7 +27,7 @@ from usd_scene_audit.common import (
     PrototypePaths as PrototypePaths,
     add_example,
     normalized_path,
-    prims_with_prototypes,
+    iter_prims_with_prototypes,
 )
 
 from usd_scene_audit.findings import ISSUE_WEIGHTS, SERIOUS_ISSUE_NAMES, Finding
@@ -218,15 +218,20 @@ def vec3_tuple(value) -> tuple[float, float, float]:
     return (float(value[0]), float(value[1]), float(value[2]))
 
 
-def bbox_from_points(points) -> tuple[tuple[float, float, float], tuple[float, float, float]] | None:
-    """Compute min and max bounds from finite points."""
-    points_np = np.asarray(points)
+def bbox_from_points(
+    points, *, finite_mask: np.ndarray | None = None
+) -> tuple[tuple[float, float, float], tuple[float, float, float]] | None:
+    """Compute min and max bounds using any available per-point finite mask."""
+    if points is None:
+        return None
+    points_np = np.asarray(points) if finite_mask is None else points
     if points_np.size == 0:
         return None
-    finite_mask = np.isfinite(points_np).all(axis=1)
-    if not np.any(finite_mask):
+    if finite_mask is None:
+        finite_mask = np.isfinite(points_np).all(axis=1)
+    finite_points = points_np if finite_mask.all() else points_np[finite_mask]
+    if not finite_points.size:
         return None
-    finite_points = points_np[finite_mask]
     return (
         tuple(float(v) for v in np.min(finite_points, axis=0)),
         tuple(float(v) for v in np.max(finite_points, axis=0)),
@@ -395,11 +400,9 @@ def array_digest(array) -> tuple[str, tuple[int, ...], str] | None:
     if array is None:
         return None
     contiguous = np.ascontiguousarray(array)
-    digest = hashlib.blake2b(digest_size=16)
-    digest.update(str(contiguous.dtype).encode("ascii"))
-    digest.update(str(contiguous.shape).encode("ascii"))
-    digest.update(memoryview(contiguous.view(np.uint8)))
-    return digest.hexdigest(), tuple(int(v) for v in contiguous.shape), str(contiguous.dtype)
+    digest = hashlib.sha256(memoryview(contiguous.view(np.uint8)))
+    return digest.hexdigest(), contiguous.shape, contiguous.dtype.str
+
 
 
 def face_cache_key(
@@ -577,9 +580,13 @@ def count_zero_area_fan_triangles(points_np, index_rows, epsilon: float) -> tupl
         c = points_np[index_rows[:, column + 1]].astype("float64", copy=False)
         cross = np.cross(b - anchor, c - anchor)
         norms = np.linalg.norm(cross, axis=1)
-        bad_positions = np.flatnonzero(norms <= threshold)
+        bad = norms <= threshold
+        if len(examples) == 10:
+            total += int(np.count_nonzero(bad))
+            continue
+        bad_positions = np.flatnonzero(bad)
         total += int(bad_positions.size)
-        for pos in bad_positions[: max(0, 10 - len(examples))]:
+        for pos in bad_positions[: 10 - len(examples)]:
             examples.append(
                 {
                     "triangle_indices": [
@@ -590,9 +597,6 @@ def count_zero_area_fan_triangles(points_np, index_rows, epsilon: float) -> tupl
                     "area": float(norms[pos] * 0.5),
                 }
             )
-        if len(examples) >= 10 and total:
-            # Continue counting exactly, but stop collecting examples.
-            continue
     return total, examples
 
 
@@ -1272,18 +1276,21 @@ def read_topology(
     return points_np, counts_np, indices_np, issues, details
 
 
-def point_issues(points_np, huge_coord_threshold: float) -> tuple[Counter[str], dict[str, Any]]:
+def point_issues(
+    points_np, huge_coord_threshold: float, *, finite_mask: np.ndarray | None = None
+) -> tuple[Counter[str], dict[str, Any]]:
     """Report non-finite points and points beyond the huge-coordinate threshold."""
     issues: Counter[str] = Counter()
     details: dict[str, Any] = {}
     if points_np is None or not points_np.size:
         return issues, details
-    finite_mask = np.isfinite(points_np).all(axis=1)
+    if finite_mask is None:
+        finite_mask = np.isfinite(points_np).all(axis=1)
     non_finite_indices = np.flatnonzero(~finite_mask)
     if non_finite_indices.size:
         issues["non_finite_points"] += int(non_finite_indices.size)
         details["non_finite_point_examples"] = non_finite_indices[:10].astype(int).tolist()
-    finite_points = points_np[finite_mask]
+    finite_points = points_np[finite_mask] if non_finite_indices.size else points_np
     if not finite_points.size:
         return issues, details
     max_abs = np.max(np.abs(finite_points), axis=1)
@@ -1532,8 +1539,11 @@ def mesh_record(
         known_face_count = None
         expected_index_count = None
 
+    finite_mask = None
     with phase_timer.phase("mesh.point_checks"), recorded_failure("point_checks", path, error_log):
-        found, found_details = point_issues(points_np, settings.huge_coord_threshold)
+        if points_np is not None and points_np.size:
+            finite_mask = np.isfinite(points_np).all(axis=1)
+        found, found_details = point_issues(points_np, settings.huge_coord_threshold, finite_mask=finite_mask)
         issues.update(found)
         details.update(found_details)
 
@@ -1564,7 +1574,7 @@ def mesh_record(
 
     bounds = None
     with phase_timer.phase("mesh.bounds_extent"), recorded_failure("bounds_extent", path, error_log):
-        bounds = bbox_from_points(points_np if points_np is not None else [])
+        bounds = bbox_from_points(points_np, finite_mask=finite_mask)
         found, found_details = extent_issues(mesh, time_code, bounds, settings.extent_tolerance)
         issues.update(found)
         details.update(found_details)
@@ -1983,14 +1993,19 @@ def analyze(
 
     time_code = resolve_time_code(frame, stage)
     with phase_timer.phase("stage.traverse"):
-        prims, prototype_count = _run.inventory or (
-            prims_with_prototypes(stage, include_inactive=True) if _run.include_inactive else prims_with_prototypes(stage)
-        )
-        mesh_prims = [prim for prim in prims if prim.IsA(UsdGeom.Mesh)]
-        non_mesh_prims = (
-            prim for prim in prims if prim.IsA(UsdGeom.PointInstancer) or prim.IsA(UsdGeom.Curves) or prim.IsA(UsdGeom.Points)
-        )
         prototype_paths = _run.paths
+        if _run.inventory is None:
+            prims = iter_prims_with_prototypes(stage, paths=prototype_paths, include_inactive=_run.include_inactive)
+            prototype_count = len(prototype_paths)
+        else:
+            prims, prototype_count = _run.inventory
+        mesh_prims = []
+        non_mesh_prims = []
+        for prim in prims:
+            if prim.IsA(UsdGeom.Mesh):
+                mesh_prims.append(prim)
+            elif prim.IsA(UsdGeom.PointInstancer) or prim.IsA(UsdGeom.Curves) or prim.IsA(UsdGeom.Points):
+                non_mesh_prims.append(prim)
 
     records = audit_meshes(
         mesh_prims,
@@ -2017,7 +2032,7 @@ def analyze(
         "_findings": [finding.as_report() for finding in findings],
         "stage": str(stage_path),
         "default_prim": str(stage.GetDefaultPrim().GetPath()) if stage.GetDefaultPrim() else None,
-        "prototype_count": prototype_count,
+        "prototype_count": len(prototype_paths),
         "mesh_count": len(mesh_prims),
         "unaudited_mesh_count": len(mesh_prims) - len(records),
         **(

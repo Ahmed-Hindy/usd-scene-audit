@@ -141,12 +141,19 @@ class PrototypePaths:
         return len(self._prototypes)
 
 
+def iter_prims_with_prototypes(
+    stage: Usd.Stage, *, include_inactive: bool = False, paths: PrototypePaths | None = None,
+):
+    """Yield ordinary and prototype prims in stable traversal order."""
+    yield from stage_prims(stage, include_inactive=include_inactive)
+    paths = PrototypePaths(stage) if paths is None else paths
+    for prototype in paths.ordered():
+        yield from prototype_prims(prototype, include_inactive=include_inactive)
+
+
 def prims_with_prototypes(
     stage: Usd.Stage, *, include_inactive: bool = False, paths: PrototypePaths | None = None,
 ) -> tuple[list[Usd.Prim], int]:
-    """Return ordinary stage traversal plus prototype contents, prototypes in stable order."""
-    prims = list(stage_prims(stage, include_inactive=include_inactive))
-    prototypes = (paths or PrototypePaths(stage)).ordered()
-    for prototype in prototypes:
-        prims.extend(prototype_prims(prototype, include_inactive=include_inactive))
-    return prims, len(prototypes)
+    """Return a reusable traversal and its number of instancing prototypes."""
+    paths = PrototypePaths(stage) if paths is None else paths
+    return list(iter_prims_with_prototypes(stage, include_inactive=include_inactive, paths=paths)), len(paths)
