@@ -934,6 +934,180 @@ def validate_primvars(
     return issues
 
 
+def mesh_index_issues(indices, length: int | None, *, check_duplicates: bool = False):
+    """Return out-of-range and duplicate members of an authored index array."""
+    out_of_range = indices[(indices < 0) | (indices >= length)] if length is not None else indices[indices < 0]
+    duplicates = []
+    if check_duplicates:
+        unique, counts = np.unique(indices, return_counts=True)
+        duplicates = unique[counts > 1][:10].tolist()
+    return out_of_range[:10].tolist(), duplicates
+
+
+def validate_subdivision(
+    mesh: UsdGeom.Mesh,
+    point_count: int | None,
+    face_count: int | None,
+    time_code: Usd.TimeCode,
+) -> list[dict[str, Any]]:
+    """Check subdivision and hole arrays at the selected audit time."""
+    issues = []
+    scheme = mesh.GetSubdivisionSchemeAttr().Get(time_code)
+    if scheme not in {None, "catmullClark", "loop", "bilinear", "none"}:
+        issues.append({"issue": "invalid_subdivision_scheme", "scheme": scheme})
+    arrays = {}
+    empty = np.empty(0, dtype=np.int64)
+    for attr, integer in (
+        (mesh.GetCreaseIndicesAttr(), True),
+        (mesh.GetCreaseLengthsAttr(), True),
+        (mesh.GetCreaseSharpnessesAttr(), False),
+        (mesh.GetCornerIndicesAttr(), True),
+        (mesh.GetCornerSharpnessesAttr(), False),
+        (mesh.GetHoleIndicesAttr(), True),
+    ):
+        value = attr.Get(time_code) if attr.HasAuthoredValueOpinion() else None
+        array, problem = shaped_array(value, None, integer=integer)
+        if problem is not None:
+            issues.append({
+                "issue": "subdivision_attribute_wrong_type",
+                "attribute": attr.GetName(),
+                **attribute_types(attr, value),
+                **problem,
+            })
+        arrays[attr.GetName()] = array if value is not None else empty
+
+    crease_indices = arrays["creaseIndices"]
+    crease_lengths = arrays["creaseLengths"]
+    crease_sharpnesses = arrays["creaseSharpnesses"]
+    corner_indices = arrays["cornerIndices"]
+    corner_sharpnesses = arrays["cornerSharpnesses"]
+    holes = arrays["holeIndices"]
+    if scheme == "none" and any(array is not None and len(array) for array in (
+        crease_indices, crease_lengths, crease_sharpnesses, corner_indices, corner_sharpnesses
+    )):
+        issues.append({"issue": "subdivision_crease_data_ignored"})
+
+    if crease_lengths is not None:
+        short_lengths = np.flatnonzero(crease_lengths < 2)
+        if short_lengths.size:
+            issues.append({
+                "issue": "crease_length_too_short",
+                "bad_crease_examples": short_lengths[:10].tolist(),
+            })
+        expected_indices = int(crease_lengths.sum())
+        if crease_indices is not None and expected_indices != len(crease_indices):
+            issues.append({
+                "issue": "crease_index_count_mismatch",
+                "expected": expected_indices,
+                "actual": len(crease_indices),
+            })
+        # USD allows either one sharpness per crease or one per edge. A bad
+        # crease length means the edge count is unknown.
+        if crease_sharpnesses is not None and not short_lengths.size:
+            expected_sharpnesses = sorted({len(crease_lengths), expected_indices - len(crease_lengths)})
+            if len(crease_sharpnesses) not in expected_sharpnesses:
+                issues.append({
+                    "issue": "crease_sharpness_count_mismatch",
+                    "expected": expected_sharpnesses,
+                    "actual": len(crease_sharpnesses),
+                })
+    if corner_indices is not None and corner_sharpnesses is not None and len(corner_indices) != len(corner_sharpnesses):
+        issues.append({
+            "issue": "corner_sharpness_count_mismatch",
+            "expected": len(corner_indices),
+            "actual": len(corner_sharpnesses),
+        })
+
+    for kind, indices, count in (("crease", crease_indices, point_count), ("corner", corner_indices, point_count),
+                                 ("hole", holes, face_count)):
+        if indices is None or not len(indices):
+            continue
+        out_of_range, duplicates = mesh_index_issues(indices, count, check_duplicates=kind == "hole")
+        if out_of_range:
+            issues.append({"issue": f"{kind}_index_out_of_range", "bad_index_examples": out_of_range})
+        if duplicates:
+            issues.append({"issue": "duplicate_hole_indices", "duplicate_index_examples": duplicates})
+    return issues
+
+
+def validate_geom_subsets(
+    mesh: UsdGeom.Mesh,
+    point_count: int | None,
+    face_count: int | None,
+    time_code: Usd.TimeCode,
+    stable_mesh_path: str,
+) -> list[dict[str, Any]]:
+    """Check mesh subset indices and validate named restricted families with OpenUSD."""
+    issues = []
+    families = defaultdict(set)
+    invalid_families = set()
+    element_counts = {"point": point_count, "face": face_count}
+    for subset in UsdGeom.Subset.GetAllGeomSubsets(mesh):
+        name = subset.GetPrim().GetName()
+        element_type = subset.GetElementTypeAttr().Get(time_code)
+        if element_type not in element_counts:
+            continue
+        family = subset.GetFamilyNameAttr().Get(time_code)
+        if family:
+            families[family].add(element_type)
+        attr = subset.GetIndicesAttr()
+        value = attr.Get(time_code)
+        indices, problem = shaped_array(value, None, integer=True)
+        if problem is not None:
+            invalid_families.add(family)
+            issues.append({
+                "issue": "geom_subset_indices_wrong_type",
+                "subset": name,
+                **attribute_types(attr, value),
+                **problem,
+            })
+        if indices is None or not len(indices):
+            continue
+        out_of_range, duplicates = mesh_index_issues(indices, element_counts[element_type], check_duplicates=True)
+        if out_of_range:
+            invalid_families.add(family)
+            issues.append({
+                "issue": "geom_subset_index_out_of_range",
+                "subset": name,
+                "element_type": element_type,
+                "bad_index_examples": out_of_range,
+            })
+        if duplicates:
+            invalid_families.add(family)
+            issues.append({
+                "issue": "duplicate_geom_subset_indices",
+                "subset": name,
+                "element_type": element_type,
+                "duplicate_index_examples": duplicates,
+            })
+
+    for family, element_types in sorted(families.items()):
+        if len(element_types) > 1:
+            issues.append({
+                "issue": "geom_subset_invalid_family",
+                "family": family,
+                "reason": "The same family contains different element types.",
+            })
+            continue
+        element_type = next(iter(element_types))
+        if family in invalid_families or element_counts[element_type] is None:
+            continue
+        family_type = UsdGeom.Subset.GetFamilyType(mesh, family)
+        if family_type == "unrestricted":
+            continue
+        if family_type in {"partition", "nonOverlapping"}:
+            valid, reason = UsdGeom.Subset.ValidateFamily(mesh, element_type, family)
+        else:
+            valid, reason = False, f"Unknown family type {family_type!r}."
+        if not valid:
+            issues.append({
+                "issue": "geom_subset_invalid_family",
+                "family": family,
+                "reason": reason.replace(str(mesh.GetPath()), stable_mesh_path),
+            })
+    return issues
+
+
 def validate_normals(
     mesh: UsdGeom.Mesh,
     point_count: int | None,
@@ -1260,6 +1434,15 @@ def mesh_record(
         issues.update(found)
         details.update(found_details)
 
+    with phase_timer.phase("mesh.subdivision"), recorded_failure("subdivision", path, error_log):
+        for finding in validate_subdivision(mesh, known_point_count, known_face_count, time_code):
+            issues[finding["issue"]] += 1
+            add_example(details, finding["issue"], finding, 10)
+    with phase_timer.phase("mesh.geom_subsets"), recorded_failure("geom_subsets", path, error_log):
+        for finding in validate_geom_subsets(mesh, known_point_count, known_face_count, time_code, path):
+            issues[finding["issue"]] += 1
+            add_example(details, finding["issue"], finding, 10)
+
     bounds = None
     with phase_timer.phase("mesh.bounds_extent"), recorded_failure("bounds_extent", path, error_log):
         bounds = bbox_from_points(points_np if points_np is not None else [])
@@ -1320,6 +1503,18 @@ ISSUE_WEIGHTS = {
     "one_or_two_vertex_faces": 100,
     "faces_with_repeated_vertices": 50,
     "zero_area_triangles": 20,
+    "crease_index_count_mismatch": 800,
+    "crease_length_too_short": 250,
+    "crease_sharpness_count_mismatch": 100,
+    "crease_index_out_of_range": 500,
+    "corner_sharpness_count_mismatch": 100,
+    "corner_index_out_of_range": 500,
+    "hole_index_out_of_range": 500,
+    "geom_subset_index_out_of_range": 500,
+    "geom_subset_indices_wrong_type": 500,
+    "subdivision_attribute_wrong_type": 500,
+    "geom_subset_invalid_family": 100,
+    "invalid_subdivision_scheme": 100,
     "primvar_length_mismatch": 100,
     "primvar_element_size_mismatch": 100,
     "primvar_index_out_of_range": 100,
@@ -1346,6 +1541,18 @@ SERIOUS_ISSUE_NAMES = frozenset(
         "empty_points",
         "empty_or_negative_faces",
         "one_or_two_vertex_faces",
+        "crease_index_count_mismatch",
+        "crease_length_too_short",
+        "crease_sharpness_count_mismatch",
+        "crease_index_out_of_range",
+        "corner_sharpness_count_mismatch",
+        "corner_index_out_of_range",
+        "hole_index_out_of_range",
+        "geom_subset_index_out_of_range",
+        "geom_subset_indices_wrong_type",
+        "subdivision_attribute_wrong_type",
+        "geom_subset_invalid_family",
+        "invalid_subdivision_scheme",
         "primvar_index_out_of_range",
         "near_zero_transform_determinant",
     }
