@@ -132,15 +132,8 @@ def test_library_and_cli_share_every_default(stage_path, monkeypatch) -> None:
     with mock.patch.object(geometry, "analyze", side_effect=lambda path, **kwargs: captured.update(kwargs) or report):
         geometry.main()
 
-    assert captured == {
-        "zero_area_epsilon": geometry.DEFAULT_ZERO_AREA_EPSILON,
-        "huge_coord_threshold": geometry.DEFAULT_HUGE_COORD_THRESHOLD,
-        "extent_tolerance": geometry.DEFAULT_EXTENT_TOLERANCE,
-        "geometry_engine": geometry.DEFAULT_GEOMETRY_ENGINE,
-        "audit_mode": geometry.DEFAULT_AUDIT_MODE,
-        "mesh_cache_mode": geometry.DEFAULT_MESH_CACHE_MODE,
-        "frame": None,
-    }
+    # Unspecified CLI options defer to the same analyze() defaults.
+    assert captured == {}
 
 
 def test_mesh_record_defaults_read_transforms_at_the_attribute_time(tmp_path: Path) -> None:

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
-import json
 import os
 import re
 import time
@@ -810,7 +808,9 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None, *, _run: 
     used_layers = sorted_used_layers(stage)
     report = new_report(stage_path, stage, used_layers, prefix_style_pattern)
 
-    prims, report["prototype_count"] = _run.inventory or prims_with_prototypes(stage)
+    prims, report["prototype_count"] = _run.inventory or (
+        prims_with_prototypes(stage, include_inactive=True) if _run.include_inactive else prims_with_prototypes(stage)
+    )
     inventory = scan_prims(stage, prims, report, prefix_style_re, findings)
     check_sibling_names(inventory, report["naming"], findings)
     check_material_bindings(stage, inventory, report["materials"], findings)
@@ -830,28 +830,12 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None, *, _run: 
     return report
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("stage", type=Path)
-    parser.add_argument("--json-out", type=Path)
-    parser.add_argument(
-        "--prefix-style-pattern",
-        help="Optional regex for vendor/package prefix-style names. Disabled by default.",
-    )
-    args = parser.parse_args()
+def main() -> int:
+    """Run the legacy scene audit command."""
+    from usd_scene_audit.cli import legacy_main
 
-    if args.prefix_style_pattern:
-        try:
-            re.compile(args.prefix_style_pattern)
-        except re.error as exc:
-            parser.error(f"invalid --prefix-style-pattern: {exc}")
-
-    report = analyze(args.stage, prefix_style_pattern=args.prefix_style_pattern)
-    payload = json.dumps(report, indent=2, sort_keys=True)
-    if args.json_out:
-        args.json_out.write_text(payload + "\n", encoding="utf-8")
-    print(payload)
+    return legacy_main("scene")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

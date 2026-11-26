@@ -11,6 +11,8 @@ from typing import Any
 
 from pxr import Tf, Usd
 
+from usd_scene_audit.traversal import prototype_prims, stage_prims
+
 MAX_EXAMPLES = 80
 BASE_CONTAINER_NAMES = frozenset({"geo", "mtl", "materials", "render", "proxy", "lod", "payload"})
 
@@ -139,10 +141,12 @@ class PrototypePaths:
         return len(self._prototypes)
 
 
-def prims_with_prototypes(stage: Usd.Stage) -> tuple[list[Usd.Prim], int]:
+def prims_with_prototypes(
+    stage: Usd.Stage, *, include_inactive: bool = False, paths: PrototypePaths | None = None,
+) -> tuple[list[Usd.Prim], int]:
     """Return ordinary stage traversal plus prototype contents, prototypes in stable order."""
-    prims = list(stage.Traverse())
-    prototypes = PrototypePaths(stage).ordered()
+    prims = list(stage_prims(stage, include_inactive=include_inactive))
+    prototypes = (paths or PrototypePaths(stage)).ordered()
     for prototype in prototypes:
-        prims.extend(Usd.PrimRange(prototype))
+        prims.extend(prototype_prims(prototype, include_inactive=include_inactive))
     return prims, len(prototypes)

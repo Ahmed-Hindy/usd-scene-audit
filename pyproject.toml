@@ -11,6 +11,7 @@ dependencies = [
 ]
 
 [project.scripts]
+usd-audit = "usd_scene_audit.cli:main"
 usd-geometry-audit = "usd_scene_audit.geometry:main"
 usd-names-hierarchy-audit = "usd_scene_audit.names_hierarchy:main"
 usd-scene-audit = "usd_scene_audit.scene:main"

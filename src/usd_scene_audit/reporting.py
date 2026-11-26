@@ -15,6 +15,7 @@ from pxr import Tf, Usd, UsdValidation
 from usd_scene_audit import __version__
 from usd_scene_audit.common import PhaseTimer, PrototypePaths, open_stage, prims_with_prototypes
 from usd_scene_audit.findings import Finding, Severity
+from usd_scene_audit.traversal import traversal_coverage
 
 SCHEMA_VERSION = 2
 _ANON_IDENTIFIER = re.compile(r"anon:[0-9a-f]+:", re.IGNORECASE)
@@ -177,7 +178,7 @@ class AuditRun:
         """Materialize a reusable traversal for a combined audit."""
         stage = self.stage
         with self.timer.phase("stage.traverse"):
-            self.inventory = prims_with_prototypes(stage)
+            self.inventory = prims_with_prototypes(stage, include_inactive=self.include_inactive, paths=self.paths)
 
     def finish(
         self, report: dict, findings: list[dict], diagnostics: list[dict], validators: list[Finding],
@@ -190,7 +191,13 @@ class AuditRun:
             ).as_report()
             for row in diagnostics
         ]
-        findings = findings + diagnostic_findings + [item.as_report() for item in validators]
+        coverage = traversal_coverage(self.stage, include_inactive=self.include_inactive)
+        skipped = [
+            Finding.create("unloaded_payload", "audit", self.paths.stable(path)).as_report()
+            for path in coverage["unloaded_payload_paths"]
+        ]
+        findings = findings + diagnostic_findings + skipped + [item.as_report() for item in validators]
+        report["traversal"] = coverage
         report.update(provenance())
         report["diagnostics"] = diagnostics
         report["diagnostic_count"] = len(diagnostics)

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
-import json
 import re
 import time
 from collections import Counter, defaultdict
@@ -29,7 +27,7 @@ from usd_scene_audit.naming_policy import (
     NameRule,
     compile_mesh_categories,
     compile_name_rules,
-    load_naming_policy,
+    load_naming_policy as load_naming_policy,
     validate_naming_policy,
 )
 
@@ -325,7 +323,9 @@ def analyze(
     replacements = {key.casefold(): value for key, value in policy.get("text_replacements", {}).items()}
     stage = _run.stage
 
-    prims, _prototype_count = _run.inventory or prims_with_prototypes(stage)
+    prims, _prototype_count = _run.inventory or (
+        prims_with_prototypes(stage, include_inactive=True) if _run.include_inactive else prims_with_prototypes(stage)
+    )
     report = new_report(stage_path, stage, prims, prefix_style_pattern)
     if naming_policy is not None:
         report["naming_policy"]["convention"] = policy
@@ -392,43 +392,12 @@ def analyze(
     return report
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("stage", type=Path)
-    parser.add_argument("--json-out", type=Path)
-    parser.add_argument(
-        "--prefix-style-pattern",
-        help="Optional regex for vendor/package prefix-style names. Disabled by default.",
-    )
-    parser.add_argument("--naming-policy", type=Path, help="JSON file containing naming and text rules.")
-    parser.add_argument("--text-lint", action="store_true", help="Check documentation and display names.")
-    parser.add_argument(
-        "--text-allow-term", action="append", help="Exempt a term from text spelling checks. May be repeated."
-    )
-    args = parser.parse_args()
+def main() -> int:
+    """Run the legacy names audit command."""
+    from usd_scene_audit.cli import legacy_main
 
-    if args.prefix_style_pattern:
-        try:
-            re.compile(args.prefix_style_pattern)
-        except re.error as exc:
-            parser.error(f"invalid --prefix-style-pattern: {exc}")
-
-    try:
-        naming_policy = load_naming_policy(args.naming_policy) if args.naming_policy else None
-    except ValueError as exc:
-        parser.error(str(exc))
-    report = analyze(
-        args.stage,
-        prefix_style_pattern=args.prefix_style_pattern,
-        naming_policy=naming_policy,
-        text_lint=args.text_lint,
-        text_allowed_terms=set(args.text_allow_term or ()),
-    )
-    payload = json.dumps(report, indent=2, sort_keys=True)
-    if args.json_out:
-        args.json_out.write_text(payload + "\n", encoding="utf-8")
-    print(payload)
+    return legacy_main("names")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

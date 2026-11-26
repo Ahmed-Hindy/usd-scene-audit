@@ -7,7 +7,6 @@ import copy
 import functools
 import hashlib
 import inspect
-import json
 import math
 import re
 import time
@@ -37,7 +36,6 @@ from usd_scene_audit.naming_policy import (
     DEFAULT_MESH_CATEGORIES,
     MeshCategoryPatterns,
     compile_mesh_categories,
-    load_naming_policy,
     validate_naming_policy,
 )
 
@@ -1782,7 +1780,9 @@ def analyze(
 
     time_code = resolve_time_code(frame, stage)
     with phase_timer.phase("stage.traverse"):
-        prims, prototype_count = _run.inventory or prims_with_prototypes(stage)
+        prims, prototype_count = _run.inventory or (
+            prims_with_prototypes(stage, include_inactive=True) if _run.include_inactive else prims_with_prototypes(stage)
+        )
         mesh_prims = [prim for prim in prims if prim.IsA(UsdGeom.Mesh)]
         prototype_paths = _run.paths
 
@@ -1871,18 +1871,14 @@ def print_summary(report: dict[str, Any]) -> None:
         print(f"  {record['normalized_path']} [{record['category']}] issues={record['issues']}")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("stage", type=Path)
-    parser.add_argument("--json-out", type=Path)
-    parser.add_argument("--naming-policy", type=Path, help="JSON file containing optional mesh category patterns.")
-    parser.add_argument("--zero-area-epsilon", type=float, default=DEFAULT_ZERO_AREA_EPSILON)
-    parser.add_argument("--huge-coord-threshold", type=float, default=DEFAULT_HUGE_COORD_THRESHOLD)
-    parser.add_argument("--extent-tolerance", type=float, default=DEFAULT_EXTENT_TOLERANCE)
+def add_cli_options(parser: argparse.ArgumentParser) -> None:
+    """Register options for the geometry audit."""
+    parser.add_argument("--zero-area-epsilon", type=float)
+    parser.add_argument("--huge-coord-threshold", type=float)
+    parser.add_argument("--extent-tolerance", type=float)
     parser.add_argument(
         "--audit-mode",
         choices=AUDIT_MODES,
-        default=DEFAULT_AUDIT_MODE,
         help=(
             "fast checks topology/bounds only, standard skips exact collision zero-area checks, "
             "exhaustive keeps all exact checks."
@@ -1891,19 +1887,17 @@ def main() -> None:
     parser.add_argument(
         "--geometry-engine",
         choices=FACE_ANALYSIS_ENGINES,
-        default=DEFAULT_GEOMETRY_ENGINE,
         help="Engine for expensive per-face checks. Auto uses Numba when installed, otherwise NumPy.",
     )
     parser.add_argument(
         "--mesh-cache",
+        dest="mesh_cache_mode",
         choices=MESH_CACHE_MODES,
-        default=DEFAULT_MESH_CACHE_MODE,
         help="Optional cache for duplicate face arrays. face-hash can help repeated geometry but costs hashing time.",
     )
     parser.add_argument(
         "--frame",
         type=float,
-        default=None,
         help=(
             "Time code at which to read mesh attributes. Defaults to the stage's authored "
             "startTimeCode, else the earliest authored time sample, falling back to the "
@@ -1911,45 +1905,25 @@ def main() -> None:
         ),
     )
     parser.add_argument(
-        "--time-samples", choices=TIME_SAMPLE_MODES, default="none",
+        "--time-samples", choices=TIME_SAMPLE_MODES,
         help="Audit authored attribute times or sample the stage range in addition to the selected frame.",
     )
     parser.add_argument(
-        "--max-samples", type=int, default=DEFAULT_MAX_SAMPLES,
+        "--max-samples", type=int,
         help="Maximum time samples evaluated per mesh when time sampling is enabled.",
     )
     parser.add_argument(
-        "--max-displacement-ratio", type=float, default=DEFAULT_MAX_DISPLACEMENT_RATIO,
+        "--max-displacement-ratio", type=float,
         help="Warn when displacement between samples exceeds this many earlier bounding-box diagonals.",
     )
-    args = parser.parse_args()
-    if args.max_samples < 1:
-        parser.error("--max-samples must be a positive integer")
-    if not math.isfinite(args.max_displacement_ratio) or args.max_displacement_ratio < 0:
-        parser.error("--max-displacement-ratio must be a finite, non-negative number")
 
-    try:
-        naming_policy = {"naming_policy": load_naming_policy(args.naming_policy)} if args.naming_policy else {}
-    except ValueError as exc:
-        parser.error(str(exc))
-    report = analyze(
-        args.stage,
-        zero_area_epsilon=args.zero_area_epsilon,
-        huge_coord_threshold=args.huge_coord_threshold,
-        extent_tolerance=args.extent_tolerance,
-        geometry_engine=args.geometry_engine,
-        audit_mode=args.audit_mode,
-        mesh_cache_mode=args.mesh_cache,
-        frame=args.frame,
-        time_samples=args.time_samples,
-        max_samples=args.max_samples,
-        max_displacement_ratio=args.max_displacement_ratio,
-        **naming_policy,
-    )
-    if args.json_out:
-        args.json_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print_summary(report)
+
+def main() -> int:
+    """Run the legacy geometry audit command."""
+    from usd_scene_audit.cli import legacy_main
+
+    return legacy_main("geometry")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
