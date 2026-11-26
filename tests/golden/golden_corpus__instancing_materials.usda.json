@@ -6609,7 +6609,8 @@
     "/World/mtl/NoSurfaceA",
     "/World/mtl/Unused"
    ],
-   "materials_without_surface_output_count": 3
+   "materials_without_surface_output_count": 3,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,
@@ -6867,7 +6868,8 @@
     "/World/mtl/NoSurfaceA",
     "/World/mtl/Unused"
    ],
-   "materials_without_surface_output_count": 3
+   "materials_without_surface_output_count": 3,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,

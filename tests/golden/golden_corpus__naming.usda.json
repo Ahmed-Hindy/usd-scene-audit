@@ -1196,7 +1196,8 @@
    "materials_without_surface_output": [
     "/World/mtl/OnlyChild"
    ],
-   "materials_without_surface_output_count": 1
+   "materials_without_surface_output_count": 1,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,
@@ -1341,7 +1342,8 @@
    "materials_without_surface_output": [
     "/World/mtl/OnlyChild"
    ],
-   "materials_without_surface_output_count": 1
+   "materials_without_surface_output_count": 1,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,

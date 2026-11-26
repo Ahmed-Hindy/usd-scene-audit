@@ -153,6 +153,10 @@ found. Patterns with no verified tiles are counted as unverifiable. Gaps
 between the first and last verified tiles are informational because sparse
 UDIM layouts are valid.
 
+`materials.primvar_findings` identifies the mesh, material, shader, and
+primvar when a bound `UsdPrimvarReader` cannot find a compatible value. The
+check considers inherited primvars and materials bound to mesh subsets.
+
 Authored asset references are resolved through USD's asset resolution layer (`Ar`), so package-relative paths into `.usdz` archives and paths served by a custom resolver are judged correctly. Each authored reference is classified as:
 
 - `resolved_asset_count`: the resolver found the asset.

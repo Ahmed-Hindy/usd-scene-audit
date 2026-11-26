@@ -59,6 +59,19 @@ UDIM_PROBE_TILES = ("1001", "1002")
 # packaging. The names audit keeps its narrower naming-policy preset.
 COMMON_CONTAINER_NAMES = BASE_CONTAINER_NAMES | {"payloads", "variants"}
 
+PRIMVAR_READER_TYPES = {
+    "float": Sdf.ValueTypeNames.Float,
+    "float2": Sdf.ValueTypeNames.Float2,
+    "float3": Sdf.ValueTypeNames.Float3,
+    "float4": Sdf.ValueTypeNames.Float4,
+    "int": Sdf.ValueTypeNames.Int,
+    "string": Sdf.ValueTypeNames.String,
+    "normal": Sdf.ValueTypeNames.Normal3f,
+    "point": Sdf.ValueTypeNames.Point3f,
+    "vector": Sdf.ValueTypeNames.Vector3f,
+    "matrix": Sdf.ValueTypeNames.Matrix4d,
+}
+
 
 def direct_material_targets(prim: Usd.Prim) -> list[str]:
     """Return authored material binding targets directly on this prim."""
@@ -200,9 +213,7 @@ def local_udim_numbers(pattern_path: Path) -> set[int]:
     # Capture the token position, since unrelated parts of the name may contain
     # numbers too. A repeated token must name the same tile.
     filename_pattern = re.compile(
-        re.escape(name_parts[0])
-        + r"(?P<tile>[0-9]{4})"
-        + r"(?P=tile)".join(re.escape(part) for part in name_parts[1:])
+        re.escape(name_parts[0]) + r"(?P<tile>[0-9]{4})" + r"(?P=tile)".join(re.escape(part) for part in name_parts[1:])
     )
     numbers = set()
     try:
@@ -355,6 +366,7 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
             "geom_subset_without_material_examples": [],
             "materials_without_surface_output": [],
             "materials_without_surface_output_count": 0,
+            "primvar_findings": [],
         },
         "assets": {
             "authored_asset_count": 0,
@@ -511,6 +523,149 @@ def check_sibling_names(inventory: PrimInventory, naming: dict, findings: list[F
                 add_example(naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}", MAX_EXAMPLES)
 
 
+def material_shader_network(material: UsdShade.Material) -> tuple[list[UsdShade.Shader], bool]:
+    """Find shaders feeding material terminals, or candidate shaders in a draft material."""
+    terminals = [
+        source.GetPrim() for output in material.GetOutputs() for source in output.GetValueProducingAttributes(True)
+    ]
+    if not terminals:
+        # A draft material can already be bound before its outputs are connected.
+        # Check its readers, but absence of readers is inconclusive for such a graph.
+        return [UsdShade.Shader(prim) for prim in Usd.PrimRange(material.GetPrim()) if prim.IsA(UsdShade.Shader)], False
+
+    shaders: dict[Sdf.Path, UsdShade.Shader] = {}
+    while terminals:
+        prim = terminals.pop()
+        if prim.GetPath() in shaders or not prim.IsA(UsdShade.Shader):
+            continue
+        shader = UsdShade.Shader(prim)
+        shaders[prim.GetPath()] = shader
+        terminals.extend(
+            source.GetPrim()
+            for shader_input in shader.GetInputs()
+            for source in shader_input.GetValueProducingAttributes(True)
+        )
+    return [shaders[path] for path in sorted(shaders)], True
+
+
+def primvar_reader_names(shader: UsdShade.Shader) -> set[str]:
+    """Resolve names supplied by a reader's inputs, including material interfaces."""
+    varname = shader.GetInput("varname")
+    names = set()
+    if varname:
+        for source in varname.GetValueProducingAttributes():
+            if not UsdShade.Input.IsInput(source) or source.GetTypeName() not in (
+                Sdf.ValueTypeNames.String,
+                Sdf.ValueTypeNames.Token,
+            ):
+                continue
+            values = [source.Get(), *(source.Get(time) for time in source.GetTimeSamples())]
+            names.update(value for value in values if isinstance(value, str) and value)
+    return names
+
+
+def material_primvar_requirements(
+    material: UsdShade.Material,
+) -> tuple[list[tuple[str, str, Sdf.ValueTypeName | None]], bool]:
+    """Return shader reader requirements and whether a connected preview graph has no readers."""
+    shaders, has_terminal = material_shader_network(material)
+    shader_ids = set()
+    requirements = []
+    for shader in shaders:
+        shader_id = shader.GetIdAttr().Get() or ""
+        shader_ids.add(shader_id)
+        if shader_id.startswith("UsdPrimvarReader_"):
+            expected_type = PRIMVAR_READER_TYPES.get(shader_id.removeprefix("UsdPrimvarReader_"))
+            requirements.extend(
+                (str(shader.GetPath()), name, expected_type) for name in sorted(primvar_reader_names(shader))
+            )
+
+    # An unconnected UsdUVTexture.inputs:st uses constant (0, 0) and never
+    # implies a read of primvars:st. Other shader systems can read UVs without
+    # a UsdPrimvarReader, so absence is only known for a core preview graph.
+    no_readers = (
+        has_terminal
+        and "UsdPreviewSurface" in shader_ids
+        and shader_ids
+        <= {
+            "UsdPreviewSurface",
+            "UsdUVTexture",
+            "UsdTransform2d",
+        }
+    )
+    return requirements, no_readers
+
+
+def check_material_primvars(
+    stage: Usd.Stage,
+    inventory: PrimInventory,
+    mesh_bindings: dict[str, str | None],
+    subset_bindings: dict[str, str | None],
+) -> list[dict]:
+    """Compare bound material readers with values available on their mesh."""
+    findings = []
+    networks: dict[str, tuple[list[tuple[str, str, Sdf.ValueTypeName | None]], bool]] = {}
+    shown = inventory.shown
+    bindings = mesh_bindings | subset_bindings
+    bound_materials = {path: ({material} if material else set()) for path, material in bindings.items()}
+    binding_prims = [stage.GetPrimAtPath(path) for path in bindings]
+    for purpose in (UsdShade.Tokens.preview, UsdShade.Tokens.full):
+        materials, _relationships = UsdShade.MaterialBindingAPI.ComputeBoundMaterials(binding_prims, purpose)
+        for prim_path, material in zip(bindings, materials):
+            if material:
+                bound_materials[prim_path].add(str(material.GetPath()))
+
+    for mesh_path in mesh_bindings:
+        material_paths = bound_materials[mesh_path].union(
+            *(bound_materials[path] for path in inventory.subsets_by_parent_mesh.get(mesh_path, []))
+        )
+        if not material_paths:
+            continue
+        api = UsdGeom.PrimvarsAPI(stage.GetPrimAtPath(mesh_path))
+        for material_path in sorted(material_paths):
+            if material_path not in networks:
+                material = UsdShade.Material(stage.GetPrimAtPath(material_path))
+                networks[material_path] = material_primvar_requirements(material)
+            requirements, no_readers = networks[material_path]
+            for shader_path, name, expected_type in requirements:
+                primvar = api.FindPrimvarWithInheritance(name)
+                finding = {
+                    "prim_path": shown(mesh_path),
+                    "material_path": shown(material_path),
+                    "shader_path": shown(shader_path),
+                    "primvar": name,
+                }
+                if not primvar or not primvar.HasValue():
+                    findings.append({"code": "shader_primvar_not_authored", **finding})
+                elif expected_type and primvar.GetTypeName().scalarType.type != expected_type.type:
+                    findings.append(
+                        {
+                            "code": "shader_primvar_type_mismatch",
+                            **finding,
+                            "expected_type": str(expected_type),
+                            "actual_type": str(primvar.GetTypeName()),
+                        }
+                    )
+
+            if no_readers:
+                for primvar in api.GetAuthoredPrimvars():
+                    type_name = primvar.GetTypeName()
+                    name = primvar.GetPrimvarName()
+                    is_uv = type_name.role == "TextureCoordinate" or (
+                        name == "st" and type_name.scalarType == Sdf.ValueTypeNames.Float2
+                    )
+                    if is_uv and primvar.HasValue():
+                        findings.append(
+                            {
+                                "code": "material_unused_texture_coordinates",
+                                "prim_path": shown(mesh_path),
+                                "material_path": shown(material_path),
+                                "primvar": name,
+                            }
+                        )
+    return findings
+
+
 def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, materials: dict, findings: list[Finding]) -> None:
     """Record meshes and subsets without a computed material, and unused or incomplete materials."""
     shown = inventory.shown
@@ -557,6 +712,15 @@ def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, material
     unbound = [path for path in inventory.material_paths if path not in computed_materials]
     materials["unbound_material_prim_count"] = len(unbound)
     findings.extend(Finding.create("unbound_material_prim", "scene", shown(path)) for path in unbound)
+    materials["primvar_findings"] = check_material_primvars(stage, inventory, mesh_bindings, subset_bindings)
+    findings.extend(
+        Finding.create(
+            row["code"], "scene", row["prim_path"],
+            identity="|".join(str(row.get(key, "")) for key in ("material_path", "shader_path", "primvar")),
+            data=row,
+        )
+        for row in materials["primvar_findings"]
+    )
 
 
 def check_assets(

@@ -275,7 +275,8 @@
    "mesh_without_mesh_or_subset_material_examples": [],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 1,
@@ -367,7 +368,8 @@
    "mesh_without_mesh_or_subset_material_examples": [],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 1,
