@@ -12,34 +12,26 @@ from pathlib import Path
 
 from pxr import Usd, UsdGeom, UsdShade
 
-# TODO(#22): CheckErrorLog belongs in a shared module once one exists; it is not
-# geometry-specific.
-from usd_scene_audit.geometry import CheckErrorLog, PrototypePaths
+from usd_scene_audit.common import (
+    BASE_CONTAINER_NAMES,
+    MAX_EXAMPLES,
+    CheckErrorLog,
+    add_example,
+    normalized_path,
+    open_stage,
+    prims_with_prototypes,
+)
 
-
-MAX_EXAMPLES = 80
 # Records one name oddity: (oddity key, normalized prim path).
 NoteOddity = Callable[[str, str], None]
-CONTAINER_NAMES = {"geo", "mtl", "materials", "render", "proxy", "lod", "payload"}
+CONTAINER_NAMES = BASE_CONTAINER_NAMES
 KNOWN_ALLOWED = {"__class__"} | CONTAINER_NAMES
-
-
-def add_example(report: dict, key: str, value: str, limit: int = MAX_EXAMPLES) -> None:
-    """Append a bounded example to a list entry."""
-    report.setdefault(key, [])
-    if len(report[key]) < limit:
-        report[key].append(value)
 
 
 def note_oddity(report: dict, oddity_counts: Counter[str], key: str, value: str) -> None:
     """Count an oddity and keep a bounded example."""
     oddity_counts[key] += 1
-    add_example(report["name_oddities"], key, value)
-
-
-def normalized_path(path: str) -> str:
-    """Strip OpenUSD generated prototype roots for easier reading."""
-    return re.sub(r"^/__Prototype_\d+", "/<prototype>", path)
+    add_example(report["name_oddities"][key], value)
 
 
 def is_internal_generated(name: str) -> bool:
@@ -52,18 +44,6 @@ def is_prefix_style_name(name: str, prefix_style_re: re.Pattern[str]) -> bool:
     if name in KNOWN_ALLOWED or is_internal_generated(name):
         return True
     return bool(prefix_style_re.fullmatch(name))
-
-
-def prims_with_prototypes(stage: Usd.Stage) -> list[Usd.Prim]:
-    """Return normal traversal plus prototype contents, prototypes in stable order.
-
-    Paths are reported with prototype roots normalized to ``/<prototype>``, but
-    their order still followed OpenUSD's per-run prototype numbering.
-    """
-    prims = list(stage.Traverse())
-    for prototype in PrototypePaths(stage).ordered():
-        prims.extend(Usd.PrimRange(prototype))
-    return prims
 
 
 def new_report(stage_path: Path, stage: Usd.Stage, prims: list[Usd.Prim], prefix_style_pattern: str | None) -> dict:
@@ -109,7 +89,7 @@ def new_report(stage_path: Path, stage: Usd.Stage, prims: list[Usd.Prim], prefix
 def note_hierarchy(hierarchy: dict, key: str, example: str) -> None:
     """Count a hierarchy finding and keep a bounded example."""
     hierarchy[f"{key}_count"] += 1
-    add_example(hierarchy, f"{key}_examples", example)
+    add_example(hierarchy[f"{key}_examples"], example)
 
 
 def valid_parent(prim: Usd.Prim) -> Usd.Prim | None:
@@ -152,7 +132,7 @@ def record_depth(hierarchy: dict, depth: int, norm_path: str) -> None:
         hierarchy["max_depth"] = depth
         hierarchy["max_depth_examples"] = [norm_path]
     elif depth == hierarchy["max_depth"]:
-        add_example(hierarchy, "max_depth_examples", norm_path, 10)
+        add_example(hierarchy["max_depth_examples"], norm_path, 10)
 
 
 def check_scope_and_chain(prim: Usd.Prim, name: str, norm_path: str, hierarchy: dict) -> None:
@@ -236,11 +216,9 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None) -> dict:
     # so all three audits expose the same contract and a gate can read one key.
     error_log = CheckErrorLog()
     prefix_style_re = re.compile(prefix_style_pattern) if prefix_style_pattern else None
-    stage = Usd.Stage.Open(str(stage_path))
-    if stage is None:
-        raise RuntimeError(f"Could not open stage: {stage_path}")
+    stage = open_stage(stage_path)
 
-    prims = prims_with_prototypes(stage)
+    prims, _prototype_count = prims_with_prototypes(stage)
     report = new_report(stage_path, stage, prims, prefix_style_pattern)
     type_counts: Counter[str] = Counter()
     name_counts: Counter[str] = Counter()

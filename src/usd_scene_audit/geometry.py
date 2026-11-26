@@ -21,7 +21,16 @@ from typing import Any
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom
 
-MAX_EXAMPLES = 80
+from usd_scene_audit.common import (
+    CheckErrorLog as CheckErrorLog,
+    PhaseTimer as PhaseTimer,
+    PrototypePaths as PrototypePaths,
+    add_example,
+    normalized_path,
+    open_stage,
+    prims_with_prototypes,
+)
+
 FACE_CHUNK_SIZE = 100_000
 FACE_ANALYSIS_ENGINES = ("auto", "numpy", "numba")
 AUDIT_MODES = ("fast", "standard", "exhaustive")
@@ -89,61 +98,6 @@ def accepts_legacy_positional(*legacy_names: str, fold=None):
     return decorate
 
 
-class PhaseTimer:
-    """Collect wall-clock timings for broad audit phases."""
-
-    def __init__(self) -> None:
-        self.timings: defaultdict[str, float] = defaultdict(float)
-
-    @contextmanager
-    def phase(self, name: str):
-        """Accumulate elapsed seconds under a named phase."""
-        started = time.perf_counter()
-        try:
-            yield
-        finally:
-            self.timings[name] += time.perf_counter() - started
-
-    def rounded(self) -> dict[str, float]:
-        """Return timings rounded for stable JSON output."""
-        return {key: round(value, 3) for key, value in sorted(self.timings.items())}
-
-
-class CheckErrorLog:
-    """Record checks that failed to run.
-
-    A check that raised and a check that passed used to produce identical
-    output: nothing. For an audit tool that is the worst failure mode, because
-    "0 issues" cannot be distinguished from "the analysis partially failed".
-
-    Failures are recorded rather than narrowed away on purpose. One unusual prim
-    must not abort a multi-minute audit of a large stage, so the broad catch
-    stays -- what changes is that it is no longer silent. The recorded exception
-    types are what will tell us which excepts can safely be narrowed later.
-    """
-
-    def __init__(self, limit: int = 40) -> None:
-        self.entries: list[dict[str, str]] = []
-        self.count = 0
-        self.limit = limit
-
-    def record(self, check: str, subject: str, error: BaseException) -> None:
-        """Record one failed check, keeping the example list bounded."""
-        self.count += 1
-        if len(self.entries) < self.limit:
-            self.entries.append(
-                {
-                    "check": check,
-                    "subject": subject,
-                    "error": f"{type(error).__name__}: {error}",
-                }
-            )
-
-    def as_report(self) -> dict[str, Any]:
-        """Return a JSON-friendly summary of failed checks."""
-        return {"count": self.count, "examples": self.entries}
-
-
 class FaceAnalysisCache:
     """Cache exact face-analysis results for duplicate mesh arrays."""
 
@@ -177,18 +131,6 @@ class FaceAnalysisCache:
             "hits": self.hits,
             "misses": self.misses,
         }
-
-
-def add_example(examples: dict[str, list[Any]], key: str, value: Any, limit: int = MAX_EXAMPLES) -> None:
-    """Append a bounded example for an issue type."""
-    examples.setdefault(key, [])
-    if len(examples[key]) < limit:
-        examples[key].append(value)
-
-
-def normalized_path(path: str) -> str:
-    """Collapse generated prototype numbers for easier cross-run comparison."""
-    return re.sub(r"^/__Prototype_\d+", "/<prototype>", path)
 
 
 def resolve_time_code(frame: float | None, stage: Usd.Stage | None = None) -> Usd.TimeCode:
@@ -248,65 +190,6 @@ def describe_time_code(time_code: Usd.TimeCode) -> str | float:
     if time_code.IsDefault():
         return "default"
     return float(time_code.GetValue())
-
-
-PROTOTYPE_ROOT_PATTERN = re.compile(r"^/__Prototype_\d+")
-
-
-class PrototypePaths:
-    """Stable names and a stable order for a stage's instancing prototypes.
-
-    OpenUSD numbers prototypes ``/__Prototype_1``, ``/__Prototype_2``, ... in an
-    order that changes between opens of the same stage, even in one process
-    with one hash seed. A report that iterates ``GetPrototypes()`` or prints a
-    raw prototype path therefore differs from run to run.
-
-    Each prototype is named after its first instance in sorted path order, with
-    any enclosing prototype resolved the same way, so ``/__Prototype_7/Body``
-    is reported as ``/World/Asset_0/Body`` -- the instance-proxy path of the
-    first instance that shares it. Prototypes are visited in that order.
-
-    Only report output uses these names. Lookups such as material binding
-    resolution keep the real prototype path, because an instance proxy can
-    resolve differently.
-    """
-
-    def __init__(self, stage: Usd.Stage) -> None:
-        self._prototypes = {str(prototype.GetPath()): prototype for prototype in stage.GetPrototypes()}
-        self._labels: dict[str, str] = {}
-
-    def label(self, prototype_root: str) -> str:
-        """Return the stable name for a prototype root path."""
-        if prototype_root not in self._labels:
-            instances = self._prototypes[prototype_root].GetInstances()
-            # Nesting is acyclic, so resolving enclosing prototypes terminates.
-            self._labels[prototype_root] = min(
-                (self.stable(str(instance.GetPath())) for instance in instances), default=prototype_root
-            )
-        return self._labels[prototype_root]
-
-    def stable(self, path: str) -> str:
-        """Return ``path`` with a leading prototype root replaced by its stable name."""
-        match = PROTOTYPE_ROOT_PATTERN.match(path)
-        if match is None or match.group(0) not in self._prototypes:
-            return path
-        return self.label(match.group(0)) + path[match.end() :]
-
-    def ordered(self) -> list[Usd.Prim]:
-        """Return the prototypes sorted by stable name."""
-        return [self._prototypes[root] for root in sorted(self._prototypes, key=self.label)]
-
-    def __len__(self) -> int:
-        return len(self._prototypes)
-
-
-def prims_with_prototypes(stage: Usd.Stage) -> tuple[list[Usd.Prim], int]:
-    """Return ordinary stage traversal plus prototype contents, prototypes in stable order."""
-    prims = list(stage.Traverse())
-    prototypes = PrototypePaths(stage).ordered()
-    for prototype in prototypes:
-        prims.extend(Usd.PrimRange(prototype))
-    return prims, len(prototypes)
 
 
 def classify_mesh(path: str, name: str) -> str:
@@ -1190,7 +1073,7 @@ def read_topology(
     ):
         if problem is not None:
             issues[issue] += 1
-            add_example(details, issue, {**attribute_types(attr, value), **problem}, 10)
+            add_example(details.setdefault(issue, []), {**attribute_types(attr, value), **problem}, 10)
 
     if points is None:
         issues["missing_points"] += 1
@@ -1240,7 +1123,7 @@ def extent_issues(mesh: UsdGeom.Mesh, time_code: Usd.TimeCode, bounds, extent_to
     authored_bounds, extent_problem = read_extent(mesh, time_code)
     if extent_problem is not None:
         issues["extent_wrong_type"] += 1
-        add_example(details, "extent_wrong_type", extent_problem, 10)
+        add_example(details.setdefault("extent_wrong_type", []), extent_problem, 10)
     extent_delta = bounds_mismatch(authored_bounds, bounds, extent_tolerance)
     if extent_delta is not None:
         issues["authored_extent_mismatch"] += 1
@@ -1392,13 +1275,13 @@ def mesh_record(
                 mesh, known_point_count, known_face_count, expected_index_count, time_code
             ):
                 issues[normal_issue["issue"]] += 1
-                add_example(details, normal_issue["issue"], normal_issue, 10)
+                add_example(details.setdefault(normal_issue["issue"], []), normal_issue, 10)
         with phase_timer.phase("mesh.primvars"), recorded_failure("primvars", path, error_log):
             for primvar_issue in validate_primvars(
                 prim, known_point_count, known_face_count, expected_index_count, time_code
             ):
                 issues[primvar_issue["issue"]] += 1
-                add_example(details, primvar_issue["issue"], primvar_issue, 10)
+                add_example(details.setdefault(primvar_issue["issue"], []), primvar_issue, 10)
 
     with phase_timer.phase("mesh.transforms"):
         determinant = transform_determinant(prim, xform_cache, error_log, subject=path)
@@ -1547,8 +1430,7 @@ def summarize_records(records: list[dict[str, Any]]) -> dict[str, Any]:
             summary_counts[issue] += count
             category_issue_counts[category][issue] += count
             add_example(
-                examples,
-                issue,
+                examples.setdefault(issue, []),
                 {
                     "path": record["path"],
                     "normalized_path": record["normalized_path"],
@@ -1623,9 +1505,7 @@ def analyze(
     face_cache = FaceAnalysisCache(enabled=mesh_cache_mode == "face-hash")
     error_log = CheckErrorLog()
     with phase_timer.phase("stage.open"):
-        stage = Usd.Stage.Open(str(stage_path))
-    if stage is None:
-        raise RuntimeError(f"Could not open stage: {stage_path}")
+        stage = open_stage(stage_path)
 
     time_code = resolve_time_code(frame, stage)
     with phase_timer.phase("stage.traverse"):

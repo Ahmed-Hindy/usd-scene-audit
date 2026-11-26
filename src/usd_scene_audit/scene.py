@@ -13,12 +13,18 @@ from pathlib import Path
 
 from pxr import Ar, Sdf, Usd, UsdGeom, UsdShade
 
-# TODO(#22): CheckErrorLog belongs in a shared module once one exists; it is not
-# geometry-specific.
-from usd_scene_audit.geometry import CheckErrorLog, PrototypePaths, prims_with_prototypes
+from usd_scene_audit.common import (
+    BASE_CONTAINER_NAMES,
+    CheckErrorLog,
+    PrototypePaths,
+    add_example,
+    open_stage,
+    prims_with_prototypes,
+)
 
 
-MAX_EXAMPLES = 40
+
+MAX_EXAMPLES = 40  # Keep the scene report's smaller per-category example lists.
 
 # A URI scheme must be detected before anchoring, because anchoring a path
 # collapses the "//" in "scheme://host" into "scheme:/host". The scheme requires
@@ -45,23 +51,9 @@ SEQUENCE_TOKEN_PATTERN = re.compile(
 # because tile numbering is asset-specific.
 UDIM_PROBE_TILES = ("1001", "1002")
 
-COMMON_CONTAINER_NAMES = {
-    "geo",
-    "mtl",
-    "materials",
-    "render",
-    "proxy",
-    "lod",
-    "payload",
-    "payloads",
-    "variants",
-}
-
-
-def add_example(bucket: list[str], value: str, max_items: int = MAX_EXAMPLES) -> None:
-    """Append an example while keeping report size bounded."""
-    if len(bucket) < max_items:
-        bucket.append(value)
+# The scene audit accepts plural payload and variant containers used in asset
+# packaging. The names audit keeps its narrower naming-policy preset.
+COMMON_CONTAINER_NAMES = BASE_CONTAINER_NAMES | {"payloads", "variants"}
 
 
 def direct_material_targets(prim: Usd.Prim) -> list[str]:
@@ -328,13 +320,13 @@ def check_prim_name(name: str, shown_path: str, naming: dict, prefix_style_re: r
     # flag it regardless. tests/test_scene_audit.py pins that assumption.
     if re.search(r"[^A-Za-z0-9_]", name):
         naming["suspicious_count"] += 1
-        add_example(naming["examples"]["non_ascii_identifier_chars"], shown_path)
+        add_example(naming["examples"]["non_ascii_identifier_chars"], shown_path, MAX_EXAMPLES)
     if "__" in name:
         naming["suspicious_count"] += 1
-        add_example(naming["examples"]["double_underscore"], shown_path)
+        add_example(naming["examples"]["double_underscore"], shown_path, MAX_EXAMPLES)
     if prefix_style_re and not is_expected_prefix_name(name, prefix_style_re):
         naming["non_prefix_style_count"] += 1
-        add_example(naming["examples"]["non_prefix_style"], shown_path)
+        add_example(naming["examples"]["non_prefix_style"], shown_path, MAX_EXAMPLES)
 
 
 def check_direct_bindings(stage: Usd.Stage, prim: Usd.Prim, shown: Callable[[str], str], materials: dict) -> None:
@@ -349,17 +341,18 @@ def check_direct_bindings(stage: Usd.Stage, prim: Usd.Prim, shown: Callable[[str
             # only a finding when the collection does not exist.
             if not Usd.CollectionAPI.GetCollection(stage, Sdf.Path(target)):
                 materials["direct_binding_targets_missing_count"] += 1
-                add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)} (collection)")
+                add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)} (collection)", MAX_EXAMPLES)
             continue
         target_prim = stage.GetPrimAtPath(target)
         if not target_prim:
             materials["direct_binding_targets_missing_count"] += 1
-            add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)}")
+            add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)}", MAX_EXAMPLES)
         elif not target_prim.IsA(UsdShade.Material):
             materials["direct_binding_targets_not_material_count"] += 1
             add_example(
                 materials["direct_binding_targets_not_material"],
                 f"{source} -> {shown(target)} ({target_prim.GetTypeName() or '<untyped>'})",
+                MAX_EXAMPLES,
             )
 
 
@@ -414,14 +407,14 @@ def check_sibling_names(inventory: PrimInventory, naming: dict) -> None:
         for name, count in Counter(names).items():
             if count > 1:
                 naming["duplicate_sibling_count"] += 1
-                add_example(naming["duplicate_sibling_names"], f"{shown_parent}/{name} x{count}")
+                add_example(naming["duplicate_sibling_names"], f"{shown_parent}/{name} x{count}", MAX_EXAMPLES)
         by_lower: dict[str, set[str]] = defaultdict(set)
         for name in names:
             by_lower[name.lower()].add(name)
         for originals in by_lower.values():
             if len(originals) > 1:
                 naming["case_collision_count"] += 1
-                add_example(naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}")
+                add_example(naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}", MAX_EXAMPLES)
 
 
 def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, materials: dict) -> None:
@@ -438,26 +431,26 @@ def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, material
     materials["mesh_without_computed_material"] = len(inventory.mesh_paths) - len(mesh_has_material)
     for mesh_path, material_path in mesh_bindings.items():
         if material_path is None:
-            add_example(materials["mesh_without_material_examples"], shown(mesh_path))
+            add_example(materials["mesh_without_material_examples"], shown(mesh_path), MAX_EXAMPLES)
 
     materials["geom_subset_with_computed_material"] = len(subset_has_material)
     materials["geom_subset_without_computed_material"] = len(inventory.geom_subset_paths) - len(subset_has_material)
     for subset_path, material_path in subset_bindings.items():
         if material_path is None:
-            add_example(materials["geom_subset_without_material_examples"], shown(subset_path))
+            add_example(materials["geom_subset_without_material_examples"], shown(subset_path), MAX_EXAMPLES)
 
     for mesh_path in inventory.mesh_paths:
         subsets = inventory.subsets_by_parent_mesh.get(mesh_path, [])
         if mesh_path in mesh_has_material or any(subset in subset_has_material for subset in subsets):
             continue
         materials["mesh_without_mesh_or_subset_material"] += 1
-        add_example(materials["mesh_without_mesh_or_subset_material_examples"], shown(mesh_path))
+        add_example(materials["mesh_without_mesh_or_subset_material_examples"], shown(mesh_path), MAX_EXAMPLES)
 
     for material_path in inventory.material_paths:
         surface = UsdShade.Material(stage.GetPrimAtPath(material_path)).GetSurfaceOutput()
         if not surface or not surface.HasConnectedSource():
             materials["materials_without_surface_output_count"] += 1
-            add_example(materials["materials_without_surface_output"], shown(material_path))
+            add_example(materials["materials_without_surface_output"], shown(material_path), MAX_EXAMPLES)
 
     materials["material_prim_count"] = len(inventory.material_paths)
     materials["mesh_count"] = len(inventory.mesh_paths)
@@ -483,7 +476,7 @@ def check_assets(used_layers: list[Sdf.Layer], assets_report: dict, error_log: C
 
     for key, found in (("missing_authored_assets", missing_assets), ("unverifiable_assets", unverifiable_assets)):
         for asset, layers in sorted(found.items()):
-            add_example(assets_report[key], f"{asset} (authored from {len(layers)} layer(s))", max_items=120)
+            add_example(assets_report[key], f"{asset} (authored from {len(layers)} layer(s))", limit=120)
     assets_report["missing_authored_asset_count"] = len(missing_assets)
     assets_report["unverifiable_asset_count"] = len(unverifiable_assets)
 
@@ -507,9 +500,7 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None) -> dict:
     start = time.perf_counter()
     error_log = CheckErrorLog()
     prefix_style_re = re.compile(prefix_style_pattern) if prefix_style_pattern else None
-    stage = Usd.Stage.Open(str(stage_path))
-    if stage is None:
-        raise RuntimeError(f"Could not open stage: {stage_path}")
+    stage = open_stage(stage_path)
 
     used_layers = sorted_used_layers(stage)
     report = new_report(stage_path, stage, used_layers, prefix_style_pattern)
