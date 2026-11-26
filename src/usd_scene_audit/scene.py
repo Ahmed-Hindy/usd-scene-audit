@@ -570,7 +570,7 @@ def check_assets(used_layers: list[Sdf.Layer], assets_report: dict, error_log: C
         gaps = sorted(set(range(min(tiles), max(tiles) + 1)) - tiles)
         assets_report["udim_tile_coverage_gap_count"] += len(gaps)
         for tile in gaps:
-            add_example(assets_report["udim_tile_coverage_gaps"], f"{identifier} (tile {tile})", max_items=120)
+            add_example(assets_report["udim_tile_coverage_gaps"], f"{identifier} (tile {tile})", limit=120)
 
 
 def sorted_used_layers(stage: Usd.Stage) -> list[Sdf.Layer]:
