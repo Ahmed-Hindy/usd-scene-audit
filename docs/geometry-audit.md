@@ -11,6 +11,12 @@ The command scans:
 
 This is important for instanceable USD assets because ordinary traversal sees only the instance prims, not the prototype mesh contents.
 
+## Other geometry schemas
+
+The audit also checks `PointInstancer`, `Points`, and curves. Instancer checks cover prototype indices, array lengths, invisible IDs, positions, scales, and orientations. Curve checks cover vertex counts, point data, and widths, including the segment-based varying interpolation on BasisCurves. Points checks cover positions, widths, and IDs.
+
+When these prims are present, `non_mesh_counts` lists their counts by schema and `non_mesh_records` shows up to 40 prims with findings. Findings from every checked prim contribute to `summary_counts`. The largest and worst mesh lists still describe meshes.
+
 ## Time Samples
 
 Mesh attributes are read at one time code per audit, chosen in this order:

@@ -1,4 +1,4 @@
-"""Audit mesh geometry in a composed USD stage, including prototypes."""
+"""Audit geometry in a composed USD stage, including prototypes."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import re
 import time
 import warnings
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -1677,7 +1678,196 @@ def audit_meshes(
     return records
 
 
-def summarize_records(records: list[dict[str, Any]]) -> dict[str, Any]:
+def read_geometry_array(
+    attr: Usd.Attribute,
+    time_code: Usd.TimeCode,
+    details: dict[str, list[dict[str, Any]]],
+    *,
+    width: int | None = None,
+    integer: bool = False,
+    required: bool = False,
+    expected_count: int | None = None,
+):
+    """Read an array shared by non-mesh checks and record type or length errors."""
+    if not required and not attr.HasAuthoredValueOpinion():
+        return None
+    value = attr.Get(time_code)
+    array, problem = shaped_array(value, width, integer=integer)
+    name = attr.GetName()
+    if problem is not None:
+        details["geometry_array_wrong_type"].append({"attribute": name, **attribute_types(attr, value), **problem})
+    elif required and value is None:
+        details["missing_geometry_array"].append({"attribute": name})
+    elif array is not None and expected_count is not None and len(array) != expected_count:
+        details["geometry_array_length_mismatch"].append({
+            "attribute": name,
+            "expected": expected_count,
+            "actual": len(array),
+        })
+    return array
+
+
+def check_point_instancer(instancer: UsdGeom.PointInstancer, time_code: Usd.TimeCode, details):
+    """Validate prototype references and corresponding arrays of instance data."""
+    proto_indices = read_geometry_array(instancer.GetProtoIndicesAttr(), time_code, details, integer=True, required=True)
+    count = len(proto_indices) if proto_indices is not None else None
+    positions = read_geometry_array(
+        instancer.GetPositionsAttr(), time_code, details, width=3, required=True, expected_count=count
+    )
+    if proto_indices is not None:
+        prototype_count = len(instancer.GetPrototypesRel().GetForwardedTargets())
+        mask = (proto_indices < 0) | (proto_indices >= prototype_count)
+        if mask.any():
+            details["prototype_index_out_of_range"].append({
+                "prototype_count": prototype_count,
+                "count": int(mask.sum()),
+                "bad_index_examples": proto_indices[mask][:10].tolist(),
+            })
+
+    ids = read_geometry_array(instancer.GetIdsAttr(), time_code, details, integer=True, expected_count=count)
+    hidden = read_geometry_array(instancer.GetInvisibleIdsAttr(), time_code, details, integer=True)
+    if hidden is not None and hidden.size:
+        if ids is not None:
+            unknown = hidden[~np.isin(hidden, ids)]
+        elif count is not None and not instancer.GetIdsAttr().HasAuthoredValue():
+            unknown = hidden[(hidden < 0) | (hidden >= count)]
+        else:
+            unknown = []
+        if len(unknown):
+            details["invisible_instance_id_out_of_range"].append({"bad_id_examples": unknown[:10].tolist()})
+
+    for attr in (instancer.GetVelocitiesAttr(), instancer.GetAngularVelocitiesAttr(), instancer.GetAccelerationsAttr()):
+        read_geometry_array(attr, time_code, details, width=3, expected_count=count)
+    scales = read_geometry_array(instancer.GetScalesAttr(), time_code, details, width=3, expected_count=count)
+    if scales is not None and scales.size:
+        bad_scales = np.flatnonzero((~np.isfinite(scales) | (np.abs(scales) <= 1e-12)).any(axis=1))
+        if bad_scales.size:
+            details["invalid_instance_scales"].append({"bad_instance_examples": bad_scales[:10].tolist()})
+
+    orientations = instancer.GetOrientationsAttr()
+    orientations_f = instancer.GetPrim().GetAttribute("orientationsf")
+    if orientations_f:
+        preferred = orientations_f.Get(Usd.TimeCode.EarliestTime())
+        if preferred is not None and Sdf.GetValueTypeNameForValue(preferred).isArray and len(preferred):
+            orientations = orientations_f
+    quaternions = read_geometry_array(orientations, time_code, details, width=4, expected_count=count)
+    if quaternions is not None and quaternions.size:
+        norm = np.linalg.norm(quaternions.astype(np.float64), axis=1)
+        bad_orientations = np.flatnonzero(~np.isfinite(norm) | ~np.isclose(norm, 1.0, atol=1e-3))
+        if bad_orientations.size:
+            details["invalid_instance_orientations"].append({"bad_instance_examples": bad_orientations[:10].tolist()})
+    return positions
+
+
+def basis_curve_counts(curves: UsdGeom.BasisCurves, counts, time_code: Usd.TimeCode, details):
+    """Check the curve layout and return the varying interpolation size when known."""
+    curve_type = curves.GetTypeAttr().Get(time_code)
+    wrap = curves.GetWrapAttr().Get(time_code)
+    basis = curves.GetBasisAttr().Get(time_code)
+    allowed = curve_type in {"linear", "cubic"} and wrap in {"nonperiodic", "periodic", "pinned"}
+    if not allowed or (curve_type == "cubic" and basis not in {"bezier", "bspline", "catmullRom"}):
+        details["invalid_basis_curve_layout"].append({"type": curve_type, "wrap": wrap, "basis": basis})
+        return None
+    if curve_type == "linear":
+        invalid = counts < (3 if wrap == "periodic" else 2)
+        varying_counts = counts
+    elif wrap == "pinned" and basis != "bezier":
+        invalid = counts < 2
+        # Phantom end points give a pinned cubic curve n - 1 segments.
+        varying_counts = counts
+    else:
+        step = 3 if basis == "bezier" else 1
+        first = step if wrap == "periodic" else 4
+        invalid = (counts < first) | ((counts - first) % step != 0)
+        varying_counts = counts // step if wrap == "periodic" else (counts - 4) // step + 2
+    if invalid.any():
+        details["invalid_curve_vertex_count"].append({
+            "type": curve_type, "wrap": wrap, "basis": basis,
+            "bad_curve_examples": np.flatnonzero(invalid)[:10].tolist(),
+        })
+        return None
+    return int(varying_counts.sum())
+
+
+def check_point_based_geometry(prim: Usd.Prim, time_code: Usd.TimeCode, details):
+    """Check point and width arrays on Points and Curves schemas."""
+    schema = UsdGeom.Curves(prim) if prim.IsA(UsdGeom.Curves) else UsdGeom.Points(prim)
+    points = read_geometry_array(schema.GetPointsAttr(), time_code, details, width=3, required=True)
+    point_count = len(points) if points is not None else None
+    curve_count = 1
+    varying_count = point_count
+    if prim.IsA(UsdGeom.Curves):
+        varying_count = None
+        counts = read_geometry_array(schema.GetCurveVertexCountsAttr(), time_code, details, integer=True, required=True)
+        curve_count = len(counts) if counts is not None else None
+        if counts is not None:
+            expected = int(counts.sum())
+            if point_count is not None and point_count != expected:
+                details["curve_point_count_mismatch"].append({"expected": expected, "actual": point_count})
+            if prim.IsA(UsdGeom.BasisCurves):
+                varying_count = basis_curve_counts(UsdGeom.BasisCurves(prim), counts, time_code, details)
+            elif (counts <= 0).any():
+                details["invalid_curve_vertex_count"].append({
+                    "bad_curve_examples": np.flatnonzero(counts <= 0)[:10].tolist()
+                })
+            if prim.IsA(UsdGeom.NurbsCurves):
+                nurbs = UsdGeom.NurbsCurves(prim)
+                order = read_geometry_array(nurbs.GetOrderAttr(), time_code, details, integer=True, required=True,
+                                            expected_count=curve_count)
+                if order is not None and len(order) == curve_count:
+                    invalid = (order < 2) | (order > counts)
+                    if invalid.any():
+                        details["invalid_nurbs_curve_order"].append({
+                            "bad_curve_examples": np.flatnonzero(invalid)[:10].tolist()
+                        })
+                read_geometry_array(nurbs.GetPointWeightsAttr(), time_code, details, expected_count=point_count)
+    else:
+        read_geometry_array(schema.GetIdsAttr(), time_code, details, integer=True, expected_count=point_count)
+
+    interpolation = schema.GetWidthsInterpolation()
+    width_counts = {"constant": 1, "uniform": curve_count, "vertex": point_count, "varying": varying_count}
+    widths_attr = schema.GetWidthsAttr()
+    if widths_attr.HasAuthoredValue() and interpolation not in width_counts:
+        details["invalid_widths_interpolation"].append({"interpolation": interpolation})
+    read_geometry_array(widths_attr, time_code, details, expected_count=width_counts.get(interpolation))
+    return points
+
+
+def audit_non_mesh_geometry(prims, time_code, settings, prototype_paths, phase_timer, error_log):
+    """Return primitive counts and findings for non-mesh geometry schemas."""
+    counts = Counter()
+    records = []
+    for prim in prims:
+        schema = prim.GetTypeName()
+        counts[schema] += 1
+        prim_path = str(prim.GetPath())
+        path = prototype_paths.stable(prim_path)
+        details = defaultdict(list)
+        point_counts = Counter()
+        point_details = {}
+        with phase_timer.phase("stage.non_mesh_geometry"), recorded_failure("non_mesh_geometry", path, error_log):
+            if prim.IsA(UsdGeom.PointInstancer):
+                points = check_point_instancer(UsdGeom.PointInstancer(prim), time_code, details)
+            else:
+                points = check_point_based_geometry(prim, time_code, details)
+            point_counts, point_details = point_issues(points, settings.huge_coord_threshold)
+        issues = Counter({code: len(examples) for code, examples in details.items()})
+        issues.update(point_counts)
+        if issues:
+            records.append({
+                "path": path,
+                "normalized_path": normalized_path(prim_path),
+                "category": schema,
+                "issue_count": sum(issues.values()),
+                "issues": dict(issues),
+                "details": {**details, **point_details},
+            })
+    return dict(counts), records
+
+
+def summarize_records(
+    records: list[dict[str, Any]], non_mesh_records: Iterable[dict[str, Any]] = ()
+) -> dict[str, Any]:
     """Aggregate mesh records into the report's summary, example, and ranking sections."""
     summary_counts: Counter[str] = Counter()
     category_counts: Counter[str] = Counter()
@@ -1698,6 +1888,19 @@ def summarize_records(records: list[dict[str, Any]]) -> dict[str, Any]:
                     "count": count,
                     "details": record["details"],
                 },
+            )
+
+    for record in non_mesh_records:
+        for issue, count in record["issues"].items():
+            summary_counts[issue] += count
+            add_example(
+                examples, issue, {
+                    "path": record["path"],
+                    "normalized_path": record["normalized_path"],
+                    "category": record["category"],
+                    "count": count,
+                    "details": record["details"],
+                }
             )
 
     def ranked(key) -> list[dict[str, Any]]:
@@ -1751,7 +1954,7 @@ def analyze(
     naming_policy: dict | None = None,
     _run: AuditRun,
 ) -> dict[str, Any]:
-    """Analyze all meshes in a USD stage and its prototypes.
+    """Analyze geometry in a USD stage and its prototypes.
 
     Options are keyword-only: the three thresholds are adjacent floats, so a
     positional call could swap two of them without any error. Positional
@@ -1784,6 +1987,9 @@ def analyze(
             prims_with_prototypes(stage, include_inactive=True) if _run.include_inactive else prims_with_prototypes(stage)
         )
         mesh_prims = [prim for prim in prims if prim.IsA(UsdGeom.Mesh)]
+        non_mesh_prims = (
+            prim for prim in prims if prim.IsA(UsdGeom.PointInstancer) or prim.IsA(UsdGeom.Curves) or prim.IsA(UsdGeom.Points)
+        )
         prototype_paths = _run.paths
 
     records = audit_meshes(
@@ -1795,13 +2001,16 @@ def analyze(
         error_log=error_log,
         prototype_paths=prototype_paths,
     )
-    summary = summarize_records(records)
+    non_mesh_counts, non_mesh_records = audit_non_mesh_geometry(
+        non_mesh_prims, time_code, settings, prototype_paths, phase_timer, error_log
+    )
+    summary = summarize_records(records, non_mesh_records)
     findings = record_check_failures(error_log.failures)
     findings.extend(
         Finding.create(code, "geometry", record["path"], count=count, data={
             "category": record["category"], "details": record["details"].get(code, []),
         })
-        for record in records for code, count in record["issues"].items()
+        for record in [*records, *non_mesh_records] for code, count in record["issues"].items()
     )
 
     return {
@@ -1811,6 +2020,11 @@ def analyze(
         "prototype_count": prototype_count,
         "mesh_count": len(mesh_prims),
         "unaudited_mesh_count": len(mesh_prims) - len(records),
+        **(
+            {"non_mesh_counts": non_mesh_counts, "non_mesh_records": non_mesh_records[:RANKING_LIMIT]}
+            if non_mesh_counts
+            else {}
+        ),
         "thresholds": {
             "zero_area_epsilon": zero_area_epsilon,
             "huge_coord_threshold": huge_coord_threshold,
@@ -1851,6 +2065,8 @@ def print_summary(report: dict[str, Any]) -> None:
     """Print a compact console summary."""
     print(f"Stage: {report['stage']}")
     print(f"Meshes scanned: {report['mesh_count']} (prototypes: {report['prototype_count']})")
+    if report.get("non_mesh_counts"):
+        print(f"Non-mesh geometry scanned: {report['non_mesh_counts']}")
     if report["unaudited_mesh_count"]:
         print(f"Meshes with no record: {report['unaudited_mesh_count']} (see check_errors in the JSON report)")
     print(f"Audit mode: {report['audit_mode']}")
