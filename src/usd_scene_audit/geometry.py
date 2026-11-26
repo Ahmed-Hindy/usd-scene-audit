@@ -1894,7 +1894,7 @@ def summarize_records(
         for issue, count in record["issues"].items():
             summary_counts[issue] += count
             add_example(
-                examples, issue, {
+                examples.setdefault(issue, []), {
                     "path": record["path"],
                     "normalized_path": record["normalized_path"],
                     "category": record["category"],

@@ -134,7 +134,7 @@ def stage_diagnostics(stage: Usd.Stage, trapped) -> list[dict]:
         for entry in entries:
             # Stage composition has typed errors above. Its warning includes a
             # transient stage pointer and duplicates those same messages.
-            if entry.sourceFunction == "_ReportErrors":
+            if entry.sourceFunction.rsplit("::", 1)[-1] == "_ReportErrors":
                 continue
             result.append({
                 "code": f"usd_diagnostic_{severity}",
