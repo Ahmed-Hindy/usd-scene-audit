@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
 
+import pytest
 from pxr import Usd, UsdGeom
 
 from usd_scene_audit import names_hierarchy, scene
@@ -69,6 +72,87 @@ def test_names_hierarchy_prefix_policy_can_be_enabled(tmp_path: Path) -> None:
     }
     assert report["name_oddity_counts"]["non_prefix_style"] == 2
     assert report["name_oddities"]["non_prefix_style"] == ["/World", "/World/PlainName"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("preferred_terms", []),
+        ("banned_tokens", [4]),
+        ("suffix_type_rules", {"_COL": "Mesh"}),
+        ("name_pattern", "["),
+        ("name_pattern", 123),
+        ("prefix_style_pattern", False),
+        ("prefix_style_pattern", "("),
+        ("prefix_style_exempt_types", {"Shader": True}),
+        ("suffix_type_rules", {"_COL": ["Mesh", 1]}),
+        ("text_replacements", {"teh": ["the"]}),
+        ("allowed_text_terms", [True]),
+        ("name_exceptions", "Scope"),
+        ("max_length", True),
+        ("max_length", False),
+        ("max_length", 0),
+    ],
+)
+def test_malformed_naming_policy_is_rejected_before_audit(tmp_path, monkeypatch, capsys, field, value) -> None:
+    """Report schema failures as an argument error even when the stage is absent."""
+    path = tmp_path / "malformed.json"
+    path.write_text(json.dumps({field: value}), encoding="utf-8")
+    with pytest.raises(ValueError, match=field):
+        names_hierarchy.load_naming_policy(path)
+
+    monkeypatch.setattr(sys, "argv", ["usd-names-hierarchy-audit", "absent.usda", "--naming-policy", str(path)])
+    with pytest.raises(SystemExit) as failure:
+        names_hierarchy.main()
+    assert failure.value.code == 2
+    stderr = capsys.readouterr().err
+    assert f"naming policy {field}" in stderr
+    assert "Traceback" not in stderr
+
+
+def test_names_hierarchy_audits_conventions_and_human_facing_text(tmp_path: Path) -> None:
+    """Apply a valid policy and lint enabled text fields."""
+    stage_path = tmp_path / "conventions.usda"
+    stage = Usd.Stage.CreateNew(str(stage_path))
+    prim = UsdGeom.Xform.Define(stage, "/TempAsset_COL").GetPrim()
+    prim.SetDocumentation("teh asset has  repeated whitespace")
+    UsdGeom.Scope.Define(stage, "/Scope")
+    stage.GetRootLayer().Save()
+    policy_path = tmp_path / "naming-policy.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "max_length": 10,
+                "banned_tokens": ["temp"],
+                "prefix_style_pattern": "^TempAsset_COL$",
+                "prefix_style_exempt_types": ["Scope"],
+                "suffix_type_rules": {"_COL": ["Mesh"]},
+                "text_replacements": {"teh": "the"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    findings = []
+    report = names_hierarchy.analyze(
+        stage_path,
+        naming_policy=names_hierarchy.load_naming_policy(policy_path),
+        text_lint=True,
+        on_finding=lambda *finding: findings.append(finding),
+    )
+    counts = report["name_oddity_counts"]
+    assert counts["policy_name_too_long"] == 1
+    assert counts["policy_banned_token"] == 1
+    assert counts["policy_suffix_type"] == 1
+    assert counts["text_possible_spelling"] == 1
+    assert counts["text_repeated_whitespace"] == 1
+    assert "non_prefix_style" not in counts
+    assert report["naming_policy"]["prefix_style"] == {
+        "enabled": True,
+        "pattern": "^TempAsset_COL$",
+        "exempt_types": ["Scope"],
+    }
+    assert ("policy_banned_token", "/TempAsset_COL", "/TempAsset_COL: Temp") in findings
 
 
 def _write_case_collision_stage(path: Path, group_count: int) -> None:

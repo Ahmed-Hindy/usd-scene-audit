@@ -117,6 +117,19 @@ Enable prefix-style naming policy checks with a custom regex:
 uv run usd-names-hierarchy-audit "F:\path\to\OpenChessSet\chess_set.usda" --prefix-style-pattern "USD_[A-Z]+_[A-Za-z0-9]+" --json-out usd_names_hierarchy_audit.json
 ```
 
+Apply project naming conventions from a JSON policy.
+
+```sh
+uv run usd-names-hierarchy-audit scene.usda --naming-policy docs/naming_policy.example.json
+```
+
+The policy supports full-name and prefix regexes, prefix-rule type exemptions,
+length limits, banned tokens, exact-name exceptions, preferred terms, and suffix
+type restrictions. A CLI `--prefix-style-pattern` overrides its policy value.
+Enable `--text-lint` to check `documentation` and `displayName` for repeated words,
+repeated whitespace, lowercase sentence starts, and configured spelling replacements.
+Add spelling exemptions with repeated `--text-allow-term` arguments.
+
 ### `usd-scene-audit`
 
 Audits high-level scene composition, material bindings, material references, and broad naming counts. Prefix-style naming checks are disabled by default and the active naming policy is recorded in the JSON report.
