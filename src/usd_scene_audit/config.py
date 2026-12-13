@@ -106,17 +106,20 @@ def validate_options(options: dict, directory: Path) -> dict:
 
     choices = {
         "audit_mode": AUDIT_MODES,
+        "time_samples": ("none", "attribute", "stage-range"),
         "geometry_engine": FACE_ANALYSIS_ENGINES,
         "mesh_cache_mode": MESH_CACHE_MODES,
         "fail_on": ("never", "serious", "any"),
     }
-    nonnegative_numbers = {"zero_area_epsilon", "huge_coord_threshold", "extent_tolerance"}
-    booleans = {"text_lint", "skip_builtin_validators"}
+    nonnegative_numbers = {"zero_area_epsilon", "huge_coord_threshold", "extent_tolerance", "max_displacement_ratio"}
+    booleans = {"text_lint", "skip_builtin_validators", "include_inactive", "load_payloads"}
     supported = (
         choices.keys()
         | nonnegative_numbers
         | booleans
         | {
+            "jobs",
+            "max_samples",
             "fail_threshold",
             "frame",
             "naming_policy",
@@ -138,6 +141,11 @@ def validate_options(options: dict, directory: Path) -> dict:
     for key in sorted(options.keys() & booleans):
         if not isinstance(options[key], bool):
             raise ValueError(f"{key} must be a boolean")
+    for key in ("jobs", "max_samples"):
+        if key in options and (
+            type(options[key]) is not int or (options[key] < 1 and (key != "jobs" or options[key] != -1))
+        ):
+            raise ValueError(f"Invalid {key} value")
     if "fail_threshold" in options and (type(options["fail_threshold"]) is not int or options["fail_threshold"] < 0):
         raise ValueError("fail_threshold must be a non-negative integer")
     if "prefix_style_pattern" in options:

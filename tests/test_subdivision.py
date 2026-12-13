@@ -5,7 +5,8 @@ from usd_scene_audit import geometry
 
 def test_reports_subdivision_and_subset_defects_at_audit_time(tmp_path):
     path = tmp_path / "subdivision_defects.usda"
-    path.write_text("""#usda 1.0
+    path.write_text(
+        """#usda 1.0
 
 def Mesh "Broken"
 {
@@ -70,7 +71,9 @@ def Mesh "IgnoredCrease"
         uniform token familyName = "materialBind"
     }
 }
-""", encoding="utf-8")
+""",
+        encoding="utf-8",
+    )
     report = geometry.analyze(path, geometry_engine="numpy")
     records = {record["path"]: record for record in report["worst_meshes"]}
 
@@ -86,10 +89,18 @@ def Mesh "IgnoredCrease"
         "duplicate_geom_subset_indices": 1,
     }
     assert records["/Broken"]["details"]["geom_subset_index_out_of_range"] == [
-        {"issue": "geom_subset_index_out_of_range", "subset": "BadFaces", "element_type": "face",
-         "bad_index_examples": [42]},
-        {"issue": "geom_subset_index_out_of_range", "subset": "BadPoints", "element_type": "point",
-         "bad_index_examples": [4]},
+        {
+            "issue": "geom_subset_index_out_of_range",
+            "subset": "BadFaces",
+            "element_type": "face",
+            "bad_index_examples": [42],
+        },
+        {
+            "issue": "geom_subset_index_out_of_range",
+            "subset": "BadPoints",
+            "element_type": "point",
+            "bad_index_examples": [4],
+        },
     ]
     assert records["/Valid"]["issues"] == {}
     assert records["/IgnoredCrease"]["issues"] == {

@@ -39,15 +39,18 @@ def prototype_prims(prototype: Usd.Prim, *, include_inactive: bool = False) -> I
     yield from (prim for prim in Usd.PrimRange.AllPrims(prototype) if skip_reason(prim, include_inactive=True) is None)
 
 
-def traversal_coverage(stage: Usd.Stage, *, include_inactive: bool = False) -> dict:
+def traversal_coverage(stage: Usd.Stage, *, include_inactive: bool = False, skips: Counter | None = None) -> dict:
     """Count visible skipped prims and list the stage's known unloaded payloads.
 
     Descendants uncomposed by deactivation or unloading are unavailable to USD
     traversal, so the counts cover prims which USD can see on this stage.
     """
-    skips = Counter(skip_reason(prim, include_inactive=include_inactive) for prim in stage.TraverseAll())
-    for prototype in stage.GetPrototypes():
-        skips.update(skip_reason(prim, include_inactive=include_inactive) for prim in Usd.PrimRange.AllPrims(prototype))
+    if skips is None:
+        skips = Counter(skip_reason(prim, include_inactive=include_inactive) for prim in stage.TraverseAll())
+        for prototype in stage.GetPrototypes():
+            skips.update(
+                skip_reason(prim, include_inactive=include_inactive) for prim in Usd.PrimRange.AllPrims(prototype)
+            )
     unloaded = sorted(str(path) for path in set(stage.FindLoadable()) - set(stage.GetLoadSet()))
     return {
         "include_inactive": include_inactive,

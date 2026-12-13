@@ -231,6 +231,7 @@ def test_names_hierarchy_counts_every_duplicate_sibling_beyond_example_limit(tmp
         UsdGeom.Xform.Define(stage, f"/Group_{i}/child")
     stage.GetRootLayer().Save()
     real_traversal = names_hierarchy.prims_with_prototypes
+
     def doubled(stage):
         prims, prototypes = real_traversal(stage)
         return prims * 2, prototypes

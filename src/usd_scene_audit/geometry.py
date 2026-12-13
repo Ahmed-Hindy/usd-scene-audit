@@ -8,13 +8,16 @@ import functools
 import hashlib
 import inspect
 import math
-import re
+import os
+import threading
 import time
 import warnings
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
@@ -23,22 +26,26 @@ from pxr import Gf, Sdf, Usd, UsdGeom
 
 from usd_scene_audit.common import (
     CheckErrorLog as CheckErrorLog,
-    PhaseTimer as PhaseTimer,
-    PrototypePaths as PrototypePaths,
-    add_example,
-    normalized_path,
-    iter_prims_with_prototypes,
 )
-
+from usd_scene_audit.common import (
+    PhaseTimer as PhaseTimer,
+)
+from usd_scene_audit.common import (
+    PrototypePaths as PrototypePaths,
+)
+from usd_scene_audit.common import (
+    add_example,
+    iter_prims_with_prototypes,
+    normalized_path,
+)
 from usd_scene_audit.findings import ISSUE_WEIGHTS, SERIOUS_ISSUE_NAMES, Finding
-from usd_scene_audit.reporting import AuditRun, record_check_failures, stage_audit
-
 from usd_scene_audit.naming_policy import (
     DEFAULT_MESH_CATEGORIES,
     MeshCategoryPatterns,
     compile_mesh_categories,
     validate_naming_policy,
 )
+from usd_scene_audit.reporting import AuditRun, record_check_failures, stage_audit
 
 FACE_CHUNK_SIZE = 100_000
 FACE_ANALYSIS_ENGINES = ("auto", "numpy", "numba")
@@ -54,6 +61,7 @@ DEFAULT_EXTENT_TOLERANCE = 1e-4
 DEFAULT_GEOMETRY_ENGINE = "auto"
 DEFAULT_AUDIT_MODE = "exhaustive"
 DEFAULT_MESH_CACHE_MODE = "off"
+DEFAULT_JOBS = 1
 DEFAULT_MAX_SAMPLES = 100
 DEFAULT_MAX_DISPLACEMENT_RATIO = 10.0
 _NUMBA_FACE_KERNEL = None
@@ -118,22 +126,33 @@ class FaceAnalysisCache:
         self.entries: dict[tuple[Any, ...], tuple[Counter[str], dict[str, Any]]] = {}
         self.hits = 0
         self.misses = 0
+        self._stats_lock = threading.Lock()
+        self._key_locks = [threading.Lock() for _ in range(64)] if enabled else []
+
+    def guard(self, key: tuple[Any, ...] | None):
+        """Allow only one worker at a time to populate the same content key."""
+        if not self.enabled or key is None:
+            return nullcontext()
+        return self._key_locks[hash(key) % len(self._key_locks)]
 
     def get(self, key: tuple[Any, ...] | None) -> tuple[Counter[str], dict[str, Any]] | None:
         """Return a defensive copy of cached face results."""
         if not self.enabled or key is None:
             return None
-        value = self.entries.get(key)
-        if value is None:
-            self.misses += 1
-            return None
-        self.hits += 1
+        with self._stats_lock:
+            value = self.entries.get(key)
+            if value is None:
+                self.misses += 1
+                return None
+            self.hits += 1
         return Counter(value[0]), copy.deepcopy(value[1])
 
     def set(self, key: tuple[Any, ...] | None, issues: Counter[str], details: dict[str, Any]) -> None:
         """Store a defensive copy of face results."""
         if self.enabled and key is not None:
-            self.entries[key] = (Counter(issues), copy.deepcopy(details))
+            value = (Counter(issues), copy.deepcopy(details))
+            with self._stats_lock:
+                self.entries[key] = value
 
     def stats(self) -> dict[str, int | str]:
         """Return cache statistics for reports."""
@@ -404,7 +423,6 @@ def array_digest(array) -> tuple[str, tuple[int, ...], str] | None:
     return digest.hexdigest(), contiguous.shape, contiguous.dtype.str
 
 
-
 def face_cache_key(
     counts_np,
     indices_np,
@@ -578,7 +596,9 @@ def count_zero_area_fan_triangles(points_np, index_rows, epsilon: float) -> tupl
     for column in range(1, index_rows.shape[1] - 1):
         b = points_np[index_rows[:, column]].astype("float64", copy=False)
         c = points_np[index_rows[:, column + 1]].astype("float64", copy=False)
-        cross = np.cross(b - anchor, c - anchor)
+        # Non-finite points have their own finding. Their area is undefined.
+        with np.errstate(invalid="ignore"):
+            cross = np.cross(b - anchor, c - anchor)
         norms = np.linalg.norm(cross, axis=1)
         bad = norms <= threshold
         if len(examples) == 10:
@@ -821,36 +841,38 @@ def analyze_face_geometry(
         if use_cache
         else None
     )
-    if use_cache:
-        cached = face_cache.get(cache_key)
-        if cached is not None:
-            return cached
+    guard = face_cache.guard(cache_key) if use_cache else nullcontext()
+    with guard:
+        if use_cache:
+            cached = face_cache.get(cache_key)
+            if cached is not None:
+                return cached
 
-    if counts_np is None or indices_np is None or counts_np.size == 0:
-        return Counter(), {}
+        if counts_np is None or indices_np is None or counts_np.size == 0:
+            return Counter(), {}
 
-    issues, details = face_topology_issues(counts_np, indices_np, point_count)
-    # Only consistent arrays are cached; inconsistent ones return here after a
-    # counted miss. Their topology issues are cheap to recompute.
-    if not deep_face_checks_are_safe(counts_np, indices_np, point_count):
+        issues, details = face_topology_issues(counts_np, indices_np, point_count)
+        # Only consistent arrays are cached; inconsistent ones return here after a
+        # counted miss. Their topology issues are cheap to recompute.
+        if not deep_face_checks_are_safe(counts_np, indices_np, point_count):
+            return issues, details
+
+        if check_repeated_vertices or check_zero_area:
+            deep_issues, deep_details = deep_face_issues(
+                counts_np,
+                indices_np,
+                points_np,
+                zero_area_epsilon=zero_area_epsilon,
+                face_analysis_engine=face_analysis_engine,
+                check_repeated_vertices=check_repeated_vertices,
+                check_zero_area=check_zero_area,
+            )
+            issues.update(deep_issues)
+            details.update(deep_details)
+
+        if use_cache:
+            face_cache.set(cache_key, issues, details)
         return issues, details
-
-    if check_repeated_vertices or check_zero_area:
-        deep_issues, deep_details = deep_face_issues(
-            counts_np,
-            indices_np,
-            points_np,
-            zero_area_epsilon=zero_area_epsilon,
-            face_analysis_engine=face_analysis_engine,
-            check_repeated_vertices=check_repeated_vertices,
-            check_zero_area=check_zero_area,
-        )
-        issues.update(deep_issues)
-        details.update(deep_details)
-
-    if use_cache:
-        face_cache.set(cache_key, issues, details)
-    return issues, details
 
 
 def validate_primvars(
@@ -976,12 +998,14 @@ def validate_subdivision(
         value = attr.Get(time_code) if attr.HasAuthoredValueOpinion() else None
         array, problem = shaped_array(value, None, integer=integer)
         if problem is not None:
-            issues.append({
-                "issue": "subdivision_attribute_wrong_type",
-                "attribute": attr.GetName(),
-                **attribute_types(attr, value),
-                **problem,
-            })
+            issues.append(
+                {
+                    "issue": "subdivision_attribute_wrong_type",
+                    "attribute": attr.GetName(),
+                    **attribute_types(attr, value),
+                    **problem,
+                }
+            )
         arrays[attr.GetName()] = array if value is not None else empty
 
     crease_indices = arrays["creaseIndices"]
@@ -990,44 +1014,56 @@ def validate_subdivision(
     corner_indices = arrays["cornerIndices"]
     corner_sharpnesses = arrays["cornerSharpnesses"]
     holes = arrays["holeIndices"]
-    if scheme == "none" and any(array is not None and len(array) for array in (
-        crease_indices, crease_lengths, crease_sharpnesses, corner_indices, corner_sharpnesses
-    )):
+    if scheme == "none" and any(
+        array is not None and len(array)
+        for array in (crease_indices, crease_lengths, crease_sharpnesses, corner_indices, corner_sharpnesses)
+    ):
         issues.append({"issue": "subdivision_crease_data_ignored"})
 
     if crease_lengths is not None:
         short_lengths = np.flatnonzero(crease_lengths < 2)
         if short_lengths.size:
-            issues.append({
-                "issue": "crease_length_too_short",
-                "bad_crease_examples": short_lengths[:10].tolist(),
-            })
+            issues.append(
+                {
+                    "issue": "crease_length_too_short",
+                    "bad_crease_examples": short_lengths[:10].tolist(),
+                }
+            )
         expected_indices = int(crease_lengths.sum())
         if crease_indices is not None and expected_indices != len(crease_indices):
-            issues.append({
-                "issue": "crease_index_count_mismatch",
-                "expected": expected_indices,
-                "actual": len(crease_indices),
-            })
+            issues.append(
+                {
+                    "issue": "crease_index_count_mismatch",
+                    "expected": expected_indices,
+                    "actual": len(crease_indices),
+                }
+            )
         # USD allows either one sharpness per crease or one per edge. A bad
         # crease length means the edge count is unknown.
         if crease_sharpnesses is not None and not short_lengths.size:
             expected_sharpnesses = sorted({len(crease_lengths), expected_indices - len(crease_lengths)})
             if len(crease_sharpnesses) not in expected_sharpnesses:
-                issues.append({
-                    "issue": "crease_sharpness_count_mismatch",
-                    "expected": expected_sharpnesses,
-                    "actual": len(crease_sharpnesses),
-                })
+                issues.append(
+                    {
+                        "issue": "crease_sharpness_count_mismatch",
+                        "expected": expected_sharpnesses,
+                        "actual": len(crease_sharpnesses),
+                    }
+                )
     if corner_indices is not None and corner_sharpnesses is not None and len(corner_indices) != len(corner_sharpnesses):
-        issues.append({
-            "issue": "corner_sharpness_count_mismatch",
-            "expected": len(corner_indices),
-            "actual": len(corner_sharpnesses),
-        })
+        issues.append(
+            {
+                "issue": "corner_sharpness_count_mismatch",
+                "expected": len(corner_indices),
+                "actual": len(corner_sharpnesses),
+            }
+        )
 
-    for kind, indices, count in (("crease", crease_indices, point_count), ("corner", corner_indices, point_count),
-                                 ("hole", holes, face_count)):
+    for kind, indices, count in (
+        ("crease", crease_indices, point_count),
+        ("corner", corner_indices, point_count),
+        ("hole", holes, face_count),
+    ):
         if indices is None or not len(indices):
             continue
         out_of_range, duplicates = mesh_index_issues(indices, count, check_duplicates=kind == "hole")
@@ -1063,39 +1099,47 @@ def validate_geom_subsets(
         indices, problem = shaped_array(value, None, integer=True)
         if problem is not None:
             invalid_families.add(family)
-            issues.append({
-                "issue": "geom_subset_indices_wrong_type",
-                "subset": name,
-                **attribute_types(attr, value),
-                **problem,
-            })
+            issues.append(
+                {
+                    "issue": "geom_subset_indices_wrong_type",
+                    "subset": name,
+                    **attribute_types(attr, value),
+                    **problem,
+                }
+            )
         if indices is None or not len(indices):
             continue
         out_of_range, duplicates = mesh_index_issues(indices, element_counts[element_type], check_duplicates=True)
         if out_of_range:
             invalid_families.add(family)
-            issues.append({
-                "issue": "geom_subset_index_out_of_range",
-                "subset": name,
-                "element_type": element_type,
-                "bad_index_examples": out_of_range,
-            })
+            issues.append(
+                {
+                    "issue": "geom_subset_index_out_of_range",
+                    "subset": name,
+                    "element_type": element_type,
+                    "bad_index_examples": out_of_range,
+                }
+            )
         if duplicates:
             invalid_families.add(family)
-            issues.append({
-                "issue": "duplicate_geom_subset_indices",
-                "subset": name,
-                "element_type": element_type,
-                "duplicate_index_examples": duplicates,
-            })
+            issues.append(
+                {
+                    "issue": "duplicate_geom_subset_indices",
+                    "subset": name,
+                    "element_type": element_type,
+                    "duplicate_index_examples": duplicates,
+                }
+            )
 
     for family, element_types in sorted(families.items()):
         if len(element_types) > 1:
-            issues.append({
-                "issue": "geom_subset_invalid_family",
-                "family": family,
-                "reason": "The same family contains different element types.",
-            })
+            issues.append(
+                {
+                    "issue": "geom_subset_invalid_family",
+                    "family": family,
+                    "reason": "The same family contains different element types.",
+                }
+            )
             continue
         element_type = next(iter(element_types))
         if family in invalid_families or element_counts[element_type] is None:
@@ -1108,11 +1152,13 @@ def validate_geom_subsets(
         else:
             valid, reason = False, f"Unknown family type {family_type!r}."
         if not valid:
-            issues.append({
-                "issue": "geom_subset_invalid_family",
-                "family": family,
-                "reason": reason.replace(str(mesh.GetPath()), stable_mesh_path),
-            })
+            issues.append(
+                {
+                    "issue": "geom_subset_invalid_family",
+                    "family": family,
+                    "reason": reason.replace(str(mesh.GetPath()), stable_mesh_path),
+                }
+            )
     return issues
 
 
@@ -1661,30 +1707,64 @@ def audit_meshes(
     face_cache: FaceAnalysisCache,
     error_log: CheckErrorLog,
     prototype_paths: PrototypePaths,
+    jobs: int = DEFAULT_JOBS,
 ) -> list[dict[str, Any]]:
-    """Return one record per mesh that could be audited."""
-    xform_cache = UsdGeom.XformCache(time_code)
-    records: list[dict[str, Any]] = []
-    for prim in mesh_prims:
+    """Return successfully audited mesh records in traversal order."""
+
+    def audit_one(prim, xform_cache, timer, log):
         try:
-            records.append(
-                mesh_record(
-                    prim,
-                    settings=settings,
-                    xform_cache=xform_cache,
-                    time_code=time_code,
-                    phase_timer=phase_timer,
-                    face_cache=face_cache,
-                    error_log=error_log,
-                    prototype_paths=prototype_paths,
-                )
+            return mesh_record(
+                prim,
+                settings=settings,
+                xform_cache=xform_cache,
+                time_code=time_code,
+                phase_timer=timer,
+                face_cache=face_cache,
+                error_log=log,
+                prototype_paths=prototype_paths,
             )
         except Exception as error:  # noqa: BLE001 - recorded below; see CheckErrorLog
-            # Last resort: each check phase inside mesh_record() already records
-            # its own failures and keeps the rest of the record. Anything that
-            # still escapes must not abort a multi-minute audit of every other
-            # mesh. Such a mesh is counted in unaudited_mesh_count.
-            error_log.record("mesh_record", prototype_paths.stable(str(prim.GetPath())), error)
+            # Last resort after the phase-specific safeguards. Count the mesh as
+            # unaudited and keep the remaining records.
+            log.record("mesh_record", prototype_paths.stable(str(prim.GetPath())), error)
+            return None
+
+    records: list[dict[str, Any]] = []
+    workers = min(jobs, len(mesh_prims))
+    with phase_timer.phase("stage.mesh_audit_wall"):
+        if workers <= 1:
+            xform_cache = UsdGeom.XformCache(time_code)
+            for prim in mesh_prims:
+                record = audit_one(prim, xform_cache, phase_timer, error_log)
+                if record is not None:
+                    records.append(record)
+            return records
+
+        # USD supports concurrent readers, but its transform cache is mutable
+        # and must stay on one thread. Resolve prototype labels before readers
+        # start so they only look up the shared labels.
+        prototype_paths.ordered()
+        worker = threading.local()
+
+        def initialize():
+            worker.xform_cache = UsdGeom.XformCache(time_code)
+
+        def audit_in_worker(prim):
+            timer = PhaseTimer()
+            log = CheckErrorLog(limit=error_log.limit)
+            record = audit_one(prim, worker.xform_cache, timer, log)
+            return record, timer, log
+
+        # Bound outstanding work and collect in submission order. Ranking ties
+        # and capped examples are independent of the order workers finish in.
+        with ThreadPoolExecutor(max_workers=workers, initializer=initialize) as pool:
+            remaining = iter(mesh_prims)
+            while batch := list(islice(remaining, 4 * workers)):
+                for record, timer, log in pool.map(audit_in_worker, batch):
+                    phase_timer.merge(timer)
+                    error_log.merge(log)
+                    if record is not None:
+                        records.append(record)
     return records
 
 
@@ -1709,17 +1789,21 @@ def read_geometry_array(
     elif required and value is None:
         details["missing_geometry_array"].append({"attribute": name})
     elif array is not None and expected_count is not None and len(array) != expected_count:
-        details["geometry_array_length_mismatch"].append({
-            "attribute": name,
-            "expected": expected_count,
-            "actual": len(array),
-        })
+        details["geometry_array_length_mismatch"].append(
+            {
+                "attribute": name,
+                "expected": expected_count,
+                "actual": len(array),
+            }
+        )
     return array
 
 
 def check_point_instancer(instancer: UsdGeom.PointInstancer, time_code: Usd.TimeCode, details):
     """Validate prototype references and corresponding arrays of instance data."""
-    proto_indices = read_geometry_array(instancer.GetProtoIndicesAttr(), time_code, details, integer=True, required=True)
+    proto_indices = read_geometry_array(
+        instancer.GetProtoIndicesAttr(), time_code, details, integer=True, required=True
+    )
     count = len(proto_indices) if proto_indices is not None else None
     positions = read_geometry_array(
         instancer.GetPositionsAttr(), time_code, details, width=3, required=True, expected_count=count
@@ -1728,11 +1812,13 @@ def check_point_instancer(instancer: UsdGeom.PointInstancer, time_code: Usd.Time
         prototype_count = len(instancer.GetPrototypesRel().GetForwardedTargets())
         mask = (proto_indices < 0) | (proto_indices >= prototype_count)
         if mask.any():
-            details["prototype_index_out_of_range"].append({
-                "prototype_count": prototype_count,
-                "count": int(mask.sum()),
-                "bad_index_examples": proto_indices[mask][:10].tolist(),
-            })
+            details["prototype_index_out_of_range"].append(
+                {
+                    "prototype_count": prototype_count,
+                    "count": int(mask.sum()),
+                    "bad_index_examples": proto_indices[mask][:10].tolist(),
+                }
+            )
 
     ids = read_geometry_array(instancer.GetIdsAttr(), time_code, details, integer=True, expected_count=count)
     hidden = read_geometry_array(instancer.GetInvisibleIdsAttr(), time_code, details, integer=True)
@@ -1791,10 +1877,14 @@ def basis_curve_counts(curves: UsdGeom.BasisCurves, counts, time_code: Usd.TimeC
         invalid = (counts < first) | ((counts - first) % step != 0)
         varying_counts = counts // step if wrap == "periodic" else (counts - 4) // step + 2
     if invalid.any():
-        details["invalid_curve_vertex_count"].append({
-            "type": curve_type, "wrap": wrap, "basis": basis,
-            "bad_curve_examples": np.flatnonzero(invalid)[:10].tolist(),
-        })
+        details["invalid_curve_vertex_count"].append(
+            {
+                "type": curve_type,
+                "wrap": wrap,
+                "basis": basis,
+                "bad_curve_examples": np.flatnonzero(invalid)[:10].tolist(),
+            }
+        )
         return None
     return int(varying_counts.sum())
 
@@ -1817,19 +1907,20 @@ def check_point_based_geometry(prim: Usd.Prim, time_code: Usd.TimeCode, details)
             if prim.IsA(UsdGeom.BasisCurves):
                 varying_count = basis_curve_counts(UsdGeom.BasisCurves(prim), counts, time_code, details)
             elif (counts <= 0).any():
-                details["invalid_curve_vertex_count"].append({
-                    "bad_curve_examples": np.flatnonzero(counts <= 0)[:10].tolist()
-                })
+                details["invalid_curve_vertex_count"].append(
+                    {"bad_curve_examples": np.flatnonzero(counts <= 0)[:10].tolist()}
+                )
             if prim.IsA(UsdGeom.NurbsCurves):
                 nurbs = UsdGeom.NurbsCurves(prim)
-                order = read_geometry_array(nurbs.GetOrderAttr(), time_code, details, integer=True, required=True,
-                                            expected_count=curve_count)
+                order = read_geometry_array(
+                    nurbs.GetOrderAttr(), time_code, details, integer=True, required=True, expected_count=curve_count
+                )
                 if order is not None and len(order) == curve_count:
                     invalid = (order < 2) | (order > counts)
                     if invalid.any():
-                        details["invalid_nurbs_curve_order"].append({
-                            "bad_curve_examples": np.flatnonzero(invalid)[:10].tolist()
-                        })
+                        details["invalid_nurbs_curve_order"].append(
+                            {"bad_curve_examples": np.flatnonzero(invalid)[:10].tolist()}
+                        )
                 read_geometry_array(nurbs.GetPointWeightsAttr(), time_code, details, expected_count=point_count)
     else:
         read_geometry_array(schema.GetIdsAttr(), time_code, details, integer=True, expected_count=point_count)
@@ -1864,20 +1955,20 @@ def audit_non_mesh_geometry(prims, time_code, settings, prototype_paths, phase_t
         issues = Counter({code: len(examples) for code, examples in details.items()})
         issues.update(point_counts)
         if issues:
-            records.append({
-                "path": path,
-                "normalized_path": normalized_path(prim_path),
-                "category": schema,
-                "issue_count": sum(issues.values()),
-                "issues": dict(issues),
-                "details": {**details, **point_details},
-            })
+            records.append(
+                {
+                    "path": path,
+                    "normalized_path": normalized_path(prim_path),
+                    "category": schema,
+                    "issue_count": sum(issues.values()),
+                    "issues": dict(issues),
+                    "details": {**details, **point_details},
+                }
+            )
     return dict(counts), records
 
 
-def summarize_records(
-    records: list[dict[str, Any]], non_mesh_records: Iterable[dict[str, Any]] = ()
-) -> dict[str, Any]:
+def summarize_records(records: list[dict[str, Any]], non_mesh_records: Iterable[dict[str, Any]] = ()) -> dict[str, Any]:
     """Aggregate mesh records into the report's summary, example, and ranking sections."""
     summary_counts: Counter[str] = Counter()
     category_counts: Counter[str] = Counter()
@@ -1904,13 +1995,14 @@ def summarize_records(
         for issue, count in record["issues"].items():
             summary_counts[issue] += count
             add_example(
-                examples.setdefault(issue, []), {
+                examples.setdefault(issue, []),
+                {
                     "path": record["path"],
                     "normalized_path": record["normalized_path"],
                     "category": record["category"],
                     "count": count,
                     "details": record["details"],
-                }
+                },
             )
 
     def ranked(key) -> list[dict[str, Any]]:
@@ -1961,6 +2053,7 @@ def analyze(
     time_samples: str = "none",
     max_samples: int = DEFAULT_MAX_SAMPLES,
     max_displacement_ratio: float = DEFAULT_MAX_DISPLACEMENT_RATIO,
+    jobs: int = DEFAULT_JOBS,
     naming_policy: dict | None = None,
     _run: AuditRun,
 ) -> dict[str, Any]:
@@ -1970,6 +2063,10 @@ def analyze(
     positional call could swap two of them without any error. Positional
     options still work for one release, with a DeprecationWarning.
     """
+    if type(jobs) is not int or jobs < -1 or jobs == 0:
+        raise ValueError("jobs must be a positive integer or -1")
+    workers = (os.cpu_count() or 1) if jobs == -1 else jobs
+
     started = time.perf_counter()
     phase_timer = _run.timer
     settings = MeshCheckSettings(
@@ -2015,6 +2112,7 @@ def analyze(
         face_cache=face_cache,
         error_log=error_log,
         prototype_paths=prototype_paths,
+        jobs=workers,
     )
     non_mesh_counts, non_mesh_records = audit_non_mesh_geometry(
         non_mesh_prims, time_code, settings, prototype_paths, phase_timer, error_log
@@ -2022,10 +2120,18 @@ def analyze(
     summary = summarize_records(records, non_mesh_records)
     findings = record_check_failures(error_log.failures)
     findings.extend(
-        Finding.create(code, "geometry", record["path"], count=count, data={
-            "category": record["category"], "details": record["details"].get(code, []),
-        })
-        for record in [*records, *non_mesh_records] for code, count in record["issues"].items()
+        Finding.create(
+            code,
+            "geometry",
+            record["path"],
+            count=count,
+            data={
+                "category": record["category"],
+                "details": record["details"].get(code, []),
+            },
+        )
+        for record in [*records, *non_mesh_records]
+        for code, count in record["issues"].items()
     )
 
     return {
@@ -2050,11 +2156,13 @@ def analyze(
         "face_analysis_engine": settings.face_analysis_engine,
         "requested_frame": frame,
         **(
-            {"time_sampling": {
-                "mode": time_samples,
-                "max_samples": max_samples,
-                "max_displacement_ratio": max_displacement_ratio,
-            }}
+            {
+                "time_sampling": {
+                    "mode": time_samples,
+                    "max_samples": max_samples,
+                    "max_displacement_ratio": max_displacement_ratio,
+                }
+            }
             if time_samples != "none"
             else {}
         ),
@@ -2104,6 +2212,7 @@ def print_summary(report: dict[str, Any]) -> None:
 
 def add_cli_options(parser: argparse.ArgumentParser) -> None:
     """Register options for the geometry audit."""
+    parser.add_argument("--jobs", type=int, help="Mesh workers (default 1, -1 for logical CPU count).")
     parser.add_argument("--zero-area-epsilon", type=float)
     parser.add_argument("--huge-coord-threshold", type=float)
     parser.add_argument("--extent-tolerance", type=float)
@@ -2136,15 +2245,18 @@ def add_cli_options(parser: argparse.ArgumentParser) -> None:
         ),
     )
     parser.add_argument(
-        "--time-samples", choices=TIME_SAMPLE_MODES,
+        "--time-samples",
+        choices=TIME_SAMPLE_MODES,
         help="Audit authored attribute times or sample the stage range in addition to the selected frame.",
     )
     parser.add_argument(
-        "--max-samples", type=int,
+        "--max-samples",
+        type=int,
         help="Maximum time samples evaluated per mesh when time sampling is enabled.",
     )
     parser.add_argument(
-        "--max-displacement-ratio", type=float,
+        "--max-displacement-ratio",
+        type=float,
         help="Warn when displacement between samples exceeds this many earlier bounding-box diagonals.",
     )
 

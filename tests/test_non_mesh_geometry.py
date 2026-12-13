@@ -62,12 +62,15 @@ def test_audits_non_mesh_prims(tmp_path):
     assert report["serious_geometry_failures"] == 11
 
 
-@pytest.mark.parametrize(("curve_type", "basis", "wrap", "point_count", "width_count"), [
-    ("linear", "bezier", "nonperiodic", 2, 2),
-    ("cubic", "bezier", "nonperiodic", 7, 3),
-    ("cubic", "bezier", "periodic", 6, 2),
-    ("cubic", "bspline", "pinned", 2, 2),
-])
+@pytest.mark.parametrize(
+    ("curve_type", "basis", "wrap", "point_count", "width_count"),
+    [
+        ("linear", "bezier", "nonperiodic", 2, 2),
+        ("cubic", "bezier", "nonperiodic", 7, 3),
+        ("cubic", "bezier", "periodic", 6, 2),
+        ("cubic", "bspline", "pinned", 2, 2),
+    ],
+)
 def test_valid_basis_curve_layouts_and_varying_widths(tmp_path, curve_type, basis, wrap, point_count, width_count):
     path = tmp_path / "valid_curves.usda"
     stage = Usd.Stage.CreateNew(str(path))

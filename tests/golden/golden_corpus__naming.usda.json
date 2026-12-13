@@ -283,7 +283,103 @@
     "issues": {},
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 3,
+   "by_severity": {
+    "error": 3,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
+  }
  },
  "geometry_fast_cached": {
   "stage": "<fixtures>/golden_corpus/naming.usda",
@@ -569,7 +665,103 @@
     "issues": {},
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 3,
+   "by_severity": {
+    "error": 3,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
+  }
  },
  "geometry_standard_frame1": {
   "stage": "<fixtures>/golden_corpus/naming.usda",
@@ -855,7 +1047,103 @@
     "issues": {},
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 3,
+   "by_severity": {
+    "error": 3,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
+  }
  },
  "names": {
   "stage": "<fixtures>/golden_corpus/naming.usda",
@@ -963,6 +1251,424 @@
    "lowercase_token_in_name": 1,
    "truncated_collision_suffix": 3,
    "case_collision_names": 1
+  },
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "trailing_underscore",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/trailing_",
+    "normalized_path": "/World/trailing_",
+    "message": "A name ends in an underscore.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/trailing_"
+    }
+   },
+   {
+    "code": "trailing_underscore",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Wall_COL_",
+    "normalized_path": "/World/Wall_COL_",
+    "message": "A name ends in an underscore.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Wall_COL_"
+    }
+   },
+   {
+    "code": "trailing_col_underscore",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Wall_COL_",
+    "normalized_path": "/World/Wall_COL_",
+    "message": "A collision-like suffix ends in an underscore.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Wall_COL_"
+    }
+   },
+   {
+    "code": "possible_tunnel_typo",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/tunel_A",
+    "normalized_path": "/World/tunel_A",
+    "message": "A name contains a possible misspelling of tunnel.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/tunel_A"
+    }
+   },
+   {
+    "code": "possible_foliage_typo",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Foiliage",
+    "normalized_path": "/World/Foiliage",
+    "message": "A name contains a possible misspelling of foliage.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Foiliage"
+    }
+   },
+   {
+    "code": "lowercase_token_in_name",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/exteriorWall",
+    "normalized_path": "/World/exteriorWall",
+    "message": "A name contains a token with unexpected casing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/exteriorWall"
+    }
+   },
+   {
+    "code": "truncated_collision_suffix",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C",
+    "normalized_path": "/World/Rock/Rock_C",
+    "message": "A child name may have a truncated collision suffix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_C"
+    }
+   },
+   {
+    "code": "truncated_collision_suffix",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C_2",
+    "normalized_path": "/World/Rock/Rock_C_2",
+    "message": "A child name may have a truncated collision suffix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_C_2"
+    }
+   },
+   {
+    "code": "truncated_collision_suffix",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_CO",
+    "normalized_path": "/World/Rock/Rock_CO",
+    "message": "A child name may have a truncated collision suffix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_CO"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Same",
+    "normalized_path": "/World/Same",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Same -> Same"
+    }
+   },
+   {
+    "code": "same_name_parent_child",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Same/Same",
+    "normalized_path": "/World/Same/Same",
+    "message": "The child repeats its parent's name.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Same/Same"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Chain",
+    "normalized_path": "/World/Chain",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Chain -> Chain_child"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Chain/Chain_child",
+    "normalized_path": "/World/Chain/Chain_child",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Chain/Chain_child -> Chain_child_leaf"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Tree",
+    "normalized_path": "/World/Tree",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Tree -> Tree"
+    }
+   },
+   {
+    "code": "same_name_parent_child",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Tree/Tree",
+    "normalized_path": "/World/Tree/Tree",
+    "message": "The child repeats its parent's name.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Tree/Tree"
+    }
+   },
+   {
+    "code": "mesh_with_mesh_child",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "A Mesh has a Mesh child.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Outer/Inner"
+    }
+   },
+   {
+    "code": "deep_collision_like_mesh",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "A collision-like Mesh appears deep in the hierarchy.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a/b/c/d/Deep_COL"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/EmptyScope",
+    "normalized_path": "/World/EmptyScope",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/EmptyScope"
+    }
+   },
+   {
+    "code": "empty_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/EmptyScope",
+    "normalized_path": "/World/EmptyScope",
+    "message": "A Scope has no children, references, or payload.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/EmptyScope"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/FullScope/child",
+    "normalized_path": "/World/FullScope/child",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/FullScope/child"
+    }
+   },
+   {
+    "code": "empty_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/FullScope/child",
+    "normalized_path": "/World/FullScope/child",
+    "message": "A Scope has no children, references, or payload.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/FullScope/child"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/RefLeafScope",
+    "normalized_path": "/RefLeafScope",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/RefLeafScope"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/PayloadLeafScope",
+    "normalized_path": "/PayloadLeafScope",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/PayloadLeafScope"
+    }
+   },
+   {
+    "code": "case_collision_names",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Case",
+    "normalized_path": "/World/Case",
+    "message": "Sibling names differ only by letter case.",
+    "identity": "part",
+    "count": 1,
+    "data": {
+     "names": [
+      "PART",
+      "Part",
+      "part"
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 27,
+   "by_severity": {
+    "error": 3,
+    "warning": 13,
+    "info": 11
+   },
+   "by_code": {
+    "case_collision_names": 1,
+    "deep_collision_like_mesh": 1,
+    "empty_scope": 2,
+    "leaf_scope": 4,
+    "lowercase_token_in_name": 1,
+    "mesh_with_mesh_child": 1,
+    "possible_foliage_typo": 1,
+    "possible_tunnel_typo": 1,
+    "same_name_parent_child": 2,
+    "single_child_chain": 4,
+    "trailing_col_underscore": 1,
+    "trailing_underscore": 2,
+    "truncated_collision_suffix": 3,
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
   }
  },
  "names_prefix": {
@@ -1117,6 +1823,984 @@
    "lowercase_token_in_name": 1,
    "truncated_collision_suffix": 3,
    "case_collision_names": 1
+  },
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/trailing_",
+    "normalized_path": "/World/trailing_",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/trailing_"
+    }
+   },
+   {
+    "code": "trailing_underscore",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/trailing_",
+    "normalized_path": "/World/trailing_",
+    "message": "A name ends in an underscore.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/trailing_"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Wall_COL_",
+    "normalized_path": "/World/Wall_COL_",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Wall_COL_"
+    }
+   },
+   {
+    "code": "trailing_underscore",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Wall_COL_",
+    "normalized_path": "/World/Wall_COL_",
+    "message": "A name ends in an underscore.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Wall_COL_"
+    }
+   },
+   {
+    "code": "trailing_col_underscore",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Wall_COL_",
+    "normalized_path": "/World/Wall_COL_",
+    "message": "A collision-like suffix ends in an underscore.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Wall_COL_"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/tunel_A",
+    "normalized_path": "/World/tunel_A",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/tunel_A"
+    }
+   },
+   {
+    "code": "possible_tunnel_typo",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/tunel_A",
+    "normalized_path": "/World/tunel_A",
+    "message": "A name contains a possible misspelling of tunnel.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/tunel_A"
+    }
+   },
+   {
+    "code": "possible_foliage_typo",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Foiliage",
+    "normalized_path": "/World/Foiliage",
+    "message": "A name contains a possible misspelling of foliage.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Foiliage"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/exteriorWall",
+    "normalized_path": "/World/exteriorWall",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/exteriorWall"
+    }
+   },
+   {
+    "code": "lowercase_token_in_name",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/exteriorWall",
+    "normalized_path": "/World/exteriorWall",
+    "message": "A name contains a token with unexpected casing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/exteriorWall"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/name__dunder",
+    "normalized_path": "/World/name__dunder",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/name__dunder"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/caf\u00e9",
+    "normalized_path": "/World/caf\u00e9",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/caf\u00e9"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C",
+    "normalized_path": "/World/Rock/Rock_C",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_C"
+    }
+   },
+   {
+    "code": "truncated_collision_suffix",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C",
+    "normalized_path": "/World/Rock/Rock_C",
+    "message": "A child name may have a truncated collision suffix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_C"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C_2",
+    "normalized_path": "/World/Rock/Rock_C_2",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_C_2"
+    }
+   },
+   {
+    "code": "truncated_collision_suffix",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C_2",
+    "normalized_path": "/World/Rock/Rock_C_2",
+    "message": "A child name may have a truncated collision suffix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_C_2"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_CO",
+    "normalized_path": "/World/Rock/Rock_CO",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_CO"
+    }
+   },
+   {
+    "code": "truncated_collision_suffix",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_CO",
+    "normalized_path": "/World/Rock/Rock_CO",
+    "message": "A child name may have a truncated collision suffix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock/Rock_CO"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Same",
+    "normalized_path": "/World/Same",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Same -> Same"
+    }
+   },
+   {
+    "code": "same_name_parent_child",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Same/Same",
+    "normalized_path": "/World/Same/Same",
+    "message": "The child repeats its parent's name.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Same/Same"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Chain",
+    "normalized_path": "/World/Chain",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Chain -> Chain_child"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Chain/Chain_child",
+    "normalized_path": "/World/Chain/Chain_child",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Chain/Chain_child"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Chain/Chain_child",
+    "normalized_path": "/World/Chain/Chain_child",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Chain/Chain_child -> Chain_child_leaf"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Chain/Chain_child/Chain_child_leaf",
+    "normalized_path": "/World/Chain/Chain_child/Chain_child_leaf",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Chain/Chain_child/Chain_child_leaf"
+    }
+   },
+   {
+    "code": "single_child_chain",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/Tree",
+    "normalized_path": "/World/Tree",
+    "message": "A single child repeats the parent name or prefix.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Tree -> Tree"
+    }
+   },
+   {
+    "code": "same_name_parent_child",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Tree/Tree",
+    "normalized_path": "/World/Tree/Tree",
+    "message": "The child repeats its parent's name.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Tree/Tree"
+    }
+   },
+   {
+    "code": "mesh_with_mesh_child",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "A Mesh has a Mesh child.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Outer/Inner"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/a",
+    "normalized_path": "/World/a",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/a/b",
+    "normalized_path": "/World/a/b",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a/b"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c",
+    "normalized_path": "/World/a/b/c",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a/b/c"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c/d",
+    "normalized_path": "/World/a/b/c/d",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a/b/c/d"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a/b/c/d/Deep_COL"
+    }
+   },
+   {
+    "code": "deep_collision_like_mesh",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "A collision-like Mesh appears deep in the hierarchy.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/a/b/c/d/Deep_COL"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/EmptyScope",
+    "normalized_path": "/World/EmptyScope",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/EmptyScope"
+    }
+   },
+   {
+    "code": "empty_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/EmptyScope",
+    "normalized_path": "/World/EmptyScope",
+    "message": "A Scope has no children, references, or payload.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/EmptyScope"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/FullScope/child",
+    "normalized_path": "/World/FullScope/child",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/FullScope/child"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/FullScope/child",
+    "normalized_path": "/World/FullScope/child",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/FullScope/child"
+    }
+   },
+   {
+    "code": "empty_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/World/FullScope/child",
+    "normalized_path": "/World/FullScope/child",
+    "message": "A Scope has no children, references, or payload.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/FullScope/child"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Case/part",
+    "normalized_path": "/World/Case/part",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Case/part"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_0",
+    "normalized_path": "/World/Rep_0",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_0"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_1",
+    "normalized_path": "/World/Rep_1",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_1"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_2",
+    "normalized_path": "/World/Rep_2",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_2"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_3",
+    "normalized_path": "/World/Rep_3",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_3"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_4",
+    "normalized_path": "/World/Rep_4",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_4"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_5",
+    "normalized_path": "/World/Rep_5",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_5"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_6",
+    "normalized_path": "/World/Rep_6",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_6"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_7",
+    "normalized_path": "/World/Rep_7",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_7"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_8",
+    "normalized_path": "/World/Rep_8",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_8"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_9",
+    "normalized_path": "/World/Rep_9",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_9"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_10",
+    "normalized_path": "/World/Rep_10",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_10"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_11",
+    "normalized_path": "/World/Rep_11",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_11"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_12",
+    "normalized_path": "/World/Rep_12",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_12"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_13",
+    "normalized_path": "/World/Rep_13",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_13"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_14",
+    "normalized_path": "/World/Rep_14",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_14"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_15",
+    "normalized_path": "/World/Rep_15",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_15"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_16",
+    "normalized_path": "/World/Rep_16",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_16"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_17",
+    "normalized_path": "/World/Rep_17",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_17"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_18",
+    "normalized_path": "/World/Rep_18",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_18"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_19",
+    "normalized_path": "/World/Rep_19",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_19"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_20",
+    "normalized_path": "/World/Rep_20",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_20"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_21",
+    "normalized_path": "/World/Rep_21",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_21"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_22",
+    "normalized_path": "/World/Rep_22",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_22"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_23",
+    "normalized_path": "/World/Rep_23",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_23"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rep_24",
+    "normalized_path": "/World/Rep_24",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rep_24"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/RefLeafScope",
+    "normalized_path": "/RefLeafScope",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/RefLeafScope"
+    }
+   },
+   {
+    "code": "leaf_scope",
+    "domain": "names",
+    "severity": "info",
+    "prim_path": "/PayloadLeafScope",
+    "normalized_path": "/PayloadLeafScope",
+    "message": "A Scope has no composed children.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/PayloadLeafScope"
+    }
+   },
+   {
+    "code": "case_collision_names",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Case",
+    "normalized_path": "/World/Case",
+    "message": "Sibling names differ only by letter case.",
+    "identity": "part",
+    "count": 1,
+    "data": {
+     "names": [
+      "PART",
+      "Part",
+      "part"
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 70,
+   "by_severity": {
+    "error": 3,
+    "warning": 56,
+    "info": 11
+   },
+   "by_code": {
+    "case_collision_names": 1,
+    "deep_collision_like_mesh": 1,
+    "empty_scope": 2,
+    "leaf_scope": 4,
+    "lowercase_token_in_name": 1,
+    "mesh_with_mesh_child": 1,
+    "non_prefix_style": 43,
+    "possible_foliage_typo": 1,
+    "possible_tunnel_typo": 1,
+    "same_name_parent_child": 2,
+    "single_child_chain": 4,
+    "trailing_col_underscore": 1,
+    "trailing_underscore": 2,
+    "truncated_collision_suffix": 3,
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
   }
  },
  "scene": {
@@ -1222,7 +2906,271 @@
    "count": 0,
    "examples": []
   },
-  "structure_findings": []
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "double_underscore",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/name__dunder",
+    "normalized_path": "/World/name__dunder",
+    "message": "A prim name contains consecutive underscores.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_ascii_identifier_chars",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/caf\u00e9",
+    "normalized_path": "/World/caf\u00e9",
+    "message": "A prim name contains a character outside the ASCII identifier set.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "case_collision_names",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Case",
+    "normalized_path": "/World/Case",
+    "message": "Sibling names differ only by letter case.",
+    "identity": "part",
+    "count": 1,
+    "data": {
+     "names": [
+      "PART",
+      "Part",
+      "part"
+     ]
+    }
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Tree/Tree",
+    "normalized_path": "/World/Tree/Tree",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Outer",
+    "normalized_path": "/World/Outer",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/RefScope/Tree",
+    "normalized_path": "/World/RefScope/Tree",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Tree/Tree",
+    "normalized_path": "/World/Tree/Tree",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Outer",
+    "normalized_path": "/World/Outer",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/RefScope/Tree",
+    "normalized_path": "/World/RefScope/Tree",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "materials_without_surface_output",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/mtl/OnlyChild",
+    "normalized_path": "/World/mtl/OnlyChild",
+    "message": "A material has no connected universal surface output.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "unbound_material_prim",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/mtl/OnlyChild",
+    "normalized_path": "/World/mtl/OnlyChild",
+    "message": "A Material is not used by any audited mesh or subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 18,
+   "by_severity": {
+    "error": 3,
+    "warning": 9,
+    "info": 6
+   },
+   "by_code": {
+    "case_collision_names": 1,
+    "double_underscore": 1,
+    "materials_without_surface_output": 1,
+    "mesh_without_computed_material": 5,
+    "mesh_without_mesh_or_subset_material": 5,
+    "non_ascii_identifier_chars": 1,
+    "unbound_material_prim": 1,
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
+  }
  },
  "scene_prefix": {
   "stage": "<fixtures>/golden_corpus/naming.usda",
@@ -1369,6 +3317,744 @@
    "count": 0,
    "examples": []
   },
-  "structure_findings": []
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/trailing_",
+    "normalized_path": "/World/trailing_",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Wall_COL_",
+    "normalized_path": "/World/Wall_COL_",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/tunel_A",
+    "normalized_path": "/World/tunel_A",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/exteriorWall",
+    "normalized_path": "/World/exteriorWall",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "double_underscore",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/name__dunder",
+    "normalized_path": "/World/name__dunder",
+    "message": "A prim name contains consecutive underscores.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/name__dunder",
+    "normalized_path": "/World/name__dunder",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_ascii_identifier_chars",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/caf\u00e9",
+    "normalized_path": "/World/caf\u00e9",
+    "message": "A prim name contains a character outside the ASCII identifier set.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/caf\u00e9",
+    "normalized_path": "/World/caf\u00e9",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C",
+    "normalized_path": "/World/Rock/Rock_C",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_C_2",
+    "normalized_path": "/World/Rock/Rock_C_2",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rock/Rock_CO",
+    "normalized_path": "/World/Rock/Rock_CO",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Chain/Chain_child",
+    "normalized_path": "/World/Chain/Chain_child",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Chain/Chain_child/Chain_child_leaf",
+    "normalized_path": "/World/Chain/Chain_child/Chain_child_leaf",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a",
+    "normalized_path": "/World/a",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a/b",
+    "normalized_path": "/World/a/b",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c",
+    "normalized_path": "/World/a/b/c",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c/d",
+    "normalized_path": "/World/a/b/c/d",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/FullScope/child",
+    "normalized_path": "/World/FullScope/child",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Case/part",
+    "normalized_path": "/World/Case/part",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_0",
+    "normalized_path": "/World/Rep_0",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_1",
+    "normalized_path": "/World/Rep_1",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_2",
+    "normalized_path": "/World/Rep_2",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_3",
+    "normalized_path": "/World/Rep_3",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_4",
+    "normalized_path": "/World/Rep_4",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_5",
+    "normalized_path": "/World/Rep_5",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_6",
+    "normalized_path": "/World/Rep_6",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_7",
+    "normalized_path": "/World/Rep_7",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_8",
+    "normalized_path": "/World/Rep_8",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_9",
+    "normalized_path": "/World/Rep_9",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_10",
+    "normalized_path": "/World/Rep_10",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_11",
+    "normalized_path": "/World/Rep_11",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_12",
+    "normalized_path": "/World/Rep_12",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_13",
+    "normalized_path": "/World/Rep_13",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_14",
+    "normalized_path": "/World/Rep_14",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_15",
+    "normalized_path": "/World/Rep_15",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_16",
+    "normalized_path": "/World/Rep_16",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_17",
+    "normalized_path": "/World/Rep_17",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_18",
+    "normalized_path": "/World/Rep_18",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_19",
+    "normalized_path": "/World/Rep_19",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_20",
+    "normalized_path": "/World/Rep_20",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_21",
+    "normalized_path": "/World/Rep_21",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_22",
+    "normalized_path": "/World/Rep_22",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_23",
+    "normalized_path": "/World/Rep_23",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rep_24",
+    "normalized_path": "/World/Rep_24",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "case_collision_names",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Case",
+    "normalized_path": "/World/Case",
+    "message": "Sibling names differ only by letter case.",
+    "identity": "part",
+    "count": 1,
+    "data": {
+     "names": [
+      "PART",
+      "Part",
+      "part"
+     ]
+    }
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Tree/Tree",
+    "normalized_path": "/World/Tree/Tree",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Outer",
+    "normalized_path": "/World/Outer",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/RefScope/Tree",
+    "normalized_path": "/World/RefScope/Tree",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Tree/Tree",
+    "normalized_path": "/World/Tree/Tree",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Outer",
+    "normalized_path": "/World/Outer",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/a/b/c/d/Deep_COL",
+    "normalized_path": "/World/a/b/c/d/Deep_COL",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/RefScope/Tree",
+    "normalized_path": "/World/RefScope/Tree",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "materials_without_surface_output",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/mtl/OnlyChild",
+    "normalized_path": "/World/mtl/OnlyChild",
+    "message": "A material has no connected universal surface output.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "unbound_material_prim",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/mtl/OnlyChild",
+    "normalized_path": "/World/mtl/OnlyChild",
+    "message": "A Material is not used by any audited mesh or subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/World/Outer/Inner",
+    "normalized_path": "/World/Outer/Inner",
+    "message": "Gprim </World/Outer/Inner> has an ancestor prim that is also a Gprim, which is not allowed.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:EncapsulationChecker",
+     "sites": [
+      "/World/Outer/Inner"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/naming.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 61,
+   "by_severity": {
+    "error": 3,
+    "warning": 52,
+    "info": 6
+   },
+   "by_code": {
+    "case_collision_names": 1,
+    "double_underscore": 1,
+    "materials_without_surface_output": 1,
+    "mesh_without_computed_material": 5,
+    "mesh_without_mesh_or_subset_material": 5,
+    "non_ascii_identifier_chars": 1,
+    "non_prefix_style": 43,
+    "unbound_material_prim": 1,
+    "usdGeomValidators:EncapsulationChecker.InvalidNestedGprims": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1
+   }
+  }
  }
 }

@@ -42,11 +42,25 @@ def test_validate_primvars_uses_usd_scalar_cardinality() -> None:
     assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == []
 
 
-@pytest.mark.parametrize("values, indices, expected", [
-    ([], [0, 1, 2], {"issue": "primvar_index_out_of_range", "value_count": 0, "bad_index_examples": [0, 1, 2]}),
-    ([1, 2, 3], [], {"issue": "primvar_length_mismatch", "interpolation": "vertex", "expected": 3, "actual": 0,
-                      "value_count": 3, "index_count": 0, "element_size": 1}),
-])
+@pytest.mark.parametrize(
+    "values, indices, expected",
+    [
+        ([], [0, 1, 2], {"issue": "primvar_index_out_of_range", "value_count": 0, "bad_index_examples": [0, 1, 2]}),
+        (
+            [1, 2, 3],
+            [],
+            {
+                "issue": "primvar_length_mismatch",
+                "interpolation": "vertex",
+                "expected": 3,
+                "actual": 0,
+                "value_count": 3,
+                "index_count": 0,
+                "element_size": 1,
+            },
+        ),
+    ],
+)
 def test_validate_primvars_rejects_empty_indexed_data(values, indices, expected) -> None:
     stage = Usd.Stage.CreateInMemory()
     mesh = _triangle_mesh(stage, "/World/Mesh")

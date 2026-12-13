@@ -534,7 +534,268 @@
      ]
     }
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "normals_wrong_type",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
+    "message": "Normals have an incompatible type or shape.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "issue": "normals_wrong_type",
+       "authored_type": "float[]",
+       "expected_type": "normal3f[]",
+       "reason": "shape is not rows of 3 values",
+       "shape": [
+        3
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "points_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "Points have an incompatible USD type or shape.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "float2[]",
+       "expected_type": "point3f[]",
+       "reason": "shape is not rows of 3 values",
+       "shape": [
+        3,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_counts_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "Face counts are not a one-dimensional integer array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "int",
+       "expected_type": "int[]",
+       "reason": "authored as a scalar, not an array"
+      }
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_indices_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "Face indices are not a one-dimensional integer array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "int2[]",
+       "expected_type": "int[]",
+       "reason": "shape is not a flat array",
+       "shape": [
+        2,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 10,
+    "warning": 1,
+    "info": 0
+   },
+   "by_code": {
+    "face_vertex_counts_wrong_type": 1,
+    "face_vertex_indices_wrong_type": 1,
+    "normals_wrong_type": 1,
+    "points_wrong_type": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "geometry_fast_cached": {
   "stage": "<fixtures>/golden_corpus/mistyped.usda",
@@ -992,7 +1253,243 @@
      ]
     }
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "points_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "Points have an incompatible USD type or shape.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "float2[]",
+       "expected_type": "point3f[]",
+       "reason": "shape is not rows of 3 values",
+       "shape": [
+        3,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_counts_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "Face counts are not a one-dimensional integer array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "int",
+       "expected_type": "int[]",
+       "reason": "authored as a scalar, not an array"
+      }
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_indices_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "Face indices are not a one-dimensional integer array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "int2[]",
+       "expected_type": "int[]",
+       "reason": "shape is not a flat array",
+       "shape": [
+        2,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 10,
+   "by_severity": {
+    "error": 10,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "face_vertex_counts_wrong_type": 1,
+    "face_vertex_indices_wrong_type": 1,
+    "points_wrong_type": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "geometry_standard_frame1": {
   "stage": "<fixtures>/golden_corpus/mistyped.usda",
@@ -1529,7 +2026,268 @@
      ]
     }
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "normals_wrong_type",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
+    "message": "Normals have an incompatible type or shape.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "issue": "normals_wrong_type",
+       "authored_type": "float[]",
+       "expected_type": "normal3f[]",
+       "reason": "shape is not rows of 3 values",
+       "shape": [
+        3
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "points_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "Points have an incompatible USD type or shape.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "float2[]",
+       "expected_type": "point3f[]",
+       "reason": "shape is not rows of 3 values",
+       "shape": [
+        3,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_counts_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "Face counts are not a one-dimensional integer array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "int",
+       "expected_type": "int[]",
+       "reason": "authored as a scalar, not an array"
+      }
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_indices_wrong_type",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "Face indices are not a one-dimensional integer array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "authored_type": "int2[]",
+       "expected_type": "int[]",
+       "reason": "shape is not a flat array",
+       "shape": [
+        2,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 10,
+    "warning": 1,
+    "info": 0
+   },
+   "by_code": {
+    "face_vertex_counts_wrong_type": 1,
+    "face_vertex_indices_wrong_type": 1,
+    "normals_wrong_type": 1,
+    "points_wrong_type": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "names": {
   "stage": "<fixtures>/golden_corpus/mistyped.usda",
@@ -1580,7 +2338,165 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 7,
+   "by_severity": {
+    "error": 7,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "names_prefix": {
   "stage": "<fixtures>/golden_corpus/mistyped.usda",
@@ -1631,7 +2547,165 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 7,
+   "by_severity": {
+    "error": 7,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "scene": {
   "stage": "<fixtures>/golden_corpus/mistyped.usda",
@@ -1719,7 +2793,252 @@
    "count": 0,
    "examples": []
   },
-  "structure_findings": []
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 15,
+   "by_severity": {
+    "error": 7,
+    "warning": 4,
+    "info": 4
+   },
+   "by_code": {
+    "mesh_without_computed_material": 4,
+    "mesh_without_mesh_or_subset_material": 4,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "scene_prefix": {
   "stage": "<fixtures>/golden_corpus/mistyped.usda",
@@ -1807,6 +3126,251 @@
    "count": 0,
    "examples": []
   },
-  "structure_findings": []
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:AttributeTypeMismatch",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/mistyped.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/mistyped.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 15,
+   "by_severity": {
+    "error": 7,
+    "warning": 4,
+    "info": 4
+   },
+   "by_code": {
+    "mesh_without_computed_material": 4,
+    "mesh_without_mesh_or_subset_material": 4,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch": 4,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  }
 }

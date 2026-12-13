@@ -16,7 +16,11 @@ def test_clean_all_domains(stage_path) -> None:
     assert all(value == 0 for key, value in names_report["hierarchy"].items() if key.endswith("_count"))
 
     scene_report = scene.analyze(path)
+    for report in (scene_report, names_report, geometry_report):
+        assert report["findings"] == []
     assert scene_report["materials"]["mesh_with_computed_material"] == 1
+    for report in (scene_report, names_report, geometry_report):
+        assert report["findings"] == []
     assert scene_report["materials"]["mesh_without_mesh_or_subset_material"] == 0
     assert scene_report["materials"]["unbound_material_prim_count"] == 0
     assert scene_report["materials"]["materials_without_surface_output_count"] == 0

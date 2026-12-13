@@ -10,8 +10,7 @@ from pathlib import Path
 import pytest
 from pxr import Usd, UsdValidation
 
-from usd_scene_audit import __version__, geometry, names_hierarchy, scene
-from usd_scene_audit import common
+from usd_scene_audit import __version__, common, geometry, names_hierarchy, scene
 from usd_scene_audit.cli import main
 from usd_scene_audit.reporting import SCHEMA_VERSION
 
@@ -126,7 +125,8 @@ def test_config_is_applied_and_cli_options_take_precedence(tmp_path, capsys):
     stage = tmp_path / "subject.usda"
     config = tmp_path / ".usd-audit.toml"
     _write_meshes(stage, {"A", "B"})
-    config.write_text(f'''[audit]
+    config.write_text(
+        f'''[audit]
 fail_on = "serious"
 fail_threshold = 0
 skip_builtin_validators = true
@@ -136,7 +136,9 @@ audit_mode = "fast"
 code = "{BROKEN_CODE}"
 paths = ["/A"]
 reason = "Reviewed legacy geometry"
-''', encoding="utf-8")
+''',
+        encoding="utf-8",
+    )
     args = ["geometry", str(stage), "--format", "json", "--audit-mode", "standard", "--only", BROKEN_CODE]
     assert main(args) == 1
     report = json.loads(capsys.readouterr().out)
@@ -171,7 +173,9 @@ def test_builtin_validators_are_attributed_and_can_be_skipped(tmp_path, capsys):
         args = [domain, str(stage), "--format", "json"]
         assert main(args) == 0
         findings = json.loads(capsys.readouterr().out)["findings"]
-        assert any(row["domain"] == "openusd" and "StageMetadataChecker" in row["data"]["validator"] for row in findings)
+        assert any(
+            row["domain"] == "openusd" and "StageMetadataChecker" in row["data"]["validator"] for row in findings
+        )
         assert main([*args, "--skip-builtin-validators"]) == 0
         assert all(row["domain"] != "openusd" for row in json.loads(capsys.readouterr().out)["findings"])
 
@@ -180,14 +184,17 @@ def test_inactive_and_unloaded_payload_options_affect_combined_audit(tmp_path, c
     stage = tmp_path / "inactive.usda"
     payload = tmp_path / "payload.usda"
     _write_meshes(payload, set())
-    stage.write_text(f'''#usda 1.0
+    stage.write_text(
+        f"""#usda 1.0
 def Mesh "Inactive" (active = false) {{
     point3f[] points = [(0,0,0), (1,0,0), (0,1,0)]
     int[] faceVertexCounts = [3]
     int[] faceVertexIndices = [0, 1, 9]
 }}
 def Xform "Payload" (prepend payload = @{payload.name}@</A>) {{}}
-''', encoding="utf-8")
+""",
+        encoding="utf-8",
+    )
     args = ["all", str(stage), "--format", "json", "--skip-builtin-validators", "--load-none"]
     assert main(args) == 0
     default = json.loads(capsys.readouterr().out)
@@ -199,3 +206,64 @@ def Xform "Payload" (prepend payload = @{payload.name}@</A>) {{}}
     assert included["traversal"]["skipped_inactive_prim_count"] == 0
     assert any(row["prim_path"] == "/Inactive" and row["code"] == BROKEN_CODE for row in included["findings"])
 
+
+@pytest.mark.parametrize("cache", ["off", "face-hash"])
+def test_parallel_mesh_order_and_cache(cache, stage_path, capsys):
+    """The serialized audit is identical except for measured execution times."""
+    path = str(stage_path("golden_corpus/geometry.usda"))
+
+    def audit(jobs):
+        assert (
+            main(
+                [
+                    "geometry",
+                    path,
+                    "--format",
+                    "json",
+                    "--jobs",
+                    str(jobs),
+                    "--mesh-cache",
+                    cache,
+                    "--geometry-engine",
+                    "numpy",
+                ]
+            )
+            == 0
+        )
+        report = json.loads(capsys.readouterr().out)
+        assert "stage.mesh_audit_wall" in report.pop("phase_timings")
+        report.pop("elapsed_seconds")
+        assert report["mesh_count"] > 1
+        assert report["check_errors"]["count"] == 0
+        return json.dumps(report)
+
+    assert audit(1) == audit(4) == audit(-1)
+
+
+def test_container_name_exceptions():
+    """Scene prefix checks also allow plural payload and variant groups."""
+    assert names_hierarchy.CONTAINER_NAMES == common.BASE_CONTAINER_NAMES
+    assert scene.COMMON_CONTAINER_NAMES == common.BASE_CONTAINER_NAMES | {"payloads", "variants"}
+
+
+@pytest.mark.parametrize("jobs", [0, -2, True, 1.5])
+def test_invalid_jobs(jobs):
+    with pytest.raises(ValueError, match="jobs"):
+        geometry.analyze(Path("unopened.usda"), jobs=jobs)
+
+
+def test_check_reference_is_current():
+    import runpy
+
+    generate = runpy.run_path(str(Path(__file__).parents[1] / "scripts/generate_check_reference.py"))
+    assert generate["REFERENCE"].read_text(encoding="utf-8") == generate["render"]()
+
+
+def test_native_binding_warnings_are_stable(stage_path):
+    path = stage_path("golden_corpus/instancing_materials.usda")
+    first = scene.analyze(path, skip_builtin_validators=True)["diagnostics"]
+    second = scene.analyze(path, skip_builtin_validators=True)["diagnostics"]
+    assert first == second
+    assert any(
+        item["prim_path"] == "/World/broken/Missing_0" and "MaterialBindingAPI" in item["message"] for item in first
+    )

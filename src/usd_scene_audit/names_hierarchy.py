@@ -19,7 +19,6 @@ from usd_scene_audit.common import (
     prims_with_prototypes,
 )
 from usd_scene_audit.findings import Finding
-from usd_scene_audit.reporting import AuditRun, stage_audit
 from usd_scene_audit.naming_policy import (
     DEFAULT_MESH_CATEGORIES,
     DEFAULT_NAME_RULES,
@@ -27,9 +26,12 @@ from usd_scene_audit.naming_policy import (
     NameRule,
     compile_mesh_categories,
     compile_name_rules,
-    load_naming_policy as load_naming_policy,
     validate_naming_policy,
 )
+from usd_scene_audit.naming_policy import (
+    load_naming_policy as load_naming_policy,
+)
+from usd_scene_audit.reporting import AuditRun, stage_audit
 
 # Records one name oddity: (oddity key, normalized prim path).
 NoteOddity = Callable[[str, str], None]
@@ -260,7 +262,10 @@ def check_prim(
 
 
 def sibling_oddities(
-    parent_child_names: dict[str, list[str]], oddity_counts: Counter[str], findings: list[Finding], run: AuditRun,
+    parent_child_names: dict[str, list[str]],
+    oddity_counts: Counter[str],
+    findings: list[Finding],
+    run: AuditRun,
 ) -> tuple[list, list]:
     """Return (duplicate sibling examples, case collision examples), counting every group.
 
@@ -277,20 +282,30 @@ def sibling_oddities(
         for key, variants in by_lower.items():
             if len(variants) > 1:
                 oddity_counts["case_collision_names"] += 1
-                findings.append(Finding.create(
-                    "case_collision_names", "names", run.paths.stable(parent_path),
-                    identity=key, data={"names": sorted(variants)},
-                ))
+                findings.append(
+                    Finding.create(
+                        "case_collision_names",
+                        "names",
+                        run.paths.stable(parent_path),
+                        identity=key,
+                        data={"names": sorted(variants)},
+                    )
+                )
                 if len(case_collision_examples) < MAX_EXAMPLES:
                     case_collision_examples.append(f"{normalized_path(parent_path)}: {', '.join(sorted(variants))}")
         # Sdf/Usd disallows true duplicate siblings, but keep the check for completeness.
         for child_name, count in Counter(child_names).items():
             if count > 1:
                 oddity_counts["duplicate_sibling_names"] += 1
-                findings.append(Finding.create(
-                    "duplicate_sibling_names", "names", run.paths.stable(parent_path),
-                    identity=child_name, data={"name": child_name, "siblings": count},
-                ))
+                findings.append(
+                    Finding.create(
+                        "duplicate_sibling_names",
+                        "names",
+                        run.paths.stable(parent_path),
+                        identity=child_name,
+                        data={"name": child_name, "siblings": count},
+                    )
+                )
                 if len(duplicate_sibling_examples) < MAX_EXAMPLES:
                     duplicate_sibling_examples.append(f"{normalized_path(parent_path)}/{child_name} x{count}")
     return duplicate_sibling_examples, case_collision_examples
@@ -375,7 +390,9 @@ def analyze(
         if text_lint:
             check_metadata_text(prim, norm_path, note, allowed_terms, replacements)
 
-    duplicate_sibling_examples, case_collision_examples = sibling_oddities(parent_child_names, oddity_counts, findings, _run)
+    duplicate_sibling_examples, case_collision_examples = sibling_oddities(
+        parent_child_names, oddity_counts, findings, _run
+    )
     report["name_oddities"]["duplicate_sibling_names"] = duplicate_sibling_examples
     report["name_oddities"]["case_collision_names"] = case_collision_examples
     report["name_oddity_counts"] = dict(oddity_counts)

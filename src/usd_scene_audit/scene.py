@@ -19,12 +19,9 @@ from usd_scene_audit.common import (
     add_example,
     prims_with_prototypes,
 )
-from usd_scene_audit.scene_structure import analyze_structure
-
-
-
 from usd_scene_audit.findings import Finding
 from usd_scene_audit.reporting import AuditRun, record_check_failures, relative_asset, stage_audit
+from usd_scene_audit.scene_structure import analyze_structure
 
 MAX_EXAMPLES = 40  # Keep the scene report's smaller per-category example lists.
 
@@ -392,7 +389,11 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
 
 
 def check_prim_name(
-    name: str, shown_path: str, naming: dict, prefix_style_re: re.Pattern[str] | None, findings: list[Finding],
+    name: str,
+    shown_path: str,
+    naming: dict,
+    prefix_style_re: re.Pattern[str] | None,
+    findings: list[Finding],
 ) -> None:
     """Record suspicious characters and prefix-policy violations in one prim name."""
     if name == "__class__" or name.startswith("__Prototype_"):
@@ -416,7 +417,11 @@ def check_prim_name(
 
 
 def check_direct_bindings(
-    stage: Usd.Stage, prim: Usd.Prim, shown: Callable[[str], str], materials: dict, findings: list[Finding],
+    stage: Usd.Stage,
+    prim: Usd.Prim,
+    shown: Callable[[str], str],
+    materials: dict,
+    findings: list[Finding],
 ) -> None:
     """Record direct material-binding targets that are missing or are not a Material."""
     targets = direct_material_targets(prim)
@@ -429,25 +434,45 @@ def check_direct_bindings(
             # only a finding when the collection does not exist.
             if not Usd.CollectionAPI.GetCollection(stage, Sdf.Path(target)):
                 materials["direct_binding_targets_missing_count"] += 1
-                findings.append(Finding.create(
-                    "direct_binding_targets_missing", "scene", source,
-                    identity=shown(target), data={"target": shown(target), "collection": True},
-                ))
-                add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)} (collection)", MAX_EXAMPLES)
+                findings.append(
+                    Finding.create(
+                        "direct_binding_targets_missing",
+                        "scene",
+                        source,
+                        identity=shown(target),
+                        data={"target": shown(target), "collection": True},
+                    )
+                )
+                add_example(
+                    materials["direct_binding_targets_missing"],
+                    f"{source} -> {shown(target)} (collection)",
+                    MAX_EXAMPLES,
+                )
             continue
         target_prim = stage.GetPrimAtPath(target)
         if not target_prim:
             materials["direct_binding_targets_missing_count"] += 1
-            findings.append(Finding.create(
-                "direct_binding_targets_missing", "scene", source, identity=shown(target), data={"target": shown(target)},
-            ))
+            findings.append(
+                Finding.create(
+                    "direct_binding_targets_missing",
+                    "scene",
+                    source,
+                    identity=shown(target),
+                    data={"target": shown(target)},
+                )
+            )
             add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)}", MAX_EXAMPLES)
         elif not target_prim.IsA(UsdShade.Material):
             materials["direct_binding_targets_not_material_count"] += 1
-            findings.append(Finding.create(
-                "direct_binding_targets_not_material", "scene", source,
-                identity=shown(target), data={"target": shown(target), "type": target_prim.GetTypeName()},
-            ))
+            findings.append(
+                Finding.create(
+                    "direct_binding_targets_not_material",
+                    "scene",
+                    source,
+                    identity=shown(target),
+                    data={"target": shown(target), "type": target_prim.GetTypeName()},
+                )
+            )
             add_example(
                 materials["direct_binding_targets_not_material"],
                 f"{source} -> {shown(target)} ({target_prim.GetTypeName() or '<untyped>'})",
@@ -482,7 +507,11 @@ def inventory_prim(prim: Usd.Prim, path: str, inventory: PrimInventory, material
 
 
 def scan_prims(
-    stage: Usd.Stage, prims: list[Usd.Prim], report: dict, prefix_style_re: re.Pattern[str] | None, findings: list[Finding],
+    stage: Usd.Stage,
+    prims: list[Usd.Prim],
+    report: dict,
+    prefix_style_re: re.Pattern[str] | None,
+    findings: list[Finding],
 ) -> PrimInventory:
     """Run the per-prim checks and collect the inventory the later passes need."""
     # Prototypes are walked in a stable order and reported under stable names;
@@ -506,9 +535,15 @@ def check_sibling_names(inventory: PrimInventory, naming: dict, findings: list[F
         for name, count in Counter(names).items():
             if count > 1:
                 naming["duplicate_sibling_count"] += 1
-                findings.append(Finding.create(
-                    "duplicate_sibling_names", "scene", shown_parent, identity=name, data={"name": name, "siblings": count},
-                ))
+                findings.append(
+                    Finding.create(
+                        "duplicate_sibling_names",
+                        "scene",
+                        shown_parent,
+                        identity=name,
+                        data={"name": name, "siblings": count},
+                    )
+                )
                 add_example(naming["duplicate_sibling_names"], f"{shown_parent}/{name} x{count}", MAX_EXAMPLES)
         by_lower: dict[str, set[str]] = defaultdict(set)
         for name in names:
@@ -516,10 +551,18 @@ def check_sibling_names(inventory: PrimInventory, naming: dict, findings: list[F
         for key, originals in by_lower.items():
             if len(originals) > 1:
                 naming["case_collision_count"] += 1
-                findings.append(Finding.create(
-                    "case_collision_names", "scene", shown_parent, identity=key, data={"names": sorted(originals)},
-                ))
-                add_example(naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}", MAX_EXAMPLES)
+                findings.append(
+                    Finding.create(
+                        "case_collision_names",
+                        "scene",
+                        shown_parent,
+                        identity=key,
+                        data={"names": sorted(originals)},
+                    )
+                )
+                add_example(
+                    naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}", MAX_EXAMPLES
+                )
 
 
 def material_shader_network(material: UsdShade.Material) -> tuple[list[UsdShade.Shader], bool]:
@@ -665,7 +708,9 @@ def check_material_primvars(
     return findings
 
 
-def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, materials: dict, findings: list[Finding]) -> None:
+def check_material_bindings(
+    stage: Usd.Stage, inventory: PrimInventory, materials: dict, findings: list[Finding]
+) -> None:
     """Record meshes and subsets without a computed material, and unused or incomplete materials."""
     shown = inventory.shown
     mesh_bindings = computed_material_bindings(stage, inventory.mesh_paths)
@@ -714,7 +759,9 @@ def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, material
     materials["primvar_findings"] = check_material_primvars(stage, inventory, mesh_bindings, subset_bindings)
     findings.extend(
         Finding.create(
-            row["code"], "scene", row["prim_path"],
+            row["code"],
+            "scene",
+            row["prim_path"],
             identity="|".join(str(row.get(key, "")) for key in ("material_path", "shader_path", "primvar")),
             data=row,
         )
@@ -723,8 +770,11 @@ def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, material
 
 
 def check_assets(
-    used_layers: list[Sdf.Layer], assets_report: dict, error_log: CheckErrorLog,
-    findings: list[Finding], stage_path: Path,
+    used_layers: list[Sdf.Layer],
+    assets_report: dict,
+    error_log: CheckErrorLog,
+    findings: list[Finding],
+    stage_path: Path,
 ) -> None:
     """Classify every authored asset path in the used layers as resolved, missing, or unverifiable."""
     missing_assets: dict[str, set[str]] = defaultdict(set)
@@ -755,10 +805,14 @@ def check_assets(
     ):
         for asset, layers in sorted(found.items()):
             add_example(assets_report[key], f"{asset} (authored from {len(layers)} layer(s))", limit=120)
-            findings.append(Finding.create(
-                code, "scene", identity=relative_asset(asset, stage_path),
-                data={"asset": asset, "layers": sorted(layers)},
-            ))
+            findings.append(
+                Finding.create(
+                    code,
+                    "scene",
+                    identity=relative_asset(asset, stage_path),
+                    data={"asset": asset, "layers": sorted(layers)},
+                )
+            )
     assets_report["missing_authored_asset_count"] = len(missing_assets)
     assets_report["unverifiable_asset_count"] = len(unverifiable_assets)
     for key, found in (("missing", missing_assets), ("unverifiable", unverifiable_assets)):
@@ -775,10 +829,15 @@ def check_assets(
         gaps = sorted(set(range(min(tiles), max(tiles) + 1)) - tiles)
         assets_report["udim_tile_coverage_gap_count"] += len(gaps)
         if gaps:
-            findings.append(Finding.create(
-                "udim_tile_coverage_gap", "scene", identity=relative_asset(identifier, stage_path),
-                count=len(gaps), data={"asset": identifier, "tiles": gaps},
-            ))
+            findings.append(
+                Finding.create(
+                    "udim_tile_coverage_gap",
+                    "scene",
+                    identity=relative_asset(identifier, stage_path),
+                    count=len(gaps),
+                    data={"asset": identifier, "tiles": gaps},
+                )
+            )
         for tile in gaps:
             add_example(assets_report["udim_tile_coverage_gaps"], f"{identifier} (tile {tile})", limit=120)
 
@@ -818,7 +877,10 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None, *, _run: 
     report["structure_findings"] = analyze_structure(stage, prims, used_layers, inventory.shown, error_log)
     findings.extend(
         Finding.create(
-            row["code"], "scene", row["prim_path"], data=row,
+            row["code"],
+            "scene",
+            row["prim_path"],
+            data=row,
             identity=relative_asset(row["layer"], stage_path) if "layer" in row else None,
         )
         for row in report["structure_findings"]

@@ -23,9 +23,7 @@ from usd_scene_audit.reporting import (
     SCHEMA_VERSION,
     AuditRun,
     builtin_findings,
-    diagnostic_trap,
     finding_summary,
-    stage_diagnostics,
 )
 
 AUDITS = {"geometry": geometry.analyze, "names": names_hierarchy.analyze, "scene": scene.analyze}
@@ -46,14 +44,26 @@ def add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--config", type=Path, help="Load audit defaults and suppressions from a TOML file.")
     parser.add_argument("--format", choices=("summary", "json", "sarif", "markdown", "csv"), help="Stdout format.")
     parser.add_argument("--json-out", type=Path, help="Also write the full JSON report to this file.")
-    parser.add_argument("--only", action="append", metavar="CODE", help="Include only this finding code. Repeat to add codes.")
-    parser.add_argument("--ignore", action="append", metavar="CODE", help="Ignore this finding code. Repeat to add codes.")
-    parser.add_argument("--fail-on", choices=("never", "serious", "any"), help="Fail when finding occurrences exceed the threshold.")
-    parser.add_argument("--fail-threshold", type=nonnegative_int, help="Maximum allowed matching occurrences. Defaults to zero.")
+    parser.add_argument(
+        "--only", action="append", metavar="CODE", help="Include only this finding code. Repeat to add codes."
+    )
+    parser.add_argument(
+        "--ignore", action="append", metavar="CODE", help="Ignore this finding code. Repeat to add codes."
+    )
+    parser.add_argument(
+        "--fail-on", choices=("never", "serious", "any"), help="Fail when finding occurrences exceed the threshold."
+    )
+    parser.add_argument(
+        "--fail-threshold", type=nonnegative_int, help="Maximum allowed matching occurrences. Defaults to zero."
+    )
     parser.add_argument("--baseline", type=Path, help="Only show findings absent from a previous JSON report.")
     parser.add_argument("--write-baseline", type=Path, help="Save current selected findings for later comparisons.")
-    parser.add_argument("--skip-builtin-validators", action=argparse.BooleanOptionalAction, help="Skip OpenUSD validators.")
-    parser.add_argument("--include-inactive", action=argparse.BooleanOptionalAction, help="Audit accessible inactive prims.")
+    parser.add_argument(
+        "--skip-builtin-validators", action=argparse.BooleanOptionalAction, help="Skip OpenUSD validators."
+    )
+    parser.add_argument(
+        "--include-inactive", action=argparse.BooleanOptionalAction, help="Audit accessible inactive prims."
+    )
     load = parser.add_mutually_exclusive_group()
     load.add_argument("--load-all", dest="load_payloads", action="store_true", help="Load all payloads (default).")
     load.add_argument("--load-none", dest="load_payloads", action="store_false", help="Leave payloads unloaded.")
@@ -70,39 +80,45 @@ def add_audit_options(parser: argparse.ArgumentParser, domain: str) -> None:
     if domain in {"names", "geometry", "all"}:
         parser.add_argument("--naming-policy", type=Path, help="JSON file containing naming and category rules.")
     if domain in {"names", "all"}:
-        parser.add_argument("--text-lint", action=argparse.BooleanOptionalAction, help="Audit human-readable prim text.")
-        parser.add_argument("--text-allow-term", dest="text_allowed_terms", action="append", help="Exempt a spelling term.")
+        parser.add_argument(
+            "--text-lint", action=argparse.BooleanOptionalAction, help="Audit human-readable prim text."
+        )
+        parser.add_argument(
+            "--text-allow-term", dest="text_allowed_terms", action="append", help="Exempt a spelling term."
+        )
 
 
 def combined_report(stage_path: Path, options: dict) -> dict:
     """Audit all domains using one stage open, traversal inventory, and validator run."""
-    with diagnostic_trap() as trapped:
-        run = AuditRun(
-            stage_path,
-            load_payloads=options.get("load_payloads", True),
-            include_inactive=options.get("include_inactive", False),
-        )
-        run.prepare_inventory()
-        sections = {}
-        findings = []
-        seen = set()
-        for name in AUDITS:
-            with run.timer.phase(f"audit.{name}"):
-                section = dispatch(name, stage_path, options, shared_run=run)
-            for row in section.pop("findings"):
-                key = finding_key(row)
-                # Only the two naming checks shared by scene and names can
-                # duplicate a result across domains. Preserve occurrences within one audit.
-                if name == "scene" and row["code"] in {"non_prefix_style", "duplicate_sibling_names", "case_collision_names"} and key in seen:
-                    continue
-                findings.append(row)
-            if name == "names":
-                seen.update(finding_key(row) for row in findings if row["domain"] == "names")
-            sections[name] = section
-        with run.timer.phase("stage.validation"):
-            validators = [] if options.get("skip_builtin_validators") else builtin_findings(run.stage, run.paths)
-        diagnostics = stage_diagnostics(run.stage, trapped)
-    return run.finish({"stage": str(stage_path), "audits": sections}, findings, diagnostics, validators)
+    run = AuditRun(
+        stage_path,
+        load_payloads=options.get("load_payloads", True),
+        include_inactive=options.get("include_inactive", False),
+    )
+    run.prepare_inventory()
+    sections = {}
+    findings = []
+    seen = set()
+    for name in AUDITS:
+        with run.timer.phase(f"audit.{name}"):
+            section = dispatch(name, stage_path, options, shared_run=run)
+        for row in section.pop("findings"):
+            key = finding_key(row)
+            # Naming checks shared by scene and names can
+            # duplicate a result across domains. Preserve occurrences within one audit.
+            if (
+                name == "scene"
+                and row["code"] in {"non_prefix_style", "duplicate_sibling_names", "case_collision_names"}
+                and key in seen
+            ):
+                continue
+            findings.append(row)
+        if name == "names":
+            seen.update(finding_key(row) for row in findings if row["domain"] == "names")
+        sections[name] = section
+    with run.timer.phase("stage.validation"):
+        validators = [] if options.get("skip_builtin_validators") else builtin_findings(run.stage, run.paths)
+    return run.finish({"stage": str(stage_path), "audits": sections}, findings, run.diagnostics, validators)
 
 
 def dispatch(domain: str, stage_path: Path, options: dict, *, shared_run: AuditRun | None = None) -> dict:
@@ -138,8 +154,12 @@ def load_baseline(path: Path) -> list[dict]:
     if any(
         not isinstance(row, dict)
         or not isinstance(row.get("code"), str)
-        or any(row.get(field) is not None and not isinstance(row[field], str)
-               for field in ("prim_path", "normalized_path", "identity"))
+        or type(row.get("count", 1)) is not int
+        or row.get("count", 1) < 1
+        or any(
+            row.get(field) is not None and not isinstance(row[field], str)
+            for field in ("prim_path", "normalized_path", "identity")
+        )
         for row in findings
     ):
         raise ValueError(f"baseline {path} contains an invalid finding identity")
@@ -216,20 +236,24 @@ def sarif(report: dict) -> dict:
         location = {"physicalLocation": {"artifactLocation": {"uri": stage_uri}}}
         if row["prim_path"]:
             location["logicalLocations"] = [{"fullyQualifiedName": row["prim_path"], "kind": "prim"}]
-        results.append({
-            "ruleId": code,
-            "level": "note" if row["severity"] == "info" else row["severity"],
-            "message": {"text": row["message"]},
-            "locations": [location],
-            "properties": {"occurrenceCount": row["count"], "domain": row["domain"]},
-        })
+        results.append(
+            {
+                "ruleId": code,
+                "level": "note" if row["severity"] == "info" else row["severity"],
+                "message": {"text": row["message"]},
+                "locations": [location],
+                "properties": {"occurrenceCount": row["count"], "domain": row["domain"]},
+            }
+        )
     return {
         "$schema": SARIF_SCHEMA,
         "version": "2.1.0",
-        "runs": [{
-            "tool": {"driver": {"name": "usd-scene-audit", "version": __version__, "rules": list(rules.values())}},
-            "results": results,
-        }],
+        "runs": [
+            {
+                "tool": {"driver": {"name": "usd-scene-audit", "version": __version__, "rules": list(rules.values())}},
+                "results": results,
+            }
+        ],
     }
 
 
@@ -238,11 +262,16 @@ def render_summary(domain: str, report: dict) -> str:
     lines = [f"Stage: {report['stage']}"]
     if domain == "geometry":
         lines.append(f"Meshes scanned: {report['mesh_count']} (prototypes: {report['prototype_count']})")
-        lines.append(f"Serious geometry failures: {report['serious_geometry_failures']}")
+        if report.get("non_mesh_counts"):
+            lines.append(f"Non-mesh geometry scanned: {report['non_mesh_counts']}")
+        if report["unaudited_mesh_count"]:
+            lines.append(f"Meshes with no record: {report['unaudited_mesh_count']}")
     if domain == "names":
         lines.append(f"Prims scanned: {report['total_prims_including_prototypes']}")
     if domain == "scene":
-        lines.append(f"Prims scanned: {report['prims']['total']} | Materials: {report['materials']['material_prim_count']}")
+        lines.append(
+            f"Prims scanned: {report['prims']['total']} | Materials: {report['materials']['material_prim_count']}"
+        )
     if domain == "all":
         audits = report["audits"]
         lines.append(
@@ -282,10 +311,12 @@ def render(domain: str, report: dict, output_format: str) -> str:
         return output.getvalue().rstrip("\r\n")
     headings = ("Code", "Severity", "Prim path", "Count", "Message")
     table = [list(headings), ["---"] * len(headings), *rows]
-    return "\n".join([
-        f"# USD audit\n\nStage: {report['stage']}\n",
-        *("| " + " | ".join(cell.replace("|", r"\|").replace("\n", " ") for cell in row) + " |" for row in table),
-    ])
+    return "\n".join(
+        [
+            f"# USD audit\n\nStage: {report['stage']}\n",
+            *("| " + " | ".join(cell.replace("|", r"\|").replace("\n", " ") for cell in row) + " |" for row in table),
+        ]
+    )
 
 
 def exit_status(report: dict, policy: str, threshold: int) -> int:
@@ -344,7 +375,9 @@ def run(parser: argparse.ArgumentParser, domain: str, given: dict) -> int:
 
 def legacy_main(domain: str, argv: list[str] | None = None) -> int:
     """Run a legacy audit name with the same backend as its subcommand."""
-    command = {"geometry": "usd-geometry-audit", "names": "usd-names-hierarchy-audit", "scene": "usd-scene-audit"}[domain]
+    command = {"geometry": "usd-geometry-audit", "names": "usd-names-hierarchy-audit", "scene": "usd-scene-audit"}[
+        domain
+    ]
     parser = argparse.ArgumentParser(prog=command, argument_default=argparse.SUPPRESS)
     add_audit_options(parser, domain)
     given = vars(parser.parse_args(argv))
@@ -367,4 +400,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

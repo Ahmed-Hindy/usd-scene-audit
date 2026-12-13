@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 from pxr import Tf, Usd
 
-from usd_scene_audit.traversal import prototype_prims, stage_prims
+from usd_scene_audit.traversal import prototype_prims, skip_reason, stage_prims
 
 MAX_EXAMPLES = 80
 BASE_CONTAINER_NAMES = frozenset({"geo", "mtl", "materials", "render", "proxy", "lod", "payload"})
@@ -55,6 +55,11 @@ class PhaseTimer:
         finally:
             self.timings[name] += time.perf_counter() - started
 
+    def merge(self, other: PhaseTimer) -> None:
+        """Add another worker's accumulated phase times."""
+        for phase, elapsed in other.timings.items():
+            self.timings[phase] += elapsed
+
     def rounded(self) -> dict[str, float]:
         """Return timings rounded for stable JSON output."""
         return {key: round(value, 3) for key, value in sorted(self.timings.items())}
@@ -85,6 +90,13 @@ class CheckErrorLog:
         row = {"check": check, "subject": subject, "error": f"{type(error).__name__}: {error}"}
         self.failures.append(row)
         add_example(self.entries, row, self.limit)
+
+    def merge(self, other: CheckErrorLog) -> None:
+        """Append a worker's errors while keeping the traversal-order cap."""
+        self.count += other.count
+        self.failures.extend(other.failures)
+        remaining = max(0, self.limit - len(self.entries))
+        self.entries.extend(other.entries[:remaining])
 
     def as_report(self) -> dict[str, Any]:
         """Return a JSON-friendly summary of failed checks."""
@@ -142,18 +154,38 @@ class PrototypePaths:
 
 
 def iter_prims_with_prototypes(
-    stage: Usd.Stage, *, include_inactive: bool = False, paths: PrototypePaths | None = None,
+    stage: Usd.Stage,
+    *,
+    include_inactive: bool = False,
+    paths: PrototypePaths | None = None,
+    skips: Counter | None = None,
 ):
     """Yield ordinary and prototype prims in stable traversal order."""
-    yield from stage_prims(stage, include_inactive=include_inactive)
     paths = PrototypePaths(stage) if paths is None else paths
+    if skips is not None:
+        ranges = [stage.TraverseAll(), *(Usd.PrimRange.AllPrims(proto) for proto in paths.ordered())]
+        for prim_range in ranges:
+            for prim in prim_range:
+                reason = skip_reason(prim, include_inactive=include_inactive)
+                if reason is None:
+                    yield prim
+                else:
+                    skips[reason] += 1
+        return
+    yield from stage_prims(stage, include_inactive=include_inactive)
     for prototype in paths.ordered():
         yield from prototype_prims(prototype, include_inactive=include_inactive)
 
 
 def prims_with_prototypes(
-    stage: Usd.Stage, *, include_inactive: bool = False, paths: PrototypePaths | None = None,
+    stage: Usd.Stage,
+    *,
+    include_inactive: bool = False,
+    paths: PrototypePaths | None = None,
+    skips: Counter | None = None,
 ) -> tuple[list[Usd.Prim], int]:
     """Return a reusable traversal and its number of instancing prototypes."""
     paths = PrototypePaths(stage) if paths is None else paths
-    return list(iter_prims_with_prototypes(stage, include_inactive=include_inactive, paths=paths)), len(paths)
+    return list(iter_prims_with_prototypes(stage, include_inactive=include_inactive, paths=paths, skips=skips)), len(
+        paths
+    )
