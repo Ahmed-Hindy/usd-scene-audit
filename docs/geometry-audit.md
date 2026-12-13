@@ -1,6 +1,6 @@
 # USD Geometry Audit Details
 
-`usd-geometry-audit` is intended for large OpenUSD stages where correctness matters more than a fast shallow scan.
+`usd-audit geometry` is intended for large OpenUSD stages where correctness matters more than a fast shallow scan.
 
 ## Mesh Inclusion
 
@@ -37,8 +37,8 @@ A cache with pre-roll on `points` but `extent` authored only over the shot range
 
 ### Selecting a frame
 
-```powershell
-uv run usd-geometry-audit scene.usd --frame 1001
+```sh
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --frame 1001
 ```
 
 Reports record `requested_frame` (the value passed, or `null`) and `time_code` (the numeric frame evaluated, or `"earliest"`/`"default"`), so a report states which moment in time it describes.
@@ -46,8 +46,8 @@ Reports record `requested_frame` (the value passed, or `null`) and `time_code` (
 ### Comparing time samples
 
 ```bash
-uv run usd-geometry-audit scene.usd --time-samples attribute --max-samples 100
-uv run usd-geometry-audit scene.usd --time-samples stage-range --max-samples 24
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --time-samples attribute --max-samples 100
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --time-samples stage-range --max-samples 24
 ```
 
 The default audit runs at one time code. Enable `--time-samples attribute` to check the authored point, topology, and extent sample times. Use `stage-range` for one-time-code increments starting at the authored stage start, including the end. A stage without an authored range uses the attribute sample times.
@@ -103,8 +103,8 @@ Otherwise one defect would repeat as a finding for every index and every primvar
 
 Override them with:
 
-```powershell
-uv run usd-geometry-audit scene.usd --zero-area-epsilon 1e-10 --huge-coord-threshold 100000 --extent-tolerance 1e-3
+```sh
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --zero-area-epsilon 1e-10 --huge-coord-threshold 100000 --extent-tolerance 1e-3
 ```
 
 ## Audit Modes
@@ -123,15 +123,15 @@ The expensive part of the audit is the exact per-face geometry pass: repeated ve
 
 Install the optional extra with:
 
-```powershell
-uv sync --extra numba
+```sh
+uv --system-certs sync --extra numba
 ```
 
 Force a specific engine with:
 
-```powershell
-uv run usd-geometry-audit scene.usd --geometry-engine numba
-uv run usd-geometry-audit scene.usd --geometry-engine numpy
+```sh
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --geometry-engine numba
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --geometry-engine numpy
 ```
 
 The JSON report includes both `geometry_engine`, the requested mode, and `face_analysis_engine`, the engine actually used. Numba only accelerates numeric mesh-array checks; USD composition, prototype traversal, attribute reads, JSON writing, normal validation, and primvar validation still run through the Python/OpenUSD path.
@@ -146,8 +146,8 @@ Reports include `phase_timings`, which breaks the audit into broad buckets such 
 
 Example:
 
-```powershell
-uv run usd-geometry-audit scene.usd --audit-mode standard --mesh-cache face-hash --json-out usd_geometry_audit_standard_cached.json
+```sh
+uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --audit-mode standard --mesh-cache face-hash --json-out usd_geometry_audit_standard_cached.json
 ```
 
 ### Cache key benchmark
@@ -160,6 +160,30 @@ The cache now uses SHA-256 over the array bytes and includes each array's shape 
 | Unique | 0.405 s | 0.650 s | 0.474 s | 0 |
 
 The new key reduced hash overhead on both inputs. The cache stays opt-in because a run with zero hits still pays for hashing.
+
+## Parallel mesh checks
+
+Use `--jobs 4` for four mesh workers or `--jobs -1` for the logical CPU count.
+The default is one worker. Bounded batches of threads read one composed stage.
+Each worker owns a transform cache and shares the synchronized face cache.
+Results merge in traversal order so rankings, errors and bounded examples
+are stable across worker counts. The worker count is excluded from report
+options. Exclude `elapsed_seconds` and `phase_timings` when comparing reports.
+Mesh phase timings sum worker durations. Use `stage.mesh_audit_wall` for the
+elapsed time of the mesh loop.
+
+A Windows benchmark used Python 3.13, OpenUSD 26.5, NumPy and 20 meshes with
+125,000 triangles each in a local USDC stage. All meshes shared the same
+random float32 point values and consecutive vertex indices. These are median
+wall times of five full geometry analyses with built-in validators disabled.
+
+| Face cache | 1 worker | 4 workers | Hits in either run |
+|---|---:|---:|---:|
+| off | 1.162 s | 0.361 s | 0 |
+| face-hash | 0.787 s | 0.251 s | 19 |
+
+This workload spends much of its time in native array operations. Small meshes
+and Python-heavy checks can see less benefit. More workers increase peak memory.
 
 ## Large Scene Performance Notes
 

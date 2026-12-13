@@ -22,7 +22,8 @@ reason = "Collision hulls have intentionally degenerate caps."
 ```
 
 Use the names `mesh_cache_mode`, `frame`, `prefix_style_pattern`, `text_lint`,
-`text_allowed_terms`, `fail_threshold`, and `skip_builtin_validators` for their
+`text_allowed_terms`, `fail_threshold`, `jobs`, `time_samples`, `max_samples`,
+`max_displacement_ratio`, `include_inactive`, `load_payloads`, and `skip_builtin_validators` for their
 corresponding audit options. Each command applies the settings it supports.
 Option keys can also be written at the top level instead of under `[audit]`.
 
