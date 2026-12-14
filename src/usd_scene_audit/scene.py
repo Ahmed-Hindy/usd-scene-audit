@@ -867,7 +867,9 @@ def analyze(stage_path: Path, prefix_style_pattern: str | None = None, *, _run: 
     inventory = scan_prims(stage, prims, report, prefix_style_re, findings)
     check_sibling_names(inventory, report["naming"], findings)
     check_material_bindings(stage, inventory, report["materials"], findings)
-    report["structure_findings"] = analyze_structure(stage, prims, used_layers, inventory.shown, error_log)
+    report["structure_findings"] = analyze_structure(
+        stage, prims, used_layers, inventory.shown, error_log, include_inactive=_run.include_inactive
+    )
     findings.extend(
         Finding.create(
             row["code"],

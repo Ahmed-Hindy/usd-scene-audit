@@ -129,3 +129,25 @@ def test_instance_context_preserves_group_children_and_hidden_geometry(tmp_path)
     rows = scene.analyze(path)["structure_findings"]
     assert not any(row["code"] == "model_group_without_child_models" for row in rows)
     assert [row["prim_path"] for row in rows if row["code"] == "geometry_always_invisible"] == ["/B/Mesh"]
+
+
+def test_instance_structure_honors_inactive_option(tmp_path):
+    """Inactive proxies inherit visibility from each instance when requested."""
+    path = tmp_path / "inactive.usda"
+    stage = Usd.Stage.CreateNew(str(path))
+    source = UsdGeom.Xform.Define(stage, "/Source")
+    UsdGeom.Mesh.Define(stage, "/Source/Child").GetPrim().SetActive(False)
+    for name in ["/Visible", "/Hidden"]:
+        instance = UsdGeom.Xform.Define(stage, name)
+        instance.GetPrim().GetReferences().AddInternalReference(source.GetPath())
+        instance.GetPrim().SetInstanceable(True)
+        if name == "/Hidden":
+            instance.GetVisibilityAttr().Set("invisible")
+    stage.GetRootLayer().Save()
+
+    def hidden_paths(include_inactive):
+        rows = scene.analyze(path, include_inactive=include_inactive)["structure_findings"]
+        return [row["prim_path"] for row in rows if row["code"] == "geometry_always_invisible"]
+
+    assert hidden_paths(False) == []
+    assert hidden_paths(True) == ["/Hidden/Child"]

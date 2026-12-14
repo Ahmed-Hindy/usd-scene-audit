@@ -11,6 +11,22 @@ The command scans:
 
 This is important for instanceable USD assets because ordinary traversal sees only the instance prims, not the prototype mesh contents.
 
+Standalone `geometry.analyze()` consumes `iter_prims_with_prototypes` directly
+and retains only meshes and supported non-mesh geometry for analysis. The
+combined `all` command builds one shared inventory for its three passes.
+The [face cache benchmark](#cache-key-benchmark) compares duplicate and unique
+inputs against the old key and cache-off runs.
+
+## Indexed primvars
+
+The index attribute must be an integer array of USD type `int[]`. Nonempty
+indices into an empty value table produce `primvar_index_out_of_range`. An
+authored empty vertex index array on a nonempty mesh produces
+`primvar_length_mismatch`. Blocking the index attribute selects unindexed
+validation. Both empty cases are covered by
+`test_validate_primvars_rejects_empty_indexed_data` in
+[the geometry tests](../tests/test_geometry.py).
+
 ## Other geometry schemas
 
 The audit also checks `PointInstancer`, `Points`, and curves. Instancer checks cover prototype indices, array lengths, invisible IDs, positions, scales, and orientations. Curve checks cover vertex counts, point data, and widths, including the segment-based varying interpolation on BasisCurves. Points checks cover positions, widths, and IDs.

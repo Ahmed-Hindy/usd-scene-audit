@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 
 from pxr import Kind, Sdf, Usd, UsdGeom
 
+from usd_scene_audit.traversal import skip_reason
+
 if TYPE_CHECKING:
     from usd_scene_audit.geometry import CheckErrorLog
 
@@ -173,12 +175,17 @@ def check_instancing(
             )
 
 
-def contextual_prims(prims: Iterable[Usd.Prim]) -> Iterable[Usd.Prim]:
+def contextual_prims(prims: Iterable[Usd.Prim], *, include_inactive: bool) -> Iterable[Usd.Prim]:
     """Walk each instance in scene order for inherited visibility and purpose."""
     for prim in prims:
         if prim.IsInPrototype() or prim.IsPrototype():
             continue
-        if prim.IsInstance():
+        if prim.IsInstance() and include_inactive:
+            predicate = Usd.TraverseInstanceProxies(Usd.PrimAllPrimsPredicate)
+            for proxy in Usd.PrimRange(prim, predicate):
+                if skip_reason(proxy, include_inactive=True) is None:
+                    yield proxy
+        elif prim.IsInstance():
             yield from Usd.PrimRange(prim, Usd.TraverseInstanceProxies())
         else:
             yield prim
@@ -190,13 +197,15 @@ def analyze_structure(
     used_layers: Iterable[Sdf.Layer],
     shown: Callable[[str], str],
     error_log: CheckErrorLog,
+    *,
+    include_inactive: bool = False,
 ) -> list[dict]:
     """Inspect hierarchy, visibility, purpose, instancing, and authored units."""
     findings = layer_unit_findings(stage, used_layers, error_log)
     contexts: dict[str, PrimContext] = {}
     purposes: dict[str, dict[str, str]] = defaultdict(dict)
     checked_prototypes: set[Sdf.Path] = set()
-    for prim in contextual_prims(prims):
+    for prim in contextual_prims(prims, include_inactive=include_inactive):
         path = str(prim.GetPath())
         inherited = contexts.get(str(prim.GetParent().GetPath()), PrimContext())
         component = check_model(prim, path, inherited.component, findings)
