@@ -27,7 +27,10 @@ info), `message`, positive occurrence `count` and a check-specific `data` object
 The `prim_path` and `normalized_path` can be null for a layer or stage finding.
 A prototype can be represented by its first instance in sorted path order.
 The optional `identity` distinguishes subjects such as target paths or assets
-that share a code and prim. A mesh with several bad indices can have one
+that share a code and prim. OpenUSD findings preserve property paths in
+`data.sites` and use the owning prim for suppression. Identities include
+related sites or the unresolved asset when needed. Refresh baselines created
+with earlier versions of this PR to pick up the more specific identities. A mesh with several bad indices can have one
 finding with a count greater than one. [Check reference](check-reference.md)
 
 ## Domain sections

@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import functools
 import inspect
+import json
 import re
 from collections import Counter
 from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
-from pxr import Tf, Usd, UsdUtils, UsdValidation
+from pxr import Sdf, Tf, Usd, UsdUtils, UsdValidation
 
 from usd_scene_audit import __version__
 from usd_scene_audit.common import PhaseTimer, PrototypePaths, open_stage, prims_with_prototypes
@@ -64,15 +65,28 @@ def record_check_failures(records: list[dict]) -> list[Finding]:
 
 
 def _path_of_site(site) -> str | None:
-    if site.IsProperty():
-        prop = site.GetProperty()
-        if prop:
-            return str(prop.GetPrim().GetPath())
-    if site.IsPrim():
-        prim = site.GetPrim()
-        if prim:
-            return str(prim.GetPath())
+    """Keep the full subject path even for layer-only validation sites."""
+    if site.IsProperty() and (prop := site.GetProperty()):
+        return str(prop.GetPath())
+    if site.IsPrim() and (prim := site.GetPrim()):
+        return str(prim.GetPath())
+    if site.IsValidSpecInLayer():
+        spec = site.GetPropertySpec() or site.GetPrimSpec()
+        if spec:
+            return str(spec.path)
     return None
+
+
+def validator_identity(code, message, subjects, layers, stage_path):
+    """Distinguish affected properties, related sites and missing assets."""
+    # USD 26.05 exposes unresolved filenames only in the validator message.
+    if code == "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency":
+        match = re.search(r"external dependency '(.*)'[.]?$", message)
+        return relative_asset(match.group(1), stage_path) if match else message
+    if not layers and (not subjects or (len(subjects) == 1 and Sdf.Path(subjects[0]).IsAbsoluteRootOrPrimPath())):
+        return None
+    relative_layers = sorted(relative_asset(layer, stage_path) for layer in layers)
+    return json.dumps([subjects, relative_layers], separators=(",", ":"))
 
 
 def builtin_findings(stage: Usd.Stage, paths: PrototypePaths) -> list[Finding]:
@@ -111,6 +125,8 @@ def builtin_findings(stage: Usd.Stage, paths: PrototypePaths) -> list[Finding]:
         sites = error.GetSites()
         sites_with_paths = sorted({paths.stable(path) for site in sites if (path := _path_of_site(site))})
         prim_path = sites_with_paths[0] if sites_with_paths else None
+        if prim_path and Sdf.Path(prim_path).IsPropertyPath():
+            prim_path = str(Sdf.Path(prim_path).GetPrimPath())
         layers = sorted(
             {
                 _ANON_IDENTIFIER.sub("anon:", layer.identifier)
@@ -129,7 +145,7 @@ def builtin_findings(stage: Usd.Stage, paths: PrototypePaths) -> list[Finding]:
                 prim_path,
                 prim_path,
                 message,
-                None,
+                validator_identity(code, message, sites_with_paths, layers, Path(stage.GetRootLayer().identifier)),
                 1,
                 {"validator": validator, "sites": sites_with_paths, "layers": layers},
             )

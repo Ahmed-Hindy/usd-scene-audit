@@ -133,6 +133,15 @@ REGISTRY = {
         "Match the value or index count to interpolation and topology.",
         100,
     ),
+    "primvar_indices_wrong_type": check(
+        E, "geometry", "Primvar indices use an incompatible type.", "Author indices as an int array.", 100
+    ),
+    "shader_primvar_invalid_name": check(
+        E,
+        "materials",
+        "A shader requests an invalid primvar name.",
+        "Choose a valid primvar identifier without the reserved indices suffix.",
+    ),
     "primvar_element_size_mismatch": check(
         W,
         "geometry",

@@ -109,7 +109,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -126,7 +126,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -143,7 +143,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -160,7 +160,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -177,7 +177,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -194,7 +194,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -347,7 +347,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -364,7 +364,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -381,7 +381,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -398,7 +398,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -415,7 +415,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -432,7 +432,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -585,7 +585,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -602,7 +602,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -619,7 +619,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -636,7 +636,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -653,7 +653,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -670,7 +670,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -823,7 +823,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -840,7 +840,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -857,7 +857,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -874,7 +874,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -891,7 +891,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -908,7 +908,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1061,7 +1061,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1078,7 +1078,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1095,7 +1095,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1112,7 +1112,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1129,7 +1129,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1146,7 +1146,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1446,7 +1446,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1463,7 +1463,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1480,7 +1480,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1497,7 +1497,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1514,7 +1514,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1531,7 +1531,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1832,7 +1832,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/array_missing.exr'.",
-    "identity": null,
+    "identity": "tex/array_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1849,7 +1849,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_missing.exr'.",
-    "identity": null,
+    "identity": "tex/background_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1866,7 +1866,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/background_ref_missing.usda'.",
-    "identity": null,
+    "identity": "tex/background_ref_missing.usda",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1883,7 +1883,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/hero_missing.exr'.",
-    "identity": null,
+    "identity": "tex/hero_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1900,7 +1900,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nested_variant_missing.exr'.",
-    "identity": null,
+    "identity": "tex/nested_variant_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1917,7 +1917,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/sampled_missing.exr'.",
-    "identity": null,
+    "identity": "tex/sampled_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",

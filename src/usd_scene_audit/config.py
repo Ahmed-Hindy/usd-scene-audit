@@ -135,7 +135,11 @@ def validate_options(options: dict, directory: Path) -> dict:
             raise ValueError(f"{key} must be one of: {', '.join(values)}")
     for key in sorted(options.keys() & (nonnegative_numbers | {"frame"})):
         value = options[key]
-        if type(value) not in (int, float) or not math.isfinite(value) or (key in nonnegative_numbers and value < 0):
+        try:
+            finite = type(value) in (int, float) and math.isfinite(value)
+        except OverflowError:
+            finite = False
+        if not finite or (key in nonnegative_numbers and value < 0):
             qualifier = "non-negative, finite" if key in nonnegative_numbers else "finite"
             raise ValueError(f"{key} must be a {qualifier} number")
     for key in sorted(options.keys() & booleans):

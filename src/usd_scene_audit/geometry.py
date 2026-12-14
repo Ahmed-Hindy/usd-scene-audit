@@ -905,6 +905,11 @@ def validate_primvars(
         # explicitly empty index array. Use the attribute to distinguish them.
         indices = indices_attr.Get(time_code) if primvar.IsIndexed() else None
         is_indexed = indices is not None
+        if is_indexed and indices_attr.GetTypeName() != Sdf.ValueTypeNames.IntArray:
+            issues.append(
+                {"primvar": name, "issue": "primvar_indices_wrong_type", **attribute_types(indices_attr, indices)}
+            )
+            continue
         indices_len = len(indices) if is_indexed else 0
         element_size = max(1, primvar.GetElementSize()) if is_array else 1
         value_element_count = value_len // element_size
@@ -1079,11 +1084,11 @@ def validate_geom_subsets(
     point_count: int | None,
     face_count: int | None,
     time_code: Usd.TimeCode,
-    stable_mesh_path: str,
 ) -> list[dict[str, Any]]:
-    """Check mesh subset indices and validate named restricted families with OpenUSD."""
+    """Check mesh subset indices and restricted families at the requested time only."""
     issues = []
     families = defaultdict(set)
+    family_indices = defaultdict(list)
     invalid_families = set()
     element_counts = {"point": point_count, "face": face_count}
     for subset in UsdGeom.Subset.GetAllGeomSubsets(mesh):
@@ -1120,8 +1125,9 @@ def validate_geom_subsets(
                     "bad_index_examples": out_of_range,
                 }
             )
+        if family:
+            family_indices[family].append(indices)
         if duplicates:
-            invalid_families.add(family)
             issues.append(
                 {
                     "issue": "duplicate_geom_subset_indices",
@@ -1148,7 +1154,14 @@ def validate_geom_subsets(
         if family_type == "unrestricted":
             continue
         if family_type in {"partition", "nonOverlapping"}:
-            valid, reason = UsdGeom.Subset.ValidateFamily(mesh, element_type, family)
+            # ValidateFamily also visits other authored times. Compare only
+            # the arrays sampled above, including overlaps within a subset.
+            arrays = family_indices[family]
+            distinct = np.unique(np.concatenate(arrays)).size if arrays else 0
+            overlaps = distinct != sum(map(len, arrays))
+            incomplete = family_type == "partition" and distinct != element_counts[element_type]
+            valid = not (overlaps or incomplete)
+            reason = "Partition does not cover every element." if incomplete else "Indices overlap within the family."
         else:
             valid, reason = False, f"Unknown family type {family_type!r}."
         if not valid:
@@ -1156,7 +1169,7 @@ def validate_geom_subsets(
                 {
                     "issue": "geom_subset_invalid_family",
                     "family": family,
-                    "reason": reason.replace(str(mesh.GetPath()), stable_mesh_path),
+                    "reason": reason,
                 }
             )
     return issues
@@ -1388,8 +1401,9 @@ def sampled_mesh_issues(mesh: UsdGeom.Mesh, settings: MeshCheckSettings):
         }
 
     if settings.time_samples == "stage-range" and valid_stage_range:
-        offsets = evenly_spaced_sample_indices(math.ceil(end - start) + 1, settings.max_samples)
-        samples = (min(start + offset, end) for offset in offsets)
+        last = math.ceil(end - start)
+        offsets = evenly_spaced_sample_indices(last + 1, settings.max_samples)
+        samples = (end if offset == last else start + offset for offset in offsets)
     else:
         selection = evenly_spaced_sample_indices(len(authored_times), settings.max_samples)
         samples = (authored_times[index] for index in selection)
@@ -1614,7 +1628,7 @@ def mesh_record(
             issues[finding["issue"]] += 1
             add_example(details.setdefault(finding["issue"], []), finding, 10)
     with phase_timer.phase("mesh.geom_subsets"), recorded_failure("geom_subsets", path, error_log):
-        for finding in validate_geom_subsets(mesh, known_point_count, known_face_count, time_code, path):
+        for finding in validate_geom_subsets(mesh, known_point_count, known_face_count, time_code):
             issues[finding["issue"]] += 1
             add_example(details.setdefault(finding["issue"], []), finding, 10)
 
@@ -1952,7 +1966,7 @@ def audit_non_mesh_geometry(prims, time_code, settings, prototype_paths, phase_t
             else:
                 points = check_point_based_geometry(prim, time_code, details)
             point_counts, point_details = point_issues(points, settings.huge_coord_threshold)
-        issues = Counter({code: len(examples) for code, examples in details.items()})
+        issues = Counter({code: sum(row.get("count", 1) for row in examples) for code, examples in details.items()})
         issues.update(point_counts)
         if issues:
             records.append(
@@ -1966,6 +1980,18 @@ def audit_non_mesh_geometry(prims, time_code, settings, prototype_paths, phase_t
                 }
             )
     return dict(counts), records
+
+
+EXAMPLE_KEYS = {
+    "out_of_range_face_vertex_indices": "out_of_range_index_examples",
+    "negative_face_vertex_indices": "negative_index_examples",
+    "empty_or_negative_faces": "empty_or_negative_face_examples",
+    "one_or_two_vertex_faces": "one_or_two_vertex_face_examples",
+    "faces_with_repeated_vertices": "repeated_vertex_face_examples",
+    "zero_area_triangles": "zero_area_triangle_examples",
+    "non_finite_points": "non_finite_point_examples",
+    "huge_coordinate_points": "huge_coordinate_examples",
+}
 
 
 def summarize_records(records: list[dict[str, Any]], non_mesh_records: Iterable[dict[str, Any]] = ()) -> dict[str, Any]:
@@ -2127,7 +2153,7 @@ def analyze(
             count=count,
             data={
                 "category": record["category"],
-                "details": record["details"].get(code, []),
+                "details": record["details"].get(EXAMPLE_KEYS.get(code, code), []),
             },
         )
         for record in [*records, *non_mesh_records]

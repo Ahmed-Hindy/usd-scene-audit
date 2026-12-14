@@ -158,7 +158,9 @@ def test_validate_normals_handles_empty_authored_array() -> None:
 def numba_engine() -> str:
     """Require the Numba backend in CI, where the extra is always installed."""
     try:
-        return resolve_face_analysis_engine("numba")
+        engine = resolve_face_analysis_engine("numba")
+        assert engine == "numba"
+        return engine
     except RuntimeError as exc:
         if os.environ.get("USD_AUDIT_REQUIRE_NUMBA") == "1":
             pytest.fail(f"Numba extra is required: {exc}")

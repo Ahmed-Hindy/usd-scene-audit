@@ -67,7 +67,9 @@ def check_model(prim: Usd.Prim, path: str, component: str | None, findings: list
     elif not kind and model.GetAssetInfo() and prim.IsA(UsdGeom.Imageable):
         findings.append({"code": "asset_model_kind_missing", "prim_path": path})
 
-    if model.IsGroup() and not any(child.IsModel() for child in prim.GetChildren()):
+    if model.IsGroup() and not any(
+        child.IsModel() for child in prim.GetFilteredChildren(Usd.TraverseInstanceProxies())
+    ):
         findings.append({"code": "model_group_without_child_models", "prim_path": path, "kind": kind})
     if (
         kind != Kind.Tokens.model
@@ -171,6 +173,17 @@ def check_instancing(
             )
 
 
+def contextual_prims(prims: Iterable[Usd.Prim]) -> Iterable[Usd.Prim]:
+    """Walk each instance in scene order for inherited visibility and purpose."""
+    for prim in prims:
+        if prim.IsInPrototype() or prim.IsPrototype():
+            continue
+        if prim.IsInstance():
+            yield from Usd.PrimRange(prim, Usd.TraverseInstanceProxies())
+        else:
+            yield prim
+
+
 def analyze_structure(
     stage: Usd.Stage,
     prims: Iterable[Usd.Prim],
@@ -183,21 +196,14 @@ def analyze_structure(
     contexts: dict[str, PrimContext] = {}
     purposes: dict[str, dict[str, str]] = defaultdict(dict)
     checked_prototypes: set[Sdf.Path] = set()
-    for prim in prims:
-        if prim.IsPrototype():
-            continue  # Synthetic root, already represented by its instance prim.
-        path = shown(str(prim.GetPath()))
-        if prim.IsInPrototype():
-            # Representative instance proxies carry inherited purpose, kind,
-            # and visibility from the particular instance named in the report.
-            prim = stage.GetPrimAtPath(path)
-            if not prim:
-                continue
+    for prim in contextual_prims(prims):
+        path = str(prim.GetPath())
         inherited = contexts.get(str(prim.GetParent().GetPath()), PrimContext())
         component = check_model(prim, path, inherited.component, findings)
         context = PrimContext(component, inherited.purpose, inherited.visibility)
         contexts[path] = check_imageable(prim, path, context, purposes, findings)
-        check_instancing(prim, path, checked_prototypes, findings)
+        if not prim.IsInstanceProxy() or shown(str(prim.GetPrimInPrototype().GetPath())) == path:
+            check_instancing(prim, path, checked_prototypes, findings)
 
     for scope, observed in sorted(purposes.items()):
         if len(observed) == 1:

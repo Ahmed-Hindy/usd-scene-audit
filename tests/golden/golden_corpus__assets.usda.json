@@ -109,7 +109,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -126,7 +126,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -143,7 +143,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -160,7 +160,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -177,7 +177,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -194,7 +194,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -211,7 +211,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -228,7 +228,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -381,7 +381,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -398,7 +398,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -415,7 +415,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -432,7 +432,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -449,7 +449,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -466,7 +466,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -483,7 +483,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -500,7 +500,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -653,7 +653,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -670,7 +670,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -687,7 +687,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -704,7 +704,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -721,7 +721,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -738,7 +738,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -755,7 +755,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -772,7 +772,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -926,7 +926,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -943,7 +943,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -960,7 +960,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -977,7 +977,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -994,7 +994,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1011,7 +1011,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1028,7 +1028,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1045,7 +1045,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1199,7 +1199,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1216,7 +1216,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1233,7 +1233,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1250,7 +1250,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1267,7 +1267,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1284,7 +1284,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1301,7 +1301,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1318,7 +1318,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1661,7 +1661,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1678,7 +1678,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1695,7 +1695,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1712,7 +1712,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1729,7 +1729,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1746,7 +1746,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1763,7 +1763,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -1780,7 +1780,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2125,7 +2125,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
-    "identity": null,
+    "identity": "tex/also_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2142,7 +2142,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
-    "identity": null,
+    "identity": "tex/beauty.####.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2159,7 +2159,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
-    "identity": null,
+    "identity": "tex/dict_missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2176,7 +2176,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
-    "identity": null,
+    "identity": "tex/missing.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2193,7 +2193,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
-    "identity": null,
+    "identity": "tex/missing_in_sub.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2210,7 +2210,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
-    "identity": null,
+    "identity": "tex/nope.<UDIM>.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2227,7 +2227,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
-    "identity": null,
+    "identity": "s3:/bucket/tex.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -2244,7 +2244,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
-    "identity": null,
+    "identity": "tex/search_path_only.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",

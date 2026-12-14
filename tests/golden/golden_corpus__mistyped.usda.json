@@ -696,14 +696,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -713,14 +715,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -730,14 +734,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -747,14 +753,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -1391,14 +1399,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -1408,14 +1418,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -1425,14 +1437,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -1442,14 +1456,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2188,14 +2204,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2205,14 +2223,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2222,14 +2242,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2239,14 +2261,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2401,14 +2425,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2418,14 +2444,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2435,14 +2463,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2452,14 +2482,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2610,14 +2642,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2627,14 +2661,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2644,14 +2680,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2661,14 +2699,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2941,14 +2981,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2958,14 +3000,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2975,14 +3019,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -2992,14 +3038,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -3274,14 +3322,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/CountsScalar",
+    "normalized_path": "/CountsScalar",
     "message": "Type mismatch for attribute </CountsScalar.faceVertexCounts>. Expected attribute type is 'int[]' but defined as 'int' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/CountsScalar.faceVertexCounts\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/CountsScalar.faceVertexCounts"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -3291,14 +3341,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/IndicesInt2",
+    "normalized_path": "/IndicesInt2",
     "message": "Type mismatch for attribute </IndicesInt2.faceVertexIndices>. Expected attribute type is 'int[]' but defined as 'int2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/IndicesInt2.faceVertexIndices\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/IndicesInt2.faceVertexIndices"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -3308,14 +3360,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/NormalsFloat",
+    "normalized_path": "/NormalsFloat",
     "message": "Type mismatch for attribute </NormalsFloat.normals>. Expected attribute type is 'normal3f[]' but defined as 'float[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/NormalsFloat.normals\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/NormalsFloat.normals"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]
@@ -3325,14 +3379,16 @@
     "code": "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch",
     "domain": "openusd",
     "severity": "error",
-    "prim_path": null,
-    "normalized_path": null,
+    "prim_path": "/PointsFloat2",
+    "normalized_path": "/PointsFloat2",
     "message": "Type mismatch for attribute </PointsFloat2.points>. Expected attribute type is 'point3f[]' but defined as 'float2[]' in layer <<fixtures>/golden_corpus/mistyped.usda>.",
-    "identity": null,
+    "identity": "[[\"/PointsFloat2.points\"],[\"mistyped.usda\"]]",
     "count": 1,
     "data": {
      "validator": "usdValidation:AttributeTypeMismatch",
-     "sites": [],
+     "sites": [
+      "/PointsFloat2.points"
+     ],
      "layers": [
       "<fixtures>/golden_corpus/mistyped.usda"
      ]

@@ -333,6 +333,7 @@ def analyze(
     prefix_style_re = re.compile(prefix_style_pattern) if prefix_style_pattern else None
     exempt_types = set(policy.get("prefix_style_exempt_types", ()))
     name_rules = compile_name_rules(policy)
+    rule_messages = {rule.code: rule.message for rule in name_rules if rule.code.startswith("naming_policy:")}
     mesh_categories = compile_mesh_categories(policy)
     allowed_terms = {term.casefold() for term in (*policy.get("allowed_text_terms", ()), *(text_allowed_terms or ()))}
     replacements = {key.casefold(): value for key, value in policy.get("text_replacements", {}).items()}
@@ -369,7 +370,7 @@ def analyze(
 
         def note(key: str, value: str) -> None:
             note_oddity(report, oddity_counts, key, value)
-            findings.append(Finding.create(key, "names", path, data={"example": value}))
+            findings.append(Finding.create(key, "names", path, message=rule_messages.get(key), data={"example": value}))
             if on_finding is not None:
                 on_finding(key, norm_path, value)
 

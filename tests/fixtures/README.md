@@ -10,17 +10,18 @@ uv run usd-geometry-audit tests/fixtures/animated_points_valid.usda
 
 Each file carries a docstring in its layer metadata stating what it represents and what the audit is expected to report.
 
-## Stages that must report zero findings
+## Clean controls by audit
 
-These are the false-positive guards. A finding against any of them is a bug in the audit, not in the asset.
+Only `clean_all_domains.usda` must pass every audit without findings. The other
+controls isolate the listed checks. Mesh-only stages can produce scene findings
+for missing material bindings.
 
 | Fixture | Covers |
 |---|---|
 | `clean_all_domains.usda` | Authored metadata, valid mesh, and bound preview material with zero findings across the three audits |
-| `static_mesh_clean.usda` | A wholly valid static mesh with matching extent, normals, and UVs |
+| `static_mesh_clean.usda` | Zero geometry findings for matching extent, normals and UVs. Scene reports missing material coverage |
 | `animated_points_valid.usda` | Valid deforming mesh; `points` authored only as time samples |
 | `animated_normals_primvars.usda` | Valid deforming mesh; points, normals, extent, and UVs all time-sampled only |
-
 | `assets_udim_texture.usda` | Texture authored as a `<UDIM>` pattern, with tiles present in `tex/` |
 | `animated_preroll_extent.usda` | Points carry a pre-roll sample while `extent` covers only the shot range; guards against comparing two attributes at two different times |
 

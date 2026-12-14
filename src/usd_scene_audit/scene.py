@@ -80,16 +80,15 @@ def direct_material_targets(prim: Usd.Prim) -> list[str]:
     return targets
 
 
-def computed_material_bindings(stage: Usd.Stage, prim_paths: list[str]) -> dict[str, str | None]:
-    """Map each prim path to its computed bound material path, or None when unbound.
-
-    Keys keep the order of ``prim_paths``.
-    """
-    bindings: dict[str, str | None] = {}
-    for prim_path in prim_paths:
-        binding_api = UsdShade.MaterialBindingAPI(stage.GetPrimAtPath(prim_path))
-        material, _relationship = binding_api.ComputeBoundMaterial()
-        bindings[prim_path] = str(material.GetPath()) if material and material.GetPrim() else None
+def computed_material_bindings(stage: Usd.Stage, prim_paths: list[str]) -> dict[str, set[str]]:
+    """Collect material paths across all supported binding purposes once."""
+    bindings = {path: set() for path in prim_paths}
+    prims = [stage.GetPrimAtPath(path) for path in prim_paths]
+    for purpose in (UsdShade.Tokens.allPurpose, UsdShade.Tokens.preview, UsdShade.Tokens.full):
+        materials, _ = UsdShade.MaterialBindingAPI.ComputeBoundMaterials(prims, purpose)
+        for path, material in zip(prim_paths, materials):
+            if material:
+                bindings[path].add(str(material.GetPath()))
     return bindings
 
 
@@ -641,23 +640,13 @@ def material_primvar_requirements(
 def check_material_primvars(
     stage: Usd.Stage,
     inventory: PrimInventory,
-    mesh_bindings: dict[str, str | None],
-    subset_bindings: dict[str, str | None],
+    bound_materials: dict[str, set[str]],
 ) -> list[dict]:
     """Compare bound material readers with values available on their mesh."""
     findings = []
     networks: dict[str, tuple[list[tuple[str, str, Sdf.ValueTypeName | None]], bool]] = {}
     shown = inventory.shown
-    bindings = mesh_bindings | subset_bindings
-    bound_materials = {path: ({material} if material else set()) for path, material in bindings.items()}
-    binding_prims = [stage.GetPrimAtPath(path) for path in bindings]
-    for purpose in (UsdShade.Tokens.preview, UsdShade.Tokens.full):
-        materials, _relationships = UsdShade.MaterialBindingAPI.ComputeBoundMaterials(binding_prims, purpose)
-        for prim_path, material in zip(bindings, materials):
-            if material:
-                bound_materials[prim_path].add(str(material.GetPath()))
-
-    for mesh_path in mesh_bindings:
+    for mesh_path in inventory.mesh_paths:
         material_paths = bound_materials[mesh_path].union(
             *(bound_materials[path] for path in inventory.subsets_by_parent_mesh.get(mesh_path, []))
         )
@@ -670,13 +659,19 @@ def check_material_primvars(
                 networks[material_path] = material_primvar_requirements(material)
             requirements, no_readers = networks[material_path]
             for shader_path, name, expected_type in requirements:
-                primvar = api.FindPrimvarWithInheritance(name)
                 finding = {
                     "prim_path": shown(mesh_path),
                     "material_path": shown(material_path),
                     "shader_path": shown(shader_path),
                     "primvar": name,
                 }
+                full_name = name if name.startswith("primvars:") else f"primvars:{name}"
+                if not Sdf.Path.IsValidNamespacedIdentifier(full_name) or not UsdGeom.Primvar.IsValidPrimvarName(
+                    full_name
+                ):
+                    findings.append({"code": "shader_primvar_invalid_name", **finding})
+                    continue
+                primvar = api.FindPrimvarWithInheritance(name)
                 if not primvar or not primvar.HasValue():
                     findings.append({"code": "shader_primvar_not_authored", **finding})
                 elif expected_type and primvar.GetTypeName().scalarType.type != expected_type.type:
@@ -713,24 +708,22 @@ def check_material_bindings(
 ) -> None:
     """Record meshes and subsets without a computed material, and unused or incomplete materials."""
     shown = inventory.shown
-    mesh_bindings = computed_material_bindings(stage, inventory.mesh_paths)
-    subset_bindings = computed_material_bindings(stage, inventory.geom_subset_paths)
-    computed_materials: Counter[str] = Counter(m for m in mesh_bindings.values() if m)
-    computed_materials.update(m for m in subset_bindings.values() if m)
-    mesh_has_material = {path for path, m in mesh_bindings.items() if m}
-    subset_has_material = {path for path, m in subset_bindings.items() if m}
+    bindings = computed_material_bindings(stage, inventory.mesh_paths + inventory.geom_subset_paths)
+    computed_materials = {material for paths in bindings.values() for material in paths}
+    mesh_has_material = {path for path in inventory.mesh_paths if bindings[path]}
+    subset_has_material = {path for path in inventory.geom_subset_paths if bindings[path]}
 
     materials["mesh_with_computed_material"] = len(mesh_has_material)
     materials["mesh_without_computed_material"] = len(inventory.mesh_paths) - len(mesh_has_material)
-    for mesh_path, material_path in mesh_bindings.items():
-        if material_path is None:
+    for mesh_path in inventory.mesh_paths:
+        if not bindings[mesh_path]:
             add_example(materials["mesh_without_material_examples"], shown(mesh_path), MAX_EXAMPLES)
             findings.append(Finding.create("mesh_without_computed_material", "scene", shown(mesh_path)))
 
     materials["geom_subset_with_computed_material"] = len(subset_has_material)
     materials["geom_subset_without_computed_material"] = len(inventory.geom_subset_paths) - len(subset_has_material)
-    for subset_path, material_path in subset_bindings.items():
-        if material_path is None:
+    for subset_path in inventory.geom_subset_paths:
+        if not bindings[subset_path]:
             add_example(materials["geom_subset_without_material_examples"], shown(subset_path), MAX_EXAMPLES)
             findings.append(Finding.create("geom_subset_without_computed_material", "scene", shown(subset_path)))
 
@@ -756,7 +749,7 @@ def check_material_bindings(
     unbound = [path for path in inventory.material_paths if path not in computed_materials]
     materials["unbound_material_prim_count"] = len(unbound)
     findings.extend(Finding.create("unbound_material_prim", "scene", shown(path)) for path in unbound)
-    materials["primvar_findings"] = check_material_primvars(stage, inventory, mesh_bindings, subset_bindings)
+    materials["primvar_findings"] = check_material_primvars(stage, inventory, bindings)
     findings.extend(
         Finding.create(
             row["code"],

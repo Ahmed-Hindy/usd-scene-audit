@@ -88,6 +88,7 @@ The serious gate counts errors. The any gate also counts warnings and informatio
 | `points_wrong_type` | error | Points have an incompatible USD type or shape. | Re-export the points attribute as three-component positions. |
 | `primvar_element_size_mismatch` | warning | A primvar array cannot be divided into elementSize groups. | Repair the array or its elementSize metadata. |
 | `primvar_index_out_of_range` | error | A primvar index refers outside its value table. | Repair the indexed primvar against its grouped value table. |
+| `primvar_indices_wrong_type` | error | Primvar indices use an incompatible type. | Author indices as an int array. |
 | `primvar_length_mismatch` | warning | Primvar cardinality disagrees with interpolation. | Match the value or index count to interpolation and topology. |
 | `prototype_index_out_of_range` | error | An instance selects an index outside the prototype relationship. | Repair protoIndices against the prototype target order. |
 | `subdivision_attribute_wrong_type` | error | A subdivision attribute has the wrong type. | Re-export subdivision attributes with schema types. |
@@ -123,6 +124,7 @@ The serious gate counts errors. The any gate also counts warnings and informatio
 | `materials_without_surface_output` | warning | A material has no connected universal surface output. | Review the renderer-specific outputs or connect a surface shader. |
 | `mesh_without_computed_material` | info | A mesh has no computed mesh-level material. | Check whether material comes from subsets or should be bound on the mesh. |
 | `mesh_without_mesh_or_subset_material` | warning | No material is computed on the mesh or any subset. | Bind a material if the mesh is intended to render shaded. |
+| `shader_primvar_invalid_name` | error | A shader requests an invalid primvar name. | Choose a valid primvar identifier without the reserved indices suffix. |
 | `shader_primvar_not_authored` | warning | A bound shader reads an unauthored primvar. | Author the primvar, inherit it, or change the shader input. |
 | `shader_primvar_type_mismatch` | warning | A bound shader reads a primvar of an incompatible type. | Match the primvar type to the reader. |
 | `unbound_material_prim` | info | A Material is not used by any audited mesh or subset. | Check if the unused Material is intentional. |

@@ -110,3 +110,22 @@ def test_instancing_flags_require_shared_content_and_prototype_ops_are_ordered(t
         ("prototype_transform_op_ignored", "/Prototype"),
     }
     assert outcomes[("prototype_transform_op_ignored", "/Prototype")]["ops"] == ["xformOp:scale"]
+
+
+def test_instance_context_preserves_group_children_and_hidden_geometry(tmp_path):
+    path = tmp_path / "groups.usda"
+    stage = Usd.Stage.CreateNew(str(path))
+    root = UsdGeom.Xform.Define(stage, "/Group").GetPrim()
+    Usd.ModelAPI(root).SetKind("group")
+    mesh = UsdGeom.Mesh.Define(stage, "/Group/Mesh")
+    Usd.ModelAPI(mesh.GetPrim()).SetKind("component")
+    for name in ["/A", "/B"]:
+        instance = UsdGeom.Xform.Define(stage, name)
+        instance.GetPrim().GetReferences().AddInternalReference(root.GetPath())
+        instance.GetPrim().SetInstanceable(True)
+        if name == "/B":
+            instance.GetVisibilityAttr().Set("invisible")
+    stage.GetRootLayer().Save()
+    rows = scene.analyze(path)["structure_findings"]
+    assert not any(row["code"] == "model_group_without_child_models" for row in rows)
+    assert [row["prim_path"] for row in rows if row["code"] == "geometry_always_invisible"] == ["/B/Mesh"]

@@ -100,7 +100,7 @@ def validate_pattern(field: str, pattern) -> None:
         raise ValueError(f"naming policy {field} must be a string")
     try:
         re.compile(pattern)
-    except re.error as exc:
+    except (re.error, OverflowError) as exc:
         raise ValueError(f"naming policy {field} has an invalid regular expression: {exc}") from exc
 
 

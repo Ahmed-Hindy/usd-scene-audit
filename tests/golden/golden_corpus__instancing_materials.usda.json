@@ -2153,7 +2153,16 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
     }
    },
    {
@@ -2167,7 +2176,9 @@
     "count": 1,
     "data": {
      "category": "collision_like",
-     "details": []
+     "details": [
+      1
+     ]
     }
    },
    {
@@ -2181,7 +2192,16 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
     }
    },
    {
@@ -2195,7 +2215,9 @@
     "count": 1,
     "data": {
      "category": "collision_like",
-     "details": []
+     "details": [
+      1
+     ]
     }
    },
    {
@@ -5145,7 +5167,9 @@
     "count": 1,
     "data": {
      "category": "collision_like",
-     "details": []
+     "details": [
+      1
+     ]
     }
    },
    {
@@ -5159,7 +5183,9 @@
     "count": 1,
     "data": {
      "category": "collision_like",
-     "details": []
+     "details": [
+      1
+     ]
     }
    },
    {
@@ -8202,7 +8228,16 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
     }
    },
    {
@@ -8216,7 +8251,9 @@
     "count": 1,
     "data": {
      "category": "collision_like",
-     "details": []
+     "details": [
+      1
+     ]
     }
    },
    {
@@ -8230,7 +8267,16 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
     }
    },
    {
@@ -8244,7 +8290,9 @@
     "count": 1,
     "data": {
      "category": "collision_like",
-     "details": []
+     "details": [
+      1
+     ]
     }
    },
    {
@@ -11894,13 +11942,13 @@
    "shader_prim_count": 1,
    "mesh_count": 53,
    "geom_subset_count": 5,
-   "mesh_with_computed_material": 1,
-   "mesh_without_computed_material": 52,
+   "mesh_with_computed_material": 2,
+   "mesh_without_computed_material": 51,
    "geom_subset_with_computed_material": 1,
    "geom_subset_without_computed_material": 4,
-   "mesh_without_mesh_or_subset_material": 51,
-   "bound_materials_used_by_mesh_count": 2,
-   "unbound_material_prim_count": 2,
+   "mesh_without_mesh_or_subset_material": 50,
+   "bound_materials_used_by_mesh_count": 3,
+   "unbound_material_prim_count": 1,
    "direct_binding_relation_count": 49,
    "direct_binding_targets_missing_count": 45,
    "direct_binding_targets_missing": [
@@ -11950,49 +11998,7 @@
     "/World/broken/Wrong -> /World/geo (<untyped>)"
    ],
    "mesh_without_material_examples": [
-    "/World/geo/PurposeBound",
     "/World/geo/SubsetOnly",
-    "/World/broken/Missing_0",
-    "/World/broken/Missing_1",
-    "/World/broken/Missing_2",
-    "/World/broken/Missing_3",
-    "/World/broken/Missing_4",
-    "/World/broken/Missing_5",
-    "/World/broken/Missing_6",
-    "/World/broken/Missing_7",
-    "/World/broken/Missing_8",
-    "/World/broken/Missing_9",
-    "/World/broken/Missing_10",
-    "/World/broken/Missing_11",
-    "/World/broken/Missing_12",
-    "/World/broken/Missing_13",
-    "/World/broken/Missing_14",
-    "/World/broken/Missing_15",
-    "/World/broken/Missing_16",
-    "/World/broken/Missing_17",
-    "/World/broken/Missing_18",
-    "/World/broken/Missing_19",
-    "/World/broken/Missing_20",
-    "/World/broken/Missing_21",
-    "/World/broken/Missing_22",
-    "/World/broken/Missing_23",
-    "/World/broken/Missing_24",
-    "/World/broken/Missing_25",
-    "/World/broken/Missing_26",
-    "/World/broken/Missing_27",
-    "/World/broken/Missing_28",
-    "/World/broken/Missing_29",
-    "/World/broken/Missing_30",
-    "/World/broken/Missing_31",
-    "/World/broken/Missing_32",
-    "/World/broken/Missing_33",
-    "/World/broken/Missing_34",
-    "/World/broken/Missing_35",
-    "/World/broken/Missing_36",
-    "/World/broken/Missing_37"
-   ],
-   "mesh_without_mesh_or_subset_material_examples": [
-    "/World/geo/PurposeBound",
     "/World/broken/Missing_0",
     "/World/broken/Missing_1",
     "/World/broken/Missing_2",
@@ -12032,6 +12038,48 @@
     "/World/broken/Missing_36",
     "/World/broken/Missing_37",
     "/World/broken/Missing_38"
+   ],
+   "mesh_without_mesh_or_subset_material_examples": [
+    "/World/broken/Missing_0",
+    "/World/broken/Missing_1",
+    "/World/broken/Missing_2",
+    "/World/broken/Missing_3",
+    "/World/broken/Missing_4",
+    "/World/broken/Missing_5",
+    "/World/broken/Missing_6",
+    "/World/broken/Missing_7",
+    "/World/broken/Missing_8",
+    "/World/broken/Missing_9",
+    "/World/broken/Missing_10",
+    "/World/broken/Missing_11",
+    "/World/broken/Missing_12",
+    "/World/broken/Missing_13",
+    "/World/broken/Missing_14",
+    "/World/broken/Missing_15",
+    "/World/broken/Missing_16",
+    "/World/broken/Missing_17",
+    "/World/broken/Missing_18",
+    "/World/broken/Missing_19",
+    "/World/broken/Missing_20",
+    "/World/broken/Missing_21",
+    "/World/broken/Missing_22",
+    "/World/broken/Missing_23",
+    "/World/broken/Missing_24",
+    "/World/broken/Missing_25",
+    "/World/broken/Missing_26",
+    "/World/broken/Missing_27",
+    "/World/broken/Missing_28",
+    "/World/broken/Missing_29",
+    "/World/broken/Missing_30",
+    "/World/broken/Missing_31",
+    "/World/broken/Missing_32",
+    "/World/broken/Missing_33",
+    "/World/broken/Missing_34",
+    "/World/broken/Missing_35",
+    "/World/broken/Missing_36",
+    "/World/broken/Missing_37",
+    "/World/broken/Missing_38",
+    "/World/broken/Missing_39"
    ],
    "geom_subset_without_material_examples": [
     "/World/geo/SubsetOnly/face1",
@@ -13018,17 +13066,6 @@
     "code": "mesh_without_computed_material",
     "domain": "scene",
     "severity": "info",
-    "prim_path": "/World/geo/PurposeBound",
-    "normalized_path": "/World/geo/PurposeBound",
-    "message": "A mesh has no computed mesh-level material.",
-    "identity": null,
-    "count": 1,
-    "data": {}
-   },
-   {
-    "code": "mesh_without_computed_material",
-    "domain": "scene",
-    "severity": "info",
     "prim_path": "/World/geo/SubsetOnly",
     "normalized_path": "/World/geo/SubsetOnly",
     "message": "A mesh has no computed mesh-level material.",
@@ -13634,17 +13671,6 @@
     "code": "mesh_without_mesh_or_subset_material",
     "domain": "scene",
     "severity": "warning",
-    "prim_path": "/World/geo/PurposeBound",
-    "normalized_path": "/World/geo/PurposeBound",
-    "message": "No material is computed on the mesh or any subset.",
-    "identity": null,
-    "count": 1,
-    "data": {}
-   },
-   {
-    "code": "mesh_without_mesh_or_subset_material",
-    "domain": "scene",
-    "severity": "warning",
     "prim_path": "/World/broken/Missing_0",
     "normalized_path": "/World/broken/Missing_0",
     "message": "No material is computed on the mesh or any subset.",
@@ -14220,17 +14246,6 @@
     "prim_path": "/World/mtl/Unused",
     "normalized_path": "/World/mtl/Unused",
     "message": "A material has no connected universal surface output.",
-    "identity": null,
-    "count": 1,
-    "data": {}
-   },
-   {
-    "code": "unbound_material_prim",
-    "domain": "scene",
-    "severity": "info",
-    "prim_path": "/World/mtl/NoSurfaceA",
-    "normalized_path": "/World/mtl/NoSurfaceA",
-    "message": "A Material is not used by any audited mesh or subset.",
     "identity": null,
     "count": 1,
     "data": {}
@@ -15713,20 +15728,20 @@
    }
   ],
   "finding_summary": {
-   "total": 255,
+   "total": 252,
    "by_severity": {
     "error": 97,
-    "warning": 100,
-    "info": 58
+    "warning": 99,
+    "info": 56
    },
    "by_code": {
     "direct_binding_targets_missing": 45,
     "direct_binding_targets_not_material": 1,
     "geom_subset_without_computed_material": 4,
     "materials_without_surface_output": 3,
-    "mesh_without_computed_material": 52,
-    "mesh_without_mesh_or_subset_material": 51,
-    "unbound_material_prim": 2,
+    "mesh_without_computed_material": 51,
+    "mesh_without_mesh_or_subset_material": 50,
+    "unbound_material_prim": 1,
     "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
     "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
     "usdGeomValidators:SubsetParentIsImageable.NotImageableSubsetParent": 1,
@@ -15819,13 +15834,13 @@
    "shader_prim_count": 1,
    "mesh_count": 53,
    "geom_subset_count": 5,
-   "mesh_with_computed_material": 1,
-   "mesh_without_computed_material": 52,
+   "mesh_with_computed_material": 2,
+   "mesh_without_computed_material": 51,
    "geom_subset_with_computed_material": 1,
    "geom_subset_without_computed_material": 4,
-   "mesh_without_mesh_or_subset_material": 51,
-   "bound_materials_used_by_mesh_count": 2,
-   "unbound_material_prim_count": 2,
+   "mesh_without_mesh_or_subset_material": 50,
+   "bound_materials_used_by_mesh_count": 3,
+   "unbound_material_prim_count": 1,
    "direct_binding_relation_count": 49,
    "direct_binding_targets_missing_count": 45,
    "direct_binding_targets_missing": [
@@ -15875,49 +15890,7 @@
     "/World/broken/Wrong -> /World/geo (<untyped>)"
    ],
    "mesh_without_material_examples": [
-    "/World/geo/PurposeBound",
     "/World/geo/SubsetOnly",
-    "/World/broken/Missing_0",
-    "/World/broken/Missing_1",
-    "/World/broken/Missing_2",
-    "/World/broken/Missing_3",
-    "/World/broken/Missing_4",
-    "/World/broken/Missing_5",
-    "/World/broken/Missing_6",
-    "/World/broken/Missing_7",
-    "/World/broken/Missing_8",
-    "/World/broken/Missing_9",
-    "/World/broken/Missing_10",
-    "/World/broken/Missing_11",
-    "/World/broken/Missing_12",
-    "/World/broken/Missing_13",
-    "/World/broken/Missing_14",
-    "/World/broken/Missing_15",
-    "/World/broken/Missing_16",
-    "/World/broken/Missing_17",
-    "/World/broken/Missing_18",
-    "/World/broken/Missing_19",
-    "/World/broken/Missing_20",
-    "/World/broken/Missing_21",
-    "/World/broken/Missing_22",
-    "/World/broken/Missing_23",
-    "/World/broken/Missing_24",
-    "/World/broken/Missing_25",
-    "/World/broken/Missing_26",
-    "/World/broken/Missing_27",
-    "/World/broken/Missing_28",
-    "/World/broken/Missing_29",
-    "/World/broken/Missing_30",
-    "/World/broken/Missing_31",
-    "/World/broken/Missing_32",
-    "/World/broken/Missing_33",
-    "/World/broken/Missing_34",
-    "/World/broken/Missing_35",
-    "/World/broken/Missing_36",
-    "/World/broken/Missing_37"
-   ],
-   "mesh_without_mesh_or_subset_material_examples": [
-    "/World/geo/PurposeBound",
     "/World/broken/Missing_0",
     "/World/broken/Missing_1",
     "/World/broken/Missing_2",
@@ -15957,6 +15930,48 @@
     "/World/broken/Missing_36",
     "/World/broken/Missing_37",
     "/World/broken/Missing_38"
+   ],
+   "mesh_without_mesh_or_subset_material_examples": [
+    "/World/broken/Missing_0",
+    "/World/broken/Missing_1",
+    "/World/broken/Missing_2",
+    "/World/broken/Missing_3",
+    "/World/broken/Missing_4",
+    "/World/broken/Missing_5",
+    "/World/broken/Missing_6",
+    "/World/broken/Missing_7",
+    "/World/broken/Missing_8",
+    "/World/broken/Missing_9",
+    "/World/broken/Missing_10",
+    "/World/broken/Missing_11",
+    "/World/broken/Missing_12",
+    "/World/broken/Missing_13",
+    "/World/broken/Missing_14",
+    "/World/broken/Missing_15",
+    "/World/broken/Missing_16",
+    "/World/broken/Missing_17",
+    "/World/broken/Missing_18",
+    "/World/broken/Missing_19",
+    "/World/broken/Missing_20",
+    "/World/broken/Missing_21",
+    "/World/broken/Missing_22",
+    "/World/broken/Missing_23",
+    "/World/broken/Missing_24",
+    "/World/broken/Missing_25",
+    "/World/broken/Missing_26",
+    "/World/broken/Missing_27",
+    "/World/broken/Missing_28",
+    "/World/broken/Missing_29",
+    "/World/broken/Missing_30",
+    "/World/broken/Missing_31",
+    "/World/broken/Missing_32",
+    "/World/broken/Missing_33",
+    "/World/broken/Missing_34",
+    "/World/broken/Missing_35",
+    "/World/broken/Missing_36",
+    "/World/broken/Missing_37",
+    "/World/broken/Missing_38",
+    "/World/broken/Missing_39"
    ],
    "geom_subset_without_material_examples": [
     "/World/geo/SubsetOnly/face1",
@@ -17559,17 +17574,6 @@
     "code": "mesh_without_computed_material",
     "domain": "scene",
     "severity": "info",
-    "prim_path": "/World/geo/PurposeBound",
-    "normalized_path": "/World/geo/PurposeBound",
-    "message": "A mesh has no computed mesh-level material.",
-    "identity": null,
-    "count": 1,
-    "data": {}
-   },
-   {
-    "code": "mesh_without_computed_material",
-    "domain": "scene",
-    "severity": "info",
     "prim_path": "/World/geo/SubsetOnly",
     "normalized_path": "/World/geo/SubsetOnly",
     "message": "A mesh has no computed mesh-level material.",
@@ -18175,17 +18179,6 @@
     "code": "mesh_without_mesh_or_subset_material",
     "domain": "scene",
     "severity": "warning",
-    "prim_path": "/World/geo/PurposeBound",
-    "normalized_path": "/World/geo/PurposeBound",
-    "message": "No material is computed on the mesh or any subset.",
-    "identity": null,
-    "count": 1,
-    "data": {}
-   },
-   {
-    "code": "mesh_without_mesh_or_subset_material",
-    "domain": "scene",
-    "severity": "warning",
     "prim_path": "/World/broken/Missing_0",
     "normalized_path": "/World/broken/Missing_0",
     "message": "No material is computed on the mesh or any subset.",
@@ -18761,17 +18754,6 @@
     "prim_path": "/World/mtl/Unused",
     "normalized_path": "/World/mtl/Unused",
     "message": "A material has no connected universal surface output.",
-    "identity": null,
-    "count": 1,
-    "data": {}
-   },
-   {
-    "code": "unbound_material_prim",
-    "domain": "scene",
-    "severity": "info",
-    "prim_path": "/World/mtl/NoSurfaceA",
-    "normalized_path": "/World/mtl/NoSurfaceA",
-    "message": "A Material is not used by any audited mesh or subset.",
     "identity": null,
     "count": 1,
     "data": {}
@@ -20254,21 +20236,21 @@
    }
   ],
   "finding_summary": {
-   "total": 311,
+   "total": 308,
    "by_severity": {
     "error": 97,
-    "warning": 156,
-    "info": 58
+    "warning": 155,
+    "info": 56
    },
    "by_code": {
     "direct_binding_targets_missing": 45,
     "direct_binding_targets_not_material": 1,
     "geom_subset_without_computed_material": 4,
     "materials_without_surface_output": 3,
-    "mesh_without_computed_material": 52,
-    "mesh_without_mesh_or_subset_material": 51,
+    "mesh_without_computed_material": 51,
+    "mesh_without_mesh_or_subset_material": 50,
     "non_prefix_style": 56,
-    "unbound_material_prim": 2,
+    "unbound_material_prim": 1,
     "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
     "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
     "usdGeomValidators:SubsetParentIsImageable.NotImageableSubsetParent": 1,

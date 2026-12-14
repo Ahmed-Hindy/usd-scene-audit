@@ -43,7 +43,7 @@ def test_audits_non_mesh_prims(tmp_path):
     assert report["non_mesh_counts"] == {"PointInstancer": 1, "BasisCurves": 1, "NurbsCurves": 1, "Points": 1}
     assert report["mesh_count"] == 0
     assert records["/BadInstancer"]["issues"] == {
-        "prototype_index_out_of_range": 1,
+        "prototype_index_out_of_range": 2,
         "geometry_array_length_mismatch": 1,
         "invisible_instance_id_out_of_range": 1,
         "invalid_instance_orientations": 1,
@@ -59,7 +59,7 @@ def test_audits_non_mesh_prims(tmp_path):
     assert records["/BadCloud"]["issues"] == {"geometry_array_length_mismatch": 2, "non_finite_points": 1}
     assert records["/BadNurbs"]["issues"] == {"invalid_nurbs_curve_order": 1}
     assert report["summary_counts"]["geometry_array_length_mismatch"] == 4
-    assert report["serious_geometry_failures"] == 11
+    assert report["serious_geometry_failures"] == 12
 
 
 @pytest.mark.parametrize(

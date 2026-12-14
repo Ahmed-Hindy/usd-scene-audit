@@ -35,7 +35,8 @@ uv --system-certs run usd-audit scene tests/fixtures/assets_missing_texture.usda
 
 The older commands `usd-geometry-audit`, `usd-names-hierarchy-audit`, and
 `usd-scene-audit` map to the corresponding subcommands and emit a deprecation
-notice. The USD Working Group's OpenChessSet is a larger example with referenced
+notice. The legacy scene and names commands keep JSON as the default stdout
+format. Use `--format summary` for console output. The USD Working Group's OpenChessSet is a larger example with referenced
 geometry and MaterialX assets.
 [OpenChessSet](https://github.com/usd-wg/assets/tree/main/full_assets/OpenChessSet)
 

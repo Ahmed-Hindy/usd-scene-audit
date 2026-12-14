@@ -11,7 +11,8 @@ uv --system-certs run usd-audit scene tests/fixtures/assets_missing_texture.usda
 
 The audit inventories materials and shaders, checks material surface outputs,
 and computes material bindings for meshes and `UsdGeomSubset` prims. A mesh can
-receive material coverage through its subsets. A separate count records meshes
+receive material coverage through its subsets. Binding coverage and usage
+include all-purpose, preview and full materials. A separate count records meshes
 without either a mesh or subset material, and unused materials remain visible in
 the report.
 

@@ -189,6 +189,8 @@ def test_naming_policy_replaces_studio_rules_for_both_audits(tmp_path: Path) -> 
     )
     policy = names_hierarchy.load_naming_policy(policy_path)
     names = names_hierarchy.analyze(stage_path, naming_policy=policy)
+    custom = next(row for row in names["findings"] if row["code"] == "naming_policy:use_hull_suffix")
+    assert custom["message"] == "Use the Hull suffix."
     geometry_report = geometry.analyze(stage_path, audit_mode="standard", naming_policy=policy)
     assert "possible_tunnel_typo" not in names["name_oddities"]
     assert names["name_oddities"]["naming_policy:use_hull_suffix"] == ["/World/Asset_COL: Use the Hull suffix."]

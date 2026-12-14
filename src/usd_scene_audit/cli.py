@@ -100,17 +100,18 @@ def combined_report(stage_path: Path, options: dict) -> dict:
     findings = []
     seen = set()
     for name in AUDITS:
+        # The names pass owns prefix checks in combined runs, including
+        # policy-specific type exemptions that scene does not interpret.
+        domain_options = options
+        if name == "scene":
+            domain_options = {key: value for key, value in options.items() if key != "prefix_style_pattern"}
         with run.timer.phase(f"audit.{name}"):
-            section = dispatch(name, stage_path, options, shared_run=run)
+            section = dispatch(name, stage_path, domain_options, shared_run=run)
         for row in section.pop("findings"):
             key = finding_key(row)
             # Naming checks shared by scene and names can
             # duplicate a result across domains. Preserve occurrences within one audit.
-            if (
-                name == "scene"
-                and row["code"] in {"non_prefix_style", "duplicate_sibling_names", "case_collision_names"}
-                and key in seen
-            ):
+            if name == "scene" and row["code"] in {"duplicate_sibling_names", "case_collision_names"} and key in seen:
                 continue
             findings.append(row)
         if name == "names":
@@ -381,6 +382,8 @@ def legacy_main(domain: str, argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog=command, argument_default=argparse.SUPPRESS)
     add_audit_options(parser, domain)
     given = vars(parser.parse_args(argv))
+    if domain in {"scene", "names"}:
+        given.setdefault("format", "json")
     print(f"{command} is deprecated. Use usd-audit {domain}.", file=sys.stderr)
     return run(parser, domain, given)
 

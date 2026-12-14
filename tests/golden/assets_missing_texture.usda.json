@@ -75,7 +75,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -174,7 +174,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -273,7 +273,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -376,7 +376,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -511,7 +511,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -678,7 +678,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",
@@ -873,7 +873,7 @@
     "prim_path": null,
     "normalized_path": null,
     "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
-    "identity": null,
+    "identity": "tex/absent.exr",
     "count": 1,
     "data": {
      "validator": "usdUtilsValidators:MissingReferenceValidator",

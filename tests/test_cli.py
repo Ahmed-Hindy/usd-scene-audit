@@ -176,6 +176,7 @@ def test_builtin_validators_are_attributed_and_can_be_skipped(tmp_path, capsys):
         assert any(
             row["domain"] == "openusd" and "StageMetadataChecker" in row["data"]["validator"] for row in findings
         )
+        assert all(f["prim_path"] != "" for f in findings)
         assert main([*args, "--skip-builtin-validators"]) == 0
         assert all(row["domain"] != "openusd" for row in json.loads(capsys.readouterr().out)["findings"])
 
@@ -267,3 +268,124 @@ def test_native_binding_warnings_are_stable(stage_path):
     assert any(
         item["prim_path"] == "/World/broken/Missing_0" and "MaterialBindingAPI" in item["message"] for item in first
     )
+
+
+@pytest.mark.parametrize("domain", ["scene", "names"])
+def test_legacy_json_stdout(domain, stage_path, capsys):
+    from usd_scene_audit.cli import legacy_main
+
+    path = str(stage_path("clean_all_domains.usda"))
+    assert legacy_main(domain, [path]) == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["stage"] == path
+    assert "deprecated" in captured.err
+    assert legacy_main(domain, [path, "--format", "summary"]) == 0
+    assert "Findings: 0" in capsys.readouterr().out
+
+
+def test_combined_prefix_exemptions(tmp_path, capsys):
+    path = tmp_path / "prefix.usda"
+    path.write_text('#usda 1.0\ndef Mesh "lower_case" {}\ndef Xform "other_name" {}\n', encoding="utf-8")
+    policy = tmp_path / "policy.json"
+    policy.write_text('{"prefix_style_exempt_types":["Mesh"]}', encoding="utf-8")
+    assert (
+        main(
+            [
+                "all",
+                str(path),
+                "--format",
+                "json",
+                "--only",
+                "non_prefix_style",
+                "--prefix-style-pattern",
+                "[A-Z][A-Za-z0-9]*",
+                "--naming-policy",
+                str(policy),
+            ]
+        )
+        == 0
+    )
+    assert [f["prim_path"] for f in json.loads(capsys.readouterr().out)["findings"]] == ["/other_name"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("frame", "9" * 400), ("prefix_style_pattern", '"a{999999999999999999999999}"')]
+)
+def test_oversized_configuration_values(tmp_path, capsys, field, value):
+    config = tmp_path / "audit.toml"
+    config.write_text(f"{field} = {value}", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        main(["all", str(tmp_path / "unopened.usda"), "--config", str(config)])
+    assert exc.value.code == 2
+    error = capsys.readouterr().err
+    assert field in error and "Traceback" not in error
+
+
+@pytest.mark.skipif(not hasattr(UsdValidation, "ValidationContext"), reason="OpenUSD validation unavailable")
+@pytest.mark.parametrize("domain", ["names", "geometry"])
+def test_dependency_baseline_keeps_new_asset(domain, tmp_path, capsys):
+    path = tmp_path / "assets.usda"
+    path.write_text('#usda 1.0\ndef Xform "X" {\n asset a = @./a.exr@\n}\n', encoding="utf-8")
+    baseline = tmp_path / "base.json"
+    args = [
+        domain,
+        str(path),
+        "--format",
+        "json",
+        "--only",
+        "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    ]
+    assert main([*args, "--write-baseline", str(baseline)]) == 0
+    assert [f["identity"] for f in json.loads(capsys.readouterr().out)["findings"]] == ["a.exr"]
+    path.write_text('#usda 1.0\ndef Xform "X" {\n asset a = @./a.exr@\n asset b = @./b.exr@\n}\n', encoding="utf-8")
+    assert main([*args, "--baseline", str(baseline)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["baseline"]["unchanged"] == 1
+    assert [f["identity"] for f in report["findings"]] == ["b.exr"]
+
+
+@pytest.mark.skipif(not hasattr(UsdValidation, "ValidationContext"), reason="OpenUSD validation unavailable")
+def test_validator_baseline_tracks_related_sites(tmp_path, capsys):
+    path = tmp_path / "subject.usda"
+    baseline = tmp_path / "base.json"
+    args = [
+        "scene",
+        str(path),
+        "--format",
+        "json",
+        "--only",
+        "usdShadeValidators:EncapsulationMaterialValidator.InvalidImageableInMaterial",
+    ]
+    for child, flag in [("A", "--write-baseline"), ("B", "--baseline")]:
+        path.write_text('#usda 1.0\ndef Material "M" {\n def Xform "' + child + '" {}\n}\n', encoding="utf-8")
+        assert main([*args, flag, str(baseline)]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report["findings"][0]["data"]["sites"] == ["/M", "/M/" + child]
+    assert report["baseline"]["new"] == report["baseline"]["fixed"] == 1
+
+
+@pytest.mark.skipif(not hasattr(UsdValidation, "ValidationContext"), reason="OpenUSD validation unavailable")
+def test_layer_property_suppression(tmp_path, stage_path, capsys):
+    code = "usdValidation:AttributeTypeMismatch.AttributeTypeMismatch"
+    config = tmp_path / "audit.toml"
+    config.write_text(
+        f'[[suppress]]\ncode="{code}"\npaths=["/CountsScalar"]\nreason="Test exception"\n', encoding="utf-8"
+    )
+    assert (
+        main(
+            [
+                "geometry",
+                str(stage_path("golden_corpus/mistyped.usda")),
+                "--config",
+                str(config),
+                "--only",
+                code,
+                "--format",
+                "json",
+            ]
+        )
+        == 0
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert report["suppressions"]["count"] == 1
+    assert report["findings"] and all(f["prim_path"] and f["prim_path"] != "/CountsScalar" for f in report["findings"])

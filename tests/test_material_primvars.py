@@ -19,7 +19,14 @@ def test_bound_reader_reports_missing_primvar_even_on_draft_material(tmp_path, p
     reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st")
     stage.GetRootLayer().Save()
 
-    assert scene.analyze(path)["materials"]["primvar_findings"] == [
+    report = scene.analyze(path)
+    assert report["materials"]["mesh_with_computed_material"] == 1
+    assert report["materials"]["unbound_material_prim_count"] == 0
+    assert (
+        not {"mesh_without_computed_material", "mesh_without_mesh_or_subset_material", "unbound_material_prim"}
+        & report["finding_summary"]["by_code"].keys()
+    )
+    assert report["materials"]["primvar_findings"] == [
         {
             "code": "shader_primvar_not_authored",
             "prim_path": "/Mesh",
@@ -28,6 +35,12 @@ def test_bound_reader_reports_missing_primvar_even_on_draft_material(tmp_path, p
             "primvar": "st",
         }
     ]
+
+    reader.GetInput("varname").Set("indices")
+    stage.GetRootLayer().Save()
+    invalid = scene.analyze(path)
+    assert invalid["finding_summary"]["by_code"]["shader_primvar_invalid_name"] == 1
+    assert invalid["materials"]["primvar_findings"][0]["primvar"] == "indices"
 
 
 def test_reader_follows_node_graph_and_material_input_to_inherited_primvar(tmp_path) -> None:

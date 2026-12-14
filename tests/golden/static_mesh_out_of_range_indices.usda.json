@@ -176,7 +176,9 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      99
+     ]
     }
    }
   ],
@@ -369,7 +371,9 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      99
+     ]
     }
    }
   ],
@@ -562,7 +566,9 @@
     "count": 1,
     "data": {
      "category": "render_like",
-     "details": []
+     "details": [
+      99
+     ]
     }
    }
   ],
