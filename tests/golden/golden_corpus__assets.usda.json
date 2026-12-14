@@ -36,7 +36,240 @@
   "worst_meshes": [],
   "largest_meshes_by_points": [],
   "largest_meshes_by_faces": [],
-  "largest_meshes_by_extent": []
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 11,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "geometry_fast_cached": {
   "stage": "<fixtures>/golden_corpus/assets.usda",
@@ -75,7 +308,240 @@
   "worst_meshes": [],
   "largest_meshes_by_points": [],
   "largest_meshes_by_faces": [],
-  "largest_meshes_by_extent": []
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 11,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "geometry_standard_frame1": {
   "stage": "<fixtures>/golden_corpus/assets.usda",
@@ -114,7 +580,240 @@
   "worst_meshes": [],
   "largest_meshes_by_points": [],
   "largest_meshes_by_faces": [],
-  "largest_meshes_by_extent": []
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 11,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "names": {
   "stage": "<fixtures>/golden_corpus/assets.usda",
@@ -161,7 +860,233 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 11,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "names_prefix": {
   "stage": "<fixtures>/golden_corpus/assets.usda",
@@ -208,7 +1133,233 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 11,
+   "by_severity": {
+    "error": 11,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "scene": {
   "stage": "<fixtures>/golden_corpus/assets.usda",
@@ -260,7 +1411,8 @@
    "mesh_without_mesh_or_subset_material_examples": [],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 12,
@@ -278,11 +1430,399 @@
     "<fixtures>/golden_corpus/tex/beauty.####.exr (authored from 1 layer(s))",
     "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr (authored from 1 layer(s))",
     "s3://bucket/tex.exr (authored from 1 layer(s))"
+   ],
+   "authored_texture_count": 11,
+   "unique_texture_count": 10,
+   "missing_texture_count": 5,
+   "missing_textures": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "tex/search_path_only.exr"
+   ],
+   "unverifiable_texture_count": 3,
+   "unverifiable_textures": [
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr"
+   ],
+   "udim_set_count": 2,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 10
+   },
+   "texture_paths": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/color.<UDIM>.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/found.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr",
+    "tex/search_path_only.exr"
    ]
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/also_missing.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/dict_missing.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/missing.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets_sub.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "asset": "tex/search_path_only.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "unverifiable_asset",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Existence depends on an unresolved pattern or resolver scheme.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/beauty.####.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "unverifiable_asset",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Existence depends on an unresolved pattern or resolver scheme.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "unverifiable_asset",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Existence depends on an unresolved pattern or resolver scheme.",
+    "identity": "s3://bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "asset": "s3://bucket/tex.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 19,
+   "by_severity": {
+    "error": 16,
+    "warning": 0,
+    "info": 3
+   },
+   "by_code": {
+    "missing_authored_asset": 5,
+    "unverifiable_asset": 3,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
   }
  },
  "scene_prefix": {
@@ -335,7 +1875,8 @@
    "mesh_without_mesh_or_subset_material_examples": [],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 12,
@@ -353,11 +1894,399 @@
     "<fixtures>/golden_corpus/tex/beauty.####.exr (authored from 1 layer(s))",
     "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr (authored from 1 layer(s))",
     "s3://bucket/tex.exr (authored from 1 layer(s))"
+   ],
+   "authored_texture_count": 11,
+   "unique_texture_count": 10,
+   "missing_texture_count": 5,
+   "missing_textures": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "tex/search_path_only.exr"
+   ],
+   "unverifiable_texture_count": 3,
+   "unverifiable_textures": [
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr"
+   ],
+   "udim_set_count": 2,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 10
+   },
+   "texture_paths": [
+    "<fixtures>/golden_corpus/tex/also_missing.exr",
+    "<fixtures>/golden_corpus/tex/beauty.####.exr",
+    "<fixtures>/golden_corpus/tex/color.<UDIM>.exr",
+    "<fixtures>/golden_corpus/tex/dict_missing.exr",
+    "<fixtures>/golden_corpus/tex/found.exr",
+    "<fixtures>/golden_corpus/tex/missing.exr",
+    "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+    "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+    "s3://bucket/tex.exr",
+    "tex/search_path_only.exr"
    ]
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/also_missing.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/dict_missing.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/missing.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/missing_in_sub.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets_sub.usda"
+     ]
+    }
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "asset": "tex/search_path_only.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "unverifiable_asset",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Existence depends on an unresolved pattern or resolver scheme.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/beauty.####.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "unverifiable_asset",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Existence depends on an unresolved pattern or resolver scheme.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/golden_corpus/tex/nope.<UDIM>.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "unverifiable_asset",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Existence depends on an unresolved pattern or resolver scheme.",
+    "identity": "s3://bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "asset": "s3://bucket/tex.exr",
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/also_missing.exr'.",
+    "identity": "tex/also_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/beauty.####.exr'.",
+    "identity": "tex/beauty.####.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/dict_missing.exr'.",
+    "identity": "tex/dict_missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing.exr'.",
+    "identity": "tex/missing.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/missing_in_sub.exr'.",
+    "identity": "tex/missing_in_sub.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/golden_corpus/tex/nope.<UDIM>.exr'.",
+    "identity": "tex/nope.<UDIM>.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 's3:/bucket/tex.exr'.",
+    "identity": "s3:/bucket/tex.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency 'tex/search_path_only.exr'.",
+    "identity": "tex/search_path_only.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/golden_corpus/assets.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/assets.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 19,
+   "by_severity": {
+    "error": 16,
+    "warning": 0,
+    "info": 3
+   },
+   "by_code": {
+    "missing_authored_asset": 5,
+    "unverifiable_asset": 3,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 8,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
   }
  }
 }

@@ -1,162 +1,84 @@
 # USD Scene Audit
 
-Command-line OpenUSD scene audit tools for geometry, naming, hierarchy, materials, and authored asset references.
+Audit composed OpenUSD stages for geometry defects, naming and hierarchy
+problems, material bindings, and authored asset references. The audits include
+instance prototypes so shared geometry is checked once.
 
-The tools are built for large composed USD stages where the root stage may be mostly layout and the real mesh data may live inside instance prototypes. Each command traverses the normal stage plus `stage.GetPrototypes()` so instanceable component geometry is included.
+## Installation
 
-OpenUSD numbers prototypes `/__Prototype_1`, `/__Prototype_2`, ... in an order that changes every time a stage is opened, so reports never print those paths. A prim inside a prototype is reported at the instance-proxy path of the first instance that shares it, in sorted path order: `/__Prototype_7/Body` becomes `/World/Asset_0/Body`. Prototypes are also walked in that order, so two runs of the same stage produce the same report. `usd-names-hierarchy-audit` and the geometry audit's `normalized_path` keep their `/<prototype>/...` form.
-
-## Install
-
-Use `uv`:
-
-```powershell
-uv sync
+```sh
+uv --system-certs sync
+uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda
 ```
 
-Install optional Numba acceleration for expensive face checks:
+Install the optional Numba engine with `uv --system-certs sync --extra numba`
+when the audit spends significant time on exact mesh face checks.
 
-```powershell
-uv sync --extra numba
-```
-
-Run commands with:
-
-```powershell
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --json-out usd_geometry_audit.json
-```
-
-For one-off usage from this checkout without syncing first:
-
-```powershell
-uv --native-tls run --with-editable . usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda"
-```
-
-## Example Assets
-
-The [OpenChessSet](https://github.com/usd-wg/assets/tree/main/full_assets/OpenChessSet) asset in the USD Working Group sample asset repository is a useful real-world test scene for `usd-scene-audit`. It includes composed USD layers, referenced geometry, and MaterialX look files.
-
-```powershell
-uv run usd-scene-audit "F:\path\to\OpenChessSet\chess_set.usda" --json-out usd_scene_audit.json
-```
-
-By default, naming audits report universal USD name hygiene and hierarchy issues. Vendor or studio prefix-style naming checks are opt-in so generic sample assets such as OpenChessSet are not treated as naming-policy failures.
+The examples use paths relative to the repository root. On Windows, PowerShell
+also accepts these paths. Quote paths with spaces, such as
+`"C:\Assets\OpenChessSet\chess_set.usda"`.
 
 ## Commands
 
-### `usd-geometry-audit`
+| Command | What it checks | Guide |
+|---|---|---|
+| `usd-audit geometry` | Mesh topology, points, normals, primvars, extents, transforms, subdivision, subsets, and supported non-mesh geometry | [Geometry audit](docs/geometry-audit.md) |
+| `usd-audit names` | Prim names, sibling collisions, hierarchy structure, project naming conventions, and optional metadata text | [Names and hierarchy audit](docs/names-hierarchy-audit.md) |
+| `usd-audit scene` | Stage composition, authored assets and texture patterns, material coverage, and shader primvar requirements | [Scene audit](docs/scene-audit.md) |
+| `usd-audit all` | All three audits using one composed stage and one summary | [Report schema](docs/report-schema.md) |
 
-Audits every `UsdGeom.Mesh`, including render, collision, helper, and prototype meshes.
-
-Checks include:
-
-- point array presence, count, non-finite values, and huge coordinates
-- face/index consistency, negative and out-of-range indices
-- empty faces, 1/2-vertex faces, repeated vertices, and zero-area fan triangles
-- authored normals and authored primvar length/index validity
-- authored extent vs computed point bounds
-- transform determinant warnings
-
-Example:
-
-```powershell
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --json-out usd_geometry_audit.json
+```sh
+uv --system-certs run usd-audit geometry tests/fixtures/static_mesh_out_of_range_indices.usda
+uv --system-certs run usd-audit names tests/fixtures/golden_corpus/naming.usda
+uv --system-certs run usd-audit scene tests/fixtures/assets_missing_texture.usda
 ```
 
-Mesh attributes are read at one time code per audit: an explicit `--frame`, else the stage's authored `startTimeCode`, else the earliest authored time sample. Deforming geometry such as simulation caches, cloth, and crowd agents is therefore audited against real point data rather than looking like it has no points at all.
+The older commands `usd-geometry-audit`, `usd-names-hierarchy-audit`, and
+`usd-scene-audit` map to the corresponding subcommands and emit a deprecation
+notice. The legacy scene and names commands keep JSON as the default stdout
+format. Use `--format summary` for console output. The USD Working Group's OpenChessSet is a larger example with referenced
+geometry and MaterialX assets.
+[OpenChessSet](https://github.com/usd-wg/assets/tree/main/full_assets/OpenChessSet)
 
-```powershell
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --frame 1001
+## Reports and CI
+
+The default console summary groups findings by severity and code. Select
+`--format json`, `--format sarif`, `--format markdown`, or `--format csv` for stdout.
+Use `--json-out` to save the full JSON report alongside any console output.
+
+```sh
+uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda --json-out usd_audit.json
 ```
 
-Every report records both `requested_frame` and the `time_code` that was actually evaluated. See [docs/geometry-audit.md](docs/geometry-audit.md#time-samples) for why a single concrete time code is used rather than resolving each attribute at its own earliest sample.
+Use `--only CODE` or `--ignore CODE` to select findings by code. Repeat the flags
+to select multiple codes. Each finding carries a severity, a prim path when one
+is available, a message, and an occurrence count. The check reference describes
+the built-in codes and their remedies. [Check reference](docs/check-reference.md)
 
-Choose a performance/coverage mode:
+Use `--fail-on serious` to gate error-level findings and `--fail-on any` to gate
+every severity. `--fail-threshold N` allows up to N matching occurrences.
+The default policy `--fail-on never` allows any number of findings.
 
-```powershell
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --audit-mode fast
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --audit-mode standard
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --audit-mode exhaustive
+| Exit code | Meaning |
+|---|---|
+| 0 | Audit completed within the selected threshold |
+| 1 | Findings exceeded the selected threshold |
+| 2 | Invalid input, an unopenable stage, or an audit execution error |
+
+```sh
+uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda --write-baseline usd_audit_baseline.json
+uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda --baseline usd_audit_baseline.json --fail-on serious
 ```
 
-- `fast`: topology, index, point, bounds, and transform checks only.
-- `standard`: deep checks on render/helper meshes; skips exact zero-area scans on collision-like meshes.
-- `exhaustive`: all exact checks, matching the original audit behavior.
+A baseline limits the actionable report and exit gate to new finding identities.
+The report also counts fixed and unchanged identities. Shared thresholds, naming
+policies, and reviewed exceptions can live in `.usd-audit.toml`.
+[Audit configuration](docs/configuration.md)
 
-Use Numba explicitly for expensive per-face checks:
+Every run records OpenUSD diagnostics and validator results. The
+`--skip-builtin-validators` switch runs the project's checks alone. By default,
+payloads load during the audit. Use `--load-none` for a composition inventory with
+payloads unloaded and `--include-inactive` to check inactive prims accessible to
+OpenUSD. The report records traversal coverage.
 
-```powershell
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --geometry-engine numba
-```
-
-The default `--geometry-engine auto` uses Numba when the optional extra is installed and falls back to NumPy otherwise. On one optimized large-scene audit, Numba kept the findings identical while reducing exact audit time from about 68 seconds to about 44 seconds.
-
-For repeated mesh-array experiments, enable the face cache:
-
-```powershell
-uv run usd-geometry-audit "F:\path\to\OpenChessSet\chess_set.usda" --mesh-cache face-hash
-```
-
-The cache hashes mesh arrays before reusing face-check results, so benchmark it on the target asset before keeping it enabled.
-
-JSON reports include `phase_timings` and `mesh_cache` stats so slow assets can be tuned with evidence instead of guesses.
-
-### `usd-names-hierarchy-audit`
-
-Audits naming and hierarchy oddities while normalizing OpenUSD-generated prototype roots in examples.
-
-Example:
-
-```powershell
-uv run usd-names-hierarchy-audit "F:\path\to\OpenChessSet\chess_set.usda" --json-out usd_names_hierarchy_audit.json
-```
-
-Enable prefix-style naming policy checks with a custom regex:
-
-```powershell
-uv run usd-names-hierarchy-audit "F:\path\to\OpenChessSet\chess_set.usda" --prefix-style-pattern "USD_[A-Z]+_[A-Za-z0-9]+" --json-out usd_names_hierarchy_audit.json
-```
-
-### `usd-scene-audit`
-
-Audits high-level scene composition, material bindings, material references, and broad naming counts. Prefix-style naming checks are disabled by default and the active naming policy is recorded in the JSON report.
-
-Authored asset references are resolved through USD's asset resolution layer (`Ar`), so package-relative paths into `.usdz` archives and paths served by a custom resolver are judged correctly. Each authored reference is classified as:
-
-- `resolved_asset_count`: the resolver found the asset.
-- `missing_authored_asset_count`: the asset does not resolve and its absence is a real finding. Listed in `missing_authored_assets`.
-- `unverifiable_asset_count`: existence cannot be decided locally, so calling it missing would be a guess. Listed in `unverifiable_assets` and never counted as missing. This covers two cases:
-  - The path names a family of files rather than one file, such as a `<UDIM>` tile set or a `<f4>` frame sequence, and no probe resolved.
-  - The path carries a URI scheme that no registered resolver claims. Without this, a stage referencing cloud assets would report every such reference as missing on any machine lacking the matching resolver plugin.
-
-The walk collects every asset path a used layer authors: attribute defaults and time samples (including `asset[]` arrays), metadata and dictionaries, references and payloads, and everything inside variants, whether or not the variant is selected. List-op entries that add nothing are skipped: a `delete` removes a reference and a `reorder` only reorders ones added elsewhere, so neither is reported.
-
-Two notes on the counters:
-
-- A *bare* relative path such as `tex/color.exr` is a USD search path. USD resolves it against the resolver's search path rather than against the authoring layer, so where it resolves from can depend on the process working directory. Explicitly relative paths such as `./tex/color.exr` always anchor to the layer.
-- `authored_asset_count` counts authored references per layer, while `missing_authored_asset_count` and `unverifiable_asset_count` count unique resolved identifiers. The three buckets therefore do not sum to `authored_asset_count` when one asset is referenced from several layers.
-
-The sibling-name and binding-target example lists below are capped at 40 entries, so read the matching count for the true total rather than the list length:
-
-- `naming.case_collision_count` and `naming.duplicate_sibling_count` count colliding sibling groups, not prims. This is the same unit as `case_collision_names` and `duplicate_sibling_names` in `usd-names-hierarchy-audit`'s `name_oddity_counts`, which omits a key when its count is zero.
-- `materials.direct_binding_targets_missing_count` and `materials.direct_binding_targets_not_material_count` count binding-relationship targets, so one relationship with two bad targets counts 2. A `material:binding:collection:*` relationship names a collection before its material; the collection target counts as missing only when that collection does not exist.
-
-Prims inside an instancing prototype are scanned once, so a problem inside an instanced asset counts once however many instances share it. `naming.suspicious_count` is a separate tally that one prim can increase more than once, and the asset lists (`missing_authored_assets`, `unverifiable_assets`) are capped at 120 and have their own `*_count` keys.
-
-Example:
-
-```powershell
-uv run usd-scene-audit "F:\path\to\OpenChessSet\chess_set.usda" --json-out usd_scene_audit.json
-```
-
-Enable prefix-style naming policy checks with a custom regex:
-
-```powershell
-uv run usd-scene-audit "F:\path\to\OpenChessSet\chess_set.usda" --prefix-style-pattern "USD_[A-Z]+_[A-Za-z0-9]+" --json-out usd_scene_audit.json
-```
-
-## Notes
-
-- Missing material files may still be printed by OpenUSD while opening a stage. Redirect stderr if those references are intentionally absent.
-- Generated `*_audit.json`, `*_audit_stdout.log`, and `*_audit_stderr.log` files are ignored by git.
-- The geometry audit can take several minutes on very large scenes because it checks all mesh indices and all fan-triangulated face areas. The optional `numba` extra keeps the same report shape, but benchmark it on your asset before making it the default.
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

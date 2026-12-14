@@ -90,7 +90,47 @@
     "issues": {},
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
  },
  "geometry_fast_cached": {
   "stage": "<fixtures>/animated_preroll_extent.usda",
@@ -183,7 +223,47 @@
     "issues": {},
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
  },
  "geometry_standard_frame1": {
   "stage": "<fixtures>/animated_preroll_extent.usda",
@@ -309,7 +389,64 @@
      "authored_extent_max_delta": 9.0
     }
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "authored_extent_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Preroll",
+    "normalized_path": "/World/Preroll",
+    "message": "The authored extent disagrees with point bounds.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+   },
+   "by_code": {
+    "authored_extent_mismatch": 1
+   }
+  }
  },
  "names": {
   "stage": "<fixtures>/animated_preroll_extent.usda",
@@ -358,7 +495,40 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
  },
  "names_prefix": {
   "stage": "<fixtures>/animated_preroll_extent.usda",
@@ -407,7 +577,40 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
  },
  "scene": {
   "stage": "<fixtures>/animated_preroll_extent.usda",
@@ -464,7 +667,8 @@
    ],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,
@@ -472,11 +676,79 @@
    "missing_authored_asset_count": 0,
    "missing_authored_assets": [],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Preroll",
+    "normalized_path": "/World/Preroll",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Preroll",
+    "normalized_path": "/World/Preroll",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   }
+  ],
+  "finding_summary": {
+   "total": 2,
+   "by_severity": {
+    "error": 0,
+    "warning": 1,
+    "info": 1
+   },
+   "by_code": {
+    "mesh_without_computed_material": 1,
+    "mesh_without_mesh_or_subset_material": 1
+   }
   }
  },
  "scene_prefix": {
@@ -534,7 +806,8 @@
    ],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,
@@ -542,11 +815,79 @@
    "missing_authored_asset_count": 0,
    "missing_authored_assets": [],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Preroll",
+    "normalized_path": "/World/Preroll",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Preroll",
+    "normalized_path": "/World/Preroll",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   }
+  ],
+  "finding_summary": {
+   "total": 2,
+   "by_severity": {
+    "error": 0,
+    "warning": 1,
+    "info": 1
+   },
+   "by_code": {
+    "mesh_without_computed_material": 1,
+    "mesh_without_mesh_or_subset_material": 1
+   }
   }
  }
 }

@@ -1,0 +1,649 @@
+{
+ "geometry": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "prototype_count": 0,
+  "mesh_count": 0,
+  "unaudited_mesh_count": 0,
+  "thresholds": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001
+  },
+  "audit_mode": "exhaustive",
+  "geometry_engine": "numpy",
+  "face_analysis_engine": "numpy",
+  "requested_frame": null,
+  "time_code": "earliest",
+  "mesh_cache": {
+   "mode": "off",
+   "entries": 0,
+   "hits": 0,
+   "misses": 0
+  },
+  "summary_counts": {},
+  "category_counts": {},
+  "category_issue_counts": {
+   "collision_like": {}
+  },
+  "serious_geometry_failures": 0,
+  "likely_benign_collision_helper_warnings": 0,
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "examples": {},
+  "worst_meshes": [],
+  "largest_meshes_by_points": [],
+  "largest_meshes_by_faces": [],
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
+ },
+ "geometry_fast_cached": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "prototype_count": 0,
+  "mesh_count": 0,
+  "unaudited_mesh_count": 0,
+  "thresholds": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001
+  },
+  "audit_mode": "fast",
+  "geometry_engine": "numpy",
+  "face_analysis_engine": "numpy",
+  "requested_frame": null,
+  "time_code": "earliest",
+  "mesh_cache": {
+   "mode": "face-hash",
+   "entries": 0,
+   "hits": 0,
+   "misses": 0
+  },
+  "summary_counts": {},
+  "category_counts": {},
+  "category_issue_counts": {
+   "collision_like": {}
+  },
+  "serious_geometry_failures": 0,
+  "likely_benign_collision_helper_warnings": 0,
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "examples": {},
+  "worst_meshes": [],
+  "largest_meshes_by_points": [],
+  "largest_meshes_by_faces": [],
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
+ },
+ "geometry_standard_frame1": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "prototype_count": 0,
+  "mesh_count": 0,
+  "unaudited_mesh_count": 0,
+  "thresholds": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001
+  },
+  "audit_mode": "standard",
+  "geometry_engine": "numpy",
+  "face_analysis_engine": "numpy",
+  "requested_frame": 1.0,
+  "time_code": 1.0,
+  "mesh_cache": {
+   "mode": "off",
+   "entries": 0,
+   "hits": 0,
+   "misses": 0
+  },
+  "summary_counts": {},
+  "category_counts": {},
+  "category_issue_counts": {
+   "collision_like": {}
+  },
+  "serious_geometry_failures": 0,
+  "likely_benign_collision_helper_warnings": 0,
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "examples": {},
+  "worst_meshes": [],
+  "largest_meshes_by_points": [],
+  "largest_meshes_by_faces": [],
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
+ },
+ "names": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "prototype_count": 0,
+  "total_prims_including_prototypes": 3,
+  "type_counts": {
+   "Xform": 1,
+   "Material": 1,
+   "Shader": 1
+  },
+  "name_oddities": {
+   "duplicate_sibling_names": [],
+   "case_collision_names": []
+  },
+  "naming_policy": {
+   "prefix_style": {
+    "enabled": false,
+    "pattern": null
+   }
+  },
+  "name_counts": {},
+  "hierarchy": {
+   "max_depth": 3,
+   "max_depth_examples": [
+    "/World/UnusedMaterial/Preview"
+   ],
+   "single_child_chain_count": 0,
+   "single_child_chain_examples": [],
+   "leaf_scope_count": 0,
+   "leaf_scope_examples": [],
+   "empty_scope_count": 0,
+   "empty_scope_examples": [],
+   "same_name_parent_child_count": 0,
+   "same_name_parent_child_examples": [],
+   "xform_mesh_same_name_count": 0,
+   "xform_mesh_same_name_examples": [],
+   "mesh_with_mesh_child_count": 0,
+   "mesh_with_mesh_child_examples": [],
+   "mesh_parent_type_counts": {},
+   "deep_collision_like_mesh_count": 0,
+   "deep_collision_like_mesh_examples": []
+  },
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
+ },
+ "names_prefix": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "prototype_count": 0,
+  "total_prims_including_prototypes": 3,
+  "type_counts": {
+   "Xform": 1,
+   "Material": 1,
+   "Shader": 1
+  },
+  "name_oddities": {
+   "duplicate_sibling_names": [],
+   "case_collision_names": []
+  },
+  "naming_policy": {
+   "prefix_style": {
+    "enabled": true,
+    "pattern": "[A-Z][A-Za-z0-9]*"
+   }
+  },
+  "name_counts": {},
+  "hierarchy": {
+   "max_depth": 3,
+   "max_depth_examples": [
+    "/World/UnusedMaterial/Preview"
+   ],
+   "single_child_chain_count": 0,
+   "single_child_chain_examples": [],
+   "leaf_scope_count": 0,
+   "leaf_scope_examples": [],
+   "empty_scope_count": 0,
+   "empty_scope_examples": [],
+   "same_name_parent_child_count": 0,
+   "same_name_parent_child_examples": [],
+   "xform_mesh_same_name_count": 0,
+   "xform_mesh_same_name_examples": [],
+   "mesh_with_mesh_child_count": 0,
+   "mesh_with_mesh_child_examples": [],
+   "mesh_parent_type_counts": {},
+   "deep_collision_like_mesh_count": 0,
+   "deep_collision_like_mesh_examples": []
+  },
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [],
+  "finding_summary": {
+   "total": 0,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {}
+  }
+ },
+ "scene": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "root_layer": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "meters_per_unit": 1.0,
+  "up_axis": "Y",
+  "layer_count": 2,
+  "prims": {
+   "total": 3,
+   "by_type": {
+    "Xform": 1,
+    "Material": 1,
+    "Shader": 1
+   }
+  },
+  "prototype_count": 0,
+  "naming_policy": {
+   "prefix_style": {
+    "enabled": false,
+    "pattern": null
+   }
+  },
+  "naming": {
+   "suspicious_count": 0,
+   "non_prefix_style_count": 0,
+   "duplicate_sibling_count": 0,
+   "duplicate_sibling_names": [],
+   "case_collision_count": 0,
+   "case_collision_names": [],
+   "examples": {}
+  },
+  "materials": {
+   "material_prim_count": 1,
+   "shader_prim_count": 1,
+   "mesh_count": 0,
+   "geom_subset_count": 0,
+   "mesh_with_computed_material": 0,
+   "mesh_without_computed_material": 0,
+   "geom_subset_with_computed_material": 0,
+   "geom_subset_without_computed_material": 0,
+   "mesh_without_mesh_or_subset_material": 0,
+   "bound_materials_used_by_mesh_count": 0,
+   "unbound_material_prim_count": 1,
+   "direct_binding_relation_count": 0,
+   "direct_binding_targets_missing_count": 0,
+   "direct_binding_targets_missing": [],
+   "direct_binding_targets_not_material_count": 0,
+   "direct_binding_targets_not_material": [],
+   "mesh_without_material_examples": [],
+   "mesh_without_mesh_or_subset_material_examples": [],
+   "geom_subset_without_material_examples": [],
+   "materials_without_surface_output": [],
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
+  },
+  "assets": {
+   "authored_asset_count": 0,
+   "resolved_asset_count": 0,
+   "missing_authored_asset_count": 0,
+   "missing_authored_assets": [],
+   "unverifiable_asset_count": 0,
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
+  },
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "unbound_material_prim",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/UnusedMaterial",
+    "normalized_path": "/World/UnusedMaterial",
+    "message": "A Material is not used by any audited mesh or subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 1
+   },
+   "by_code": {
+    "unbound_material_prim": 1
+   }
+  }
+ },
+ "scene_prefix": {
+  "stage": "<fixtures>/material_unbound.usda",
+  "root_layer": "<fixtures>/material_unbound.usda",
+  "default_prim": "/World",
+  "meters_per_unit": 1.0,
+  "up_axis": "Y",
+  "layer_count": 2,
+  "prims": {
+   "total": 3,
+   "by_type": {
+    "Xform": 1,
+    "Material": 1,
+    "Shader": 1
+   }
+  },
+  "prototype_count": 0,
+  "naming_policy": {
+   "prefix_style": {
+    "enabled": true,
+    "pattern": "[A-Z][A-Za-z0-9]*"
+   }
+  },
+  "naming": {
+   "suspicious_count": 0,
+   "non_prefix_style_count": 0,
+   "duplicate_sibling_count": 0,
+   "duplicate_sibling_names": [],
+   "case_collision_count": 0,
+   "case_collision_names": [],
+   "examples": {}
+  },
+  "materials": {
+   "material_prim_count": 1,
+   "shader_prim_count": 1,
+   "mesh_count": 0,
+   "geom_subset_count": 0,
+   "mesh_with_computed_material": 0,
+   "mesh_without_computed_material": 0,
+   "geom_subset_with_computed_material": 0,
+   "geom_subset_without_computed_material": 0,
+   "mesh_without_mesh_or_subset_material": 0,
+   "bound_materials_used_by_mesh_count": 0,
+   "unbound_material_prim_count": 1,
+   "direct_binding_relation_count": 0,
+   "direct_binding_targets_missing_count": 0,
+   "direct_binding_targets_missing": [],
+   "direct_binding_targets_not_material_count": 0,
+   "direct_binding_targets_not_material": [],
+   "mesh_without_material_examples": [],
+   "mesh_without_mesh_or_subset_material_examples": [],
+   "geom_subset_without_material_examples": [],
+   "materials_without_surface_output": [],
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
+  },
+  "assets": {
+   "authored_asset_count": 0,
+   "resolved_asset_count": 0,
+   "missing_authored_asset_count": 0,
+   "missing_authored_assets": [],
+   "unverifiable_asset_count": 0,
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
+  },
+  "check_errors": {
+   "count": 0,
+   "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "unbound_material_prim",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/UnusedMaterial",
+    "normalized_path": "/World/UnusedMaterial",
+    "message": "A Material is not used by any audited mesh or subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 1
+   },
+   "by_code": {
+    "unbound_material_prim": 1
+   }
+  }
+ }
+}

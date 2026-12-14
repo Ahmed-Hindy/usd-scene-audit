@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-import pytest
+import os
+
 import numpy as np
+import pytest
 from pxr import Gf, Sdf, Usd, UsdGeom, Vt
 
 from usd_scene_audit import geometry
@@ -26,7 +28,64 @@ def _triangle_mesh(stage: Usd.Stage, path: str) -> UsdGeom.Mesh:
     return mesh
 
 
-def test_validate_primvars_uses_logical_element_count() -> None:
+def test_validate_primvars_uses_usd_scalar_cardinality() -> None:
+    stage = Usd.Stage.CreateInMemory()
+    mesh = _triangle_mesh(stage, "/World/Mesh")
+    primvars = UsdGeom.PrimvarsAPI(mesh)
+    for name, type_name, value in (
+        ("color", Sdf.ValueTypeNames.Color3f, Gf.Vec3f(1, 0, 0)),
+        ("direction", Sdf.ValueTypeNames.Vector3f, Gf.Vec3f(0, 1, 0)),
+        ("label", Sdf.ValueTypeNames.String, "wood"),
+    ):
+        primvars.CreatePrimvar(name, type_name, UsdGeom.Tokens.constant).Set(value)
+
+    assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == []
+
+
+@pytest.mark.parametrize(
+    "values, indices, expected",
+    [
+        ([], [0, 1, 2], {"issue": "primvar_index_out_of_range", "value_count": 0, "bad_index_examples": [0, 1, 2]}),
+        (
+            [1, 2, 3],
+            [],
+            {
+                "issue": "primvar_length_mismatch",
+                "interpolation": "vertex",
+                "expected": 3,
+                "actual": 0,
+                "value_count": 3,
+                "index_count": 0,
+                "element_size": 1,
+            },
+        ),
+    ],
+)
+def test_validate_primvars_rejects_empty_indexed_data(values, indices, expected) -> None:
+    stage = Usd.Stage.CreateInMemory()
+    mesh = _triangle_mesh(stage, "/World/Mesh")
+    primvar = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("weights", Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
+    primvar.Set(values)
+    primvar.SetIndices(indices)
+
+    assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == [
+        {"primvar": "weights", **expected}
+    ]
+
+
+def test_validate_primvars_treats_blocked_indices_as_unindexed() -> None:
+    stage = Usd.Stage.CreateInMemory()
+    mesh = _triangle_mesh(stage, "/World/Mesh")
+    primvar = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("weights", Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
+    primvar.Set([1, 2, 3])
+    primvar.SetIndices([0, 1, 2])
+    primvar.BlockIndices()
+
+    assert validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3) == []
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_validate_primvars_uses_logical_element_count(indexed: bool) -> None:
     """Primvars with elementSize describe grouped values, not multiplied values."""
     stage = Usd.Stage.CreateInMemory()
     mesh = _triangle_mesh(stage, "/World/Mesh")
@@ -36,7 +95,11 @@ def test_validate_primvars_uses_logical_element_count() -> None:
         UsdGeom.Tokens.vertex,
         elementSize=2,
     )
-    primvar.Set(Vt.FloatArray([1, 2, 3, 4, 5, 6]))
+    if indexed:
+        primvar.Set(Vt.FloatArray([1, 2, 3, 4]))
+        primvar.SetIndices([1, 0, 1])
+    else:
+        primvar.Set(Vt.FloatArray([1, 2, 3, 4, 5, 6]))
 
     issues = validate_primvars(mesh.GetPrim(), point_count=3, face_count=1, face_vertex_count=3)
 
@@ -91,13 +154,21 @@ def test_validate_normals_handles_empty_authored_array() -> None:
     ]
 
 
-def test_face_geometry_engines_report_same_issues() -> None:
-    """NumPy and Numba face checks should agree on exact issue counts."""
+@pytest.fixture
+def numba_engine() -> str:
+    """Require the Numba backend in CI, where the extra is always installed."""
     try:
-        resolve_face_analysis_engine("numba")
-    except RuntimeError:
+        engine = resolve_face_analysis_engine("numba")
+        assert engine == "numba"
+        return engine
+    except RuntimeError as exc:
+        if os.environ.get("USD_AUDIT_REQUIRE_NUMBA") == "1":
+            pytest.fail(f"Numba extra is required: {exc}")
         pytest.skip("Numba extra is not installed")
 
+
+def test_face_geometry_engines_report_same_issues(numba_engine: str) -> None:
+    """NumPy and Numba face checks should agree on exact issue counts."""
     points = np.array(
         [
             [0.0, 0.0, 0.0],
@@ -112,21 +183,16 @@ def test_face_geometry_engines_report_same_issues() -> None:
     indices = np.array([0, 1, 2, 0, 1, 1, 3, 0, 3, 4], dtype=np.int64)
 
     numpy_issues, _ = analyze_face_geometry(counts, indices, points, 5, face_analysis_engine="numpy")
-    numba_issues, _ = analyze_face_geometry(counts, indices, points, 5, face_analysis_engine="numba")
+    numba_issues, _ = analyze_face_geometry(counts, indices, points, 5, face_analysis_engine=numba_engine)
 
     assert dict(numba_issues) == dict(numpy_issues)
     assert numba_issues["faces_with_repeated_vertices"] == 1
     assert numba_issues["zero_area_triangles"] == 2
 
 
-def test_auto_face_engine_uses_numba_when_available() -> None:
+def test_auto_face_engine_uses_numba_when_available(numba_engine: str) -> None:
     """Auto should use the faster real-stage face engine when the extra is installed."""
-    try:
-        resolve_face_analysis_engine("numba")
-    except RuntimeError:
-        pytest.skip("Numba extra is not installed")
-
-    assert resolve_face_analysis_engine("auto") == resolve_face_analysis_engine("numba")
+    assert resolve_face_analysis_engine("auto") == numba_engine
 
 
 def test_mesh_record_skips_deep_face_checks_when_index_lengths_mismatch() -> None:

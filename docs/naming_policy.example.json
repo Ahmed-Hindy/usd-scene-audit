@@ -1,0 +1,26 @@
+{
+  "prefix_style_pattern": "^(?:Bldg[A-Za-z0-9_]*|KB3D_[A-Za-z0-9_]+)$",
+  "prefix_style_exempt_types": ["Shader"],
+  "name_pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+  "max_length": 80,
+  "banned_tokens": ["copy", "final", "temp", "test", "untitled"],
+  "name_exceptions": [],
+  "preferred_terms": {
+    "colour": "Color",
+    "exterior": "Exterior",
+    "foiliage": "Foliage",
+    "tunel": "Tunnel"
+  },
+  "suffix_type_rules": {
+    "_COL": ["Mesh", "Xform"]
+  },
+  "text_replacements": {
+    "adress": "address",
+    "alot": "a lot",
+    "occured": "occurred",
+    "recieve": "receive",
+    "seperate": "separate",
+    "teh": "the"
+  },
+  "allowed_text_terms": ["KitBash3D", "LOD", "MaterialX", "OpenUSD", "prim", "UDIM", "USD", "Xform"]
+}

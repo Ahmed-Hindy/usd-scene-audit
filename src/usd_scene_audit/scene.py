@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import argparse
-import json
+import os
 import re
 import time
 from collections import Counter, defaultdict
@@ -13,12 +12,18 @@ from pathlib import Path
 
 from pxr import Ar, Sdf, Usd, UsdGeom, UsdShade
 
-# TODO(#22): CheckErrorLog belongs in a shared module once one exists; it is not
-# geometry-specific.
-from usd_scene_audit.geometry import CheckErrorLog, PrototypePaths, prims_with_prototypes
+from usd_scene_audit.common import (
+    BASE_CONTAINER_NAMES,
+    CheckErrorLog,
+    PrototypePaths,
+    add_example,
+    prims_with_prototypes,
+)
+from usd_scene_audit.findings import Finding
+from usd_scene_audit.reporting import AuditRun, record_check_failures, relative_asset, stage_audit
+from usd_scene_audit.scene_structure import analyze_structure
 
-
-MAX_EXAMPLES = 40
+MAX_EXAMPLES = 40  # Keep the scene report's smaller per-category example lists.
 
 # A URI scheme must be detected before anchoring, because anchoring a path
 # collapses the "//" in "scheme://host" into "scheme:/host". The scheme requires
@@ -28,7 +33,8 @@ ASSET_URI_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]+://")
 
 # Asset paths that stand in for a family of files rather than one file. Their
 # existence cannot be decided by resolving the authored string.
-UDIM_TOKEN_PATTERN = re.compile(r"<UDIM>", re.IGNORECASE)
+UDIM_TOKEN_PATTERN = re.compile(r"<UDIM>|%0?4d", re.IGNORECASE)
+TEXTURE_EXTENSIONS = {".bmp", ".dds", ".exr", ".hdr", ".jpeg", ".jpg", ".png", ".tga", ".tif", ".tiff", ".tx"}
 
 # Frame-sequence tokens. Both alternatives are bounded deliberately:
 #   - "$F" needs a non-alphanumeric follower, so the Houdini-style "$F4" matches
@@ -45,23 +51,22 @@ SEQUENCE_TOKEN_PATTERN = re.compile(
 # because tile numbering is asset-specific.
 UDIM_PROBE_TILES = ("1001", "1002")
 
-COMMON_CONTAINER_NAMES = {
-    "geo",
-    "mtl",
-    "materials",
-    "render",
-    "proxy",
-    "lod",
-    "payload",
-    "payloads",
-    "variants",
+# The scene audit accepts plural payload and variant containers used in asset
+# packaging. The names audit keeps its narrower naming-policy preset.
+COMMON_CONTAINER_NAMES = BASE_CONTAINER_NAMES | {"payloads", "variants"}
+
+PRIMVAR_READER_TYPES = {
+    "float": Sdf.ValueTypeNames.Float,
+    "float2": Sdf.ValueTypeNames.Float2,
+    "float3": Sdf.ValueTypeNames.Float3,
+    "float4": Sdf.ValueTypeNames.Float4,
+    "int": Sdf.ValueTypeNames.Int,
+    "string": Sdf.ValueTypeNames.String,
+    "normal": Sdf.ValueTypeNames.Normal3f,
+    "point": Sdf.ValueTypeNames.Point3f,
+    "vector": Sdf.ValueTypeNames.Vector3f,
+    "matrix": Sdf.ValueTypeNames.Matrix4d,
 }
-
-
-def add_example(bucket: list[str], value: str, max_items: int = MAX_EXAMPLES) -> None:
-    """Append an example while keeping report size bounded."""
-    if len(bucket) < max_items:
-        bucket.append(value)
 
 
 def direct_material_targets(prim: Usd.Prim) -> list[str]:
@@ -75,16 +80,15 @@ def direct_material_targets(prim: Usd.Prim) -> list[str]:
     return targets
 
 
-def computed_material_bindings(stage: Usd.Stage, prim_paths: list[str]) -> dict[str, str | None]:
-    """Map each prim path to its computed bound material path, or None when unbound.
-
-    Keys keep the order of ``prim_paths``.
-    """
-    bindings: dict[str, str | None] = {}
-    for prim_path in prim_paths:
-        binding_api = UsdShade.MaterialBindingAPI(stage.GetPrimAtPath(prim_path))
-        material, _relationship = binding_api.ComputeBoundMaterial()
-        bindings[prim_path] = str(material.GetPath()) if material and material.GetPrim() else None
+def computed_material_bindings(stage: Usd.Stage, prim_paths: list[str]) -> dict[str, set[str]]:
+    """Collect material paths across all supported binding purposes once."""
+    bindings = {path: set() for path in prim_paths}
+    prims = [stage.GetPrimAtPath(path) for path in prim_paths]
+    for purpose in (UsdShade.Tokens.allPurpose, UsdShade.Tokens.preview, UsdShade.Tokens.full):
+        materials, _ = UsdShade.MaterialBindingAPI.ComputeBoundMaterials(prims, purpose)
+        for path, material in zip(prim_paths, materials):
+            if material:
+                bindings[path].add(str(material.GetPath()))
     return bindings
 
 
@@ -196,36 +200,89 @@ def asset_identifier(layer: Sdf.Layer, asset_path: str) -> str:
     return Sdf.ComputeAssetPathRelativeToLayer(layer, asset_path)
 
 
-def classify_authored_asset(layer: Sdf.Layer, asset_path: str) -> tuple[str, str]:
+def local_udim_numbers(pattern_path: Path) -> set[int]:
+    """Read tile numbers from regular files matching the exact filename pattern."""
+    name_parts = UDIM_TOKEN_PATTERN.split(os.path.normcase(pattern_path.name))
+    if len(name_parts) == 1:
+        return set()
+    # Capture the token position, since unrelated parts of the name may contain
+    # numbers too. A repeated token must name the same tile.
+    filename_pattern = re.compile(
+        re.escape(name_parts[0]) + r"(?P<tile>[0-9]{4})" + r"(?P=tile)".join(re.escape(part) for part in name_parts[1:])
+    )
+    numbers = set()
+    try:
+        for candidate in pattern_path.parent.iterdir():
+            match = filename_pattern.fullmatch(os.path.normcase(candidate.name))
+            if match and int(match["tile"]) >= 1001 and candidate.is_file():
+                numbers.add(int(match["tile"]))
+    except OSError:
+        # A resolver may still find files outside this directory or filesystem.
+        pass
+    return numbers
+
+
+def resolve_udim_numbers(layer: Sdf.Layer, asset_path: str, identifier: str) -> set[int]:
+    """Find numeric UDIM tiles using local discovery and Ar resolution."""
+    resolver = Ar.GetResolver()
+    candidates = {int(tile) for tile in UDIM_PROBE_TILES}
+    if not ASSET_URI_PATTERN.match(identifier) and not Ar.IsPackageRelativePath(identifier):
+        paths = [Path(identifier)]
+        if not paths[0].is_absolute() and not asset_path.startswith(("./", "../", ".\\", "..\\")):
+            # A bare path can name a sibling of its authoring layer or a file
+            # on the resolver search path. Confirm every candidate through Ar.
+            paths.append(Path(asset_identifier(layer, f"./{asset_path}")))
+            for context in resolver.GetCurrentContext().Get():
+                if isinstance(context, Ar.DefaultResolverContext):
+                    paths.extend(Path(directory) / identifier for directory in context.GetSearchPath())
+        for path in paths:
+            candidates.update(local_udim_numbers(path))
+
+    numbers = set()
+    for tile in sorted(candidates):
+        probe = UDIM_TOKEN_PATTERN.sub(str(tile), asset_path)
+        resolved = str(resolver.Resolve(asset_identifier(layer, probe)))
+        if resolved and (
+            ASSET_URI_PATTERN.match(resolved) or Ar.IsPackageRelativePath(resolved) or not Path(resolved).is_dir()
+        ):
+            numbers.add(tile)
+    return numbers
+
+
+def classify_asset(layer: Sdf.Layer, asset_path: str) -> tuple[str, str, set[int]]:
     """Classify an authored asset path as resolved, missing, or unverifiable.
 
     Resolution goes through ``Ar`` rather than ``os.path``, so package-relative
     paths into ``.usdz`` archives and paths served by a custom resolver are
-    judged correctly. ``os.path.exists`` reports both as missing.
+    judged correctly. Also return the numbers of any resolved UDIM tiles.
     """
     resolver = Ar.GetResolver()
     identifier = asset_identifier(layer, asset_path)
 
+    if UDIM_TOKEN_PATTERN.search(asset_path):
+        tiles = resolve_udim_numbers(layer, asset_path, identifier)
+        return ("resolved" if tiles else "unverifiable"), identifier, tiles
+
     if has_variable_tokens(asset_path):
-        # Substitute into the authored path and re-anchor, so a probe works for
-        # search paths as well as for explicitly relative paths.
-        for tile in UDIM_PROBE_TILES:
-            probe = UDIM_TOKEN_PATTERN.sub(tile, asset_path)
-            if probe != asset_path and resolver.Resolve(asset_identifier(layer, probe)):
-                return "resolved", identifier
-        return "unverifiable", identifier
+        return "unverifiable", identifier, set()
 
     if resolver.Resolve(identifier):
-        return "resolved", identifier
+        return "resolved", identifier, set()
 
     if ASSET_URI_PATTERN.match(asset_path):
         # No registered resolver claimed this scheme, so existence cannot be
         # decided locally. Calling it missing would be a guess, and a stage that
         # legitimately references cloud assets would report false findings on any
         # machine without the matching resolver plugin installed.
-        return "unverifiable", identifier
+        return "unverifiable", identifier, set()
 
-    return "missing", identifier
+    return "missing", identifier, set()
+
+
+def classify_authored_asset(layer: Sdf.Layer, asset_path: str) -> tuple[str, str]:
+    """Return the classification and resolver identifier of an authored asset."""
+    status, identifier, _tiles = classify_asset(layer, asset_path)
+    return status, identifier
 
 
 def is_expected_prefix_name(name: str, prefix_style_re: re.Pattern[str]) -> bool:
@@ -304,6 +361,7 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
             "geom_subset_without_material_examples": [],
             "materials_without_surface_output": [],
             "materials_without_surface_output_count": 0,
+            "primvar_findings": [],
         },
         "assets": {
             "authored_asset_count": 0,
@@ -312,13 +370,30 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
             "missing_authored_assets": [],
             "unverifiable_asset_count": 0,
             "unverifiable_assets": [],
+            "authored_texture_count": 0,
+            "unique_texture_count": 0,
+            "missing_texture_count": 0,
+            "missing_textures": [],
+            "unverifiable_texture_count": 0,
+            "unverifiable_textures": [],
+            "udim_set_count": 0,
+            "udim_tile_coverage_gap_count": 0,
+            "udim_tile_coverage_gaps": [],
+            "texture_extensions": {},
+            "texture_paths": [],
         },
         "check_errors": {"count": 0, "examples": []},
         "elapsed_seconds": None,
     }
 
 
-def check_prim_name(name: str, shown_path: str, naming: dict, prefix_style_re: re.Pattern[str] | None) -> None:
+def check_prim_name(
+    name: str,
+    shown_path: str,
+    naming: dict,
+    prefix_style_re: re.Pattern[str] | None,
+    findings: list[Finding],
+) -> None:
     """Record suspicious characters and prefix-policy violations in one prim name."""
     if name == "__class__" or name.startswith("__Prototype_"):
         return
@@ -328,16 +403,25 @@ def check_prim_name(name: str, shown_path: str, naming: dict, prefix_style_re: r
     # flag it regardless. tests/test_scene_audit.py pins that assumption.
     if re.search(r"[^A-Za-z0-9_]", name):
         naming["suspicious_count"] += 1
-        add_example(naming["examples"]["non_ascii_identifier_chars"], shown_path)
+        add_example(naming["examples"]["non_ascii_identifier_chars"], shown_path, MAX_EXAMPLES)
+        findings.append(Finding.create("non_ascii_identifier_chars", "scene", shown_path))
     if "__" in name:
         naming["suspicious_count"] += 1
-        add_example(naming["examples"]["double_underscore"], shown_path)
+        add_example(naming["examples"]["double_underscore"], shown_path, MAX_EXAMPLES)
+        findings.append(Finding.create("double_underscore", "scene", shown_path))
     if prefix_style_re and not is_expected_prefix_name(name, prefix_style_re):
         naming["non_prefix_style_count"] += 1
-        add_example(naming["examples"]["non_prefix_style"], shown_path)
+        add_example(naming["examples"]["non_prefix_style"], shown_path, MAX_EXAMPLES)
+        findings.append(Finding.create("non_prefix_style", "scene", shown_path))
 
 
-def check_direct_bindings(stage: Usd.Stage, prim: Usd.Prim, shown: Callable[[str], str], materials: dict) -> None:
+def check_direct_bindings(
+    stage: Usd.Stage,
+    prim: Usd.Prim,
+    shown: Callable[[str], str],
+    materials: dict,
+    findings: list[Finding],
+) -> None:
     """Record direct material-binding targets that are missing or are not a Material."""
     targets = direct_material_targets(prim)
     materials["direct_binding_relation_count"] += len(targets)
@@ -349,17 +433,49 @@ def check_direct_bindings(stage: Usd.Stage, prim: Usd.Prim, shown: Callable[[str
             # only a finding when the collection does not exist.
             if not Usd.CollectionAPI.GetCollection(stage, Sdf.Path(target)):
                 materials["direct_binding_targets_missing_count"] += 1
-                add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)} (collection)")
+                findings.append(
+                    Finding.create(
+                        "direct_binding_targets_missing",
+                        "scene",
+                        source,
+                        identity=shown(target),
+                        data={"target": shown(target), "collection": True},
+                    )
+                )
+                add_example(
+                    materials["direct_binding_targets_missing"],
+                    f"{source} -> {shown(target)} (collection)",
+                    MAX_EXAMPLES,
+                )
             continue
         target_prim = stage.GetPrimAtPath(target)
         if not target_prim:
             materials["direct_binding_targets_missing_count"] += 1
-            add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)}")
+            findings.append(
+                Finding.create(
+                    "direct_binding_targets_missing",
+                    "scene",
+                    source,
+                    identity=shown(target),
+                    data={"target": shown(target)},
+                )
+            )
+            add_example(materials["direct_binding_targets_missing"], f"{source} -> {shown(target)}", MAX_EXAMPLES)
         elif not target_prim.IsA(UsdShade.Material):
             materials["direct_binding_targets_not_material_count"] += 1
+            findings.append(
+                Finding.create(
+                    "direct_binding_targets_not_material",
+                    "scene",
+                    source,
+                    identity=shown(target),
+                    data={"target": shown(target), "type": target_prim.GetTypeName()},
+                )
+            )
             add_example(
                 materials["direct_binding_targets_not_material"],
                 f"{source} -> {shown(target)} ({target_prim.GetTypeName() or '<untyped>'})",
+                MAX_EXAMPLES,
             )
 
 
@@ -390,7 +506,11 @@ def inventory_prim(prim: Usd.Prim, path: str, inventory: PrimInventory, material
 
 
 def scan_prims(
-    stage: Usd.Stage, prims: list[Usd.Prim], report: dict, prefix_style_re: re.Pattern[str] | None
+    stage: Usd.Stage,
+    prims: list[Usd.Prim],
+    report: dict,
+    prefix_style_re: re.Pattern[str] | None,
+    findings: list[Finding],
 ) -> PrimInventory:
     """Run the per-prim checks and collect the inventory the later passes need."""
     # Prototypes are walked in a stable order and reported under stable names;
@@ -398,13 +518,13 @@ def scan_prims(
     inventory = PrimInventory(shown=PrototypePaths(stage).stable)
     for prim in prims:
         path = str(prim.GetPath())
-        check_prim_name(prim.GetName(), inventory.shown(path), report["naming"], prefix_style_re)
+        check_prim_name(prim.GetName(), inventory.shown(path), report["naming"], prefix_style_re, findings)
         inventory_prim(prim, path, inventory, report["materials"])
-        check_direct_bindings(stage, prim, inventory.shown, report["materials"])
+        check_direct_bindings(stage, prim, inventory.shown, report["materials"], findings)
     return inventory
 
 
-def check_sibling_names(inventory: PrimInventory, naming: dict) -> None:
+def check_sibling_names(inventory: PrimInventory, naming: dict, findings: list[Finding]) -> None:
     """Record duplicate and case-colliding sibling names.
 
     Counts are one per colliding group, matching usd-names-hierarchy-audit.
@@ -414,66 +534,257 @@ def check_sibling_names(inventory: PrimInventory, naming: dict) -> None:
         for name, count in Counter(names).items():
             if count > 1:
                 naming["duplicate_sibling_count"] += 1
-                add_example(naming["duplicate_sibling_names"], f"{shown_parent}/{name} x{count}")
+                findings.append(
+                    Finding.create(
+                        "duplicate_sibling_names",
+                        "scene",
+                        shown_parent,
+                        identity=name,
+                        data={"name": name, "siblings": count},
+                    )
+                )
+                add_example(naming["duplicate_sibling_names"], f"{shown_parent}/{name} x{count}", MAX_EXAMPLES)
         by_lower: dict[str, set[str]] = defaultdict(set)
         for name in names:
             by_lower[name.lower()].add(name)
-        for originals in by_lower.values():
+        for key, originals in by_lower.items():
             if len(originals) > 1:
                 naming["case_collision_count"] += 1
-                add_example(naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}")
+                findings.append(
+                    Finding.create(
+                        "case_collision_names",
+                        "scene",
+                        shown_parent,
+                        identity=key,
+                        data={"names": sorted(originals)},
+                    )
+                )
+                add_example(
+                    naming["case_collision_names"], f"{shown_parent}: {', '.join(sorted(originals))}", MAX_EXAMPLES
+                )
 
 
-def check_material_bindings(stage: Usd.Stage, inventory: PrimInventory, materials: dict) -> None:
+def material_shader_network(material: UsdShade.Material) -> tuple[list[UsdShade.Shader], bool]:
+    """Find shaders feeding material terminals, or candidate shaders in a draft material."""
+    terminals = [
+        source.GetPrim() for output in material.GetOutputs() for source in output.GetValueProducingAttributes(True)
+    ]
+    if not terminals:
+        # A draft material can already be bound before its outputs are connected.
+        # Check its readers, but absence of readers is inconclusive for such a graph.
+        return [UsdShade.Shader(prim) for prim in Usd.PrimRange(material.GetPrim()) if prim.IsA(UsdShade.Shader)], False
+
+    shaders: dict[Sdf.Path, UsdShade.Shader] = {}
+    while terminals:
+        prim = terminals.pop()
+        if prim.GetPath() in shaders or not prim.IsA(UsdShade.Shader):
+            continue
+        shader = UsdShade.Shader(prim)
+        shaders[prim.GetPath()] = shader
+        terminals.extend(
+            source.GetPrim()
+            for shader_input in shader.GetInputs()
+            for source in shader_input.GetValueProducingAttributes(True)
+        )
+    return [shaders[path] for path in sorted(shaders)], True
+
+
+def primvar_reader_names(shader: UsdShade.Shader) -> set[str]:
+    """Resolve names supplied by a reader's inputs, including material interfaces."""
+    varname = shader.GetInput("varname")
+    names = set()
+    if varname:
+        for source in varname.GetValueProducingAttributes():
+            if not UsdShade.Input.IsInput(source) or source.GetTypeName() not in (
+                Sdf.ValueTypeNames.String,
+                Sdf.ValueTypeNames.Token,
+            ):
+                continue
+            values = [source.Get(), *(source.Get(time) for time in source.GetTimeSamples())]
+            names.update(value for value in values if isinstance(value, str) and value)
+    return names
+
+
+def material_primvar_requirements(
+    material: UsdShade.Material,
+) -> tuple[list[tuple[str, str, Sdf.ValueTypeName | None]], bool]:
+    """Return shader reader requirements and whether a connected preview graph has no readers."""
+    shaders, has_terminal = material_shader_network(material)
+    shader_ids = set()
+    requirements = []
+    for shader in shaders:
+        shader_id = shader.GetIdAttr().Get() or ""
+        shader_ids.add(shader_id)
+        if shader_id.startswith("UsdPrimvarReader_"):
+            expected_type = PRIMVAR_READER_TYPES.get(shader_id.removeprefix("UsdPrimvarReader_"))
+            requirements.extend(
+                (str(shader.GetPath()), name, expected_type) for name in sorted(primvar_reader_names(shader))
+            )
+
+    # An unconnected UsdUVTexture.inputs:st uses constant (0, 0) and never
+    # implies a read of primvars:st. Other shader systems can read UVs without
+    # a UsdPrimvarReader, so absence is only known for a core preview graph.
+    no_readers = (
+        has_terminal
+        and "UsdPreviewSurface" in shader_ids
+        and shader_ids
+        <= {
+            "UsdPreviewSurface",
+            "UsdUVTexture",
+            "UsdTransform2d",
+        }
+    )
+    return requirements, no_readers
+
+
+def check_material_primvars(
+    stage: Usd.Stage,
+    inventory: PrimInventory,
+    bound_materials: dict[str, set[str]],
+) -> list[dict]:
+    """Compare bound material readers with values available on their mesh."""
+    findings = []
+    networks: dict[str, tuple[list[tuple[str, str, Sdf.ValueTypeName | None]], bool]] = {}
+    shown = inventory.shown
+    for mesh_path in inventory.mesh_paths:
+        material_paths = bound_materials[mesh_path].union(
+            *(bound_materials[path] for path in inventory.subsets_by_parent_mesh.get(mesh_path, []))
+        )
+        if not material_paths:
+            continue
+        api = UsdGeom.PrimvarsAPI(stage.GetPrimAtPath(mesh_path))
+        for material_path in sorted(material_paths):
+            if material_path not in networks:
+                material = UsdShade.Material(stage.GetPrimAtPath(material_path))
+                networks[material_path] = material_primvar_requirements(material)
+            requirements, no_readers = networks[material_path]
+            for shader_path, name, expected_type in requirements:
+                finding = {
+                    "prim_path": shown(mesh_path),
+                    "material_path": shown(material_path),
+                    "shader_path": shown(shader_path),
+                    "primvar": name,
+                }
+                full_name = name if name.startswith("primvars:") else f"primvars:{name}"
+                if not Sdf.Path.IsValidNamespacedIdentifier(full_name) or not UsdGeom.Primvar.IsValidPrimvarName(
+                    full_name
+                ):
+                    findings.append({"code": "shader_primvar_invalid_name", **finding})
+                    continue
+                primvar = api.FindPrimvarWithInheritance(name)
+                if not primvar or not primvar.HasValue():
+                    findings.append({"code": "shader_primvar_not_authored", **finding})
+                elif expected_type and primvar.GetTypeName().scalarType.type != expected_type.type:
+                    findings.append(
+                        {
+                            "code": "shader_primvar_type_mismatch",
+                            **finding,
+                            "expected_type": str(expected_type),
+                            "actual_type": str(primvar.GetTypeName()),
+                        }
+                    )
+
+            if no_readers:
+                for primvar in api.GetAuthoredPrimvars():
+                    type_name = primvar.GetTypeName()
+                    name = primvar.GetPrimvarName()
+                    is_uv = type_name.role == "TextureCoordinate" or (
+                        name == "st" and type_name.scalarType == Sdf.ValueTypeNames.Float2
+                    )
+                    if is_uv and primvar.HasValue():
+                        findings.append(
+                            {
+                                "code": "material_unused_texture_coordinates",
+                                "prim_path": shown(mesh_path),
+                                "material_path": shown(material_path),
+                                "primvar": name,
+                            }
+                        )
+    return findings
+
+
+def check_material_bindings(
+    stage: Usd.Stage, inventory: PrimInventory, materials: dict, findings: list[Finding]
+) -> None:
     """Record meshes and subsets without a computed material, and unused or incomplete materials."""
     shown = inventory.shown
-    mesh_bindings = computed_material_bindings(stage, inventory.mesh_paths)
-    subset_bindings = computed_material_bindings(stage, inventory.geom_subset_paths)
-    computed_materials: Counter[str] = Counter(m for m in mesh_bindings.values() if m)
-    computed_materials.update(m for m in subset_bindings.values() if m)
-    mesh_has_material = {path for path, m in mesh_bindings.items() if m}
-    subset_has_material = {path for path, m in subset_bindings.items() if m}
+    bindings = computed_material_bindings(stage, inventory.mesh_paths + inventory.geom_subset_paths)
+    computed_materials = {material for paths in bindings.values() for material in paths}
+    mesh_has_material = {path for path in inventory.mesh_paths if bindings[path]}
+    subset_has_material = {path for path in inventory.geom_subset_paths if bindings[path]}
 
     materials["mesh_with_computed_material"] = len(mesh_has_material)
     materials["mesh_without_computed_material"] = len(inventory.mesh_paths) - len(mesh_has_material)
-    for mesh_path, material_path in mesh_bindings.items():
-        if material_path is None:
-            add_example(materials["mesh_without_material_examples"], shown(mesh_path))
+    for mesh_path in inventory.mesh_paths:
+        if not bindings[mesh_path]:
+            add_example(materials["mesh_without_material_examples"], shown(mesh_path), MAX_EXAMPLES)
+            findings.append(Finding.create("mesh_without_computed_material", "scene", shown(mesh_path)))
 
     materials["geom_subset_with_computed_material"] = len(subset_has_material)
     materials["geom_subset_without_computed_material"] = len(inventory.geom_subset_paths) - len(subset_has_material)
-    for subset_path, material_path in subset_bindings.items():
-        if material_path is None:
-            add_example(materials["geom_subset_without_material_examples"], shown(subset_path))
+    for subset_path in inventory.geom_subset_paths:
+        if not bindings[subset_path]:
+            add_example(materials["geom_subset_without_material_examples"], shown(subset_path), MAX_EXAMPLES)
+            findings.append(Finding.create("geom_subset_without_computed_material", "scene", shown(subset_path)))
 
     for mesh_path in inventory.mesh_paths:
         subsets = inventory.subsets_by_parent_mesh.get(mesh_path, [])
         if mesh_path in mesh_has_material or any(subset in subset_has_material for subset in subsets):
             continue
         materials["mesh_without_mesh_or_subset_material"] += 1
-        add_example(materials["mesh_without_mesh_or_subset_material_examples"], shown(mesh_path))
+        add_example(materials["mesh_without_mesh_or_subset_material_examples"], shown(mesh_path), MAX_EXAMPLES)
+        findings.append(Finding.create("mesh_without_mesh_or_subset_material", "scene", shown(mesh_path)))
 
     for material_path in inventory.material_paths:
         surface = UsdShade.Material(stage.GetPrimAtPath(material_path)).GetSurfaceOutput()
         if not surface or not surface.HasConnectedSource():
             materials["materials_without_surface_output_count"] += 1
-            add_example(materials["materials_without_surface_output"], shown(material_path))
+            add_example(materials["materials_without_surface_output"], shown(material_path), MAX_EXAMPLES)
+            findings.append(Finding.create("materials_without_surface_output", "scene", shown(material_path)))
 
     materials["material_prim_count"] = len(inventory.material_paths)
     materials["mesh_count"] = len(inventory.mesh_paths)
     materials["geom_subset_count"] = len(inventory.geom_subset_paths)
     materials["bound_materials_used_by_mesh_count"] = len(computed_materials)
-    materials["unbound_material_prim_count"] = len(set(inventory.material_paths) - set(computed_materials))
+    unbound = [path for path in inventory.material_paths if path not in computed_materials]
+    materials["unbound_material_prim_count"] = len(unbound)
+    findings.extend(Finding.create("unbound_material_prim", "scene", shown(path)) for path in unbound)
+    materials["primvar_findings"] = check_material_primvars(stage, inventory, bindings)
+    findings.extend(
+        Finding.create(
+            row["code"],
+            "scene",
+            row["prim_path"],
+            identity="|".join(str(row.get(key, "")) for key in ("material_path", "shader_path", "primvar")),
+            data=row,
+        )
+        for row in materials["primvar_findings"]
+    )
 
 
-def check_assets(used_layers: list[Sdf.Layer], assets_report: dict, error_log: CheckErrorLog) -> None:
+def check_assets(
+    used_layers: list[Sdf.Layer],
+    assets_report: dict,
+    error_log: CheckErrorLog,
+    findings: list[Finding],
+    stage_path: Path,
+) -> None:
     """Classify every authored asset path in the used layers as resolved, missing, or unverifiable."""
     missing_assets: dict[str, set[str]] = defaultdict(set)
     unverifiable_assets: dict[str, set[str]] = defaultdict(set)
+    textures: dict[str, str] = {}
+    udim_sets: dict[str, set[int]] = defaultdict(set)
     for layer in used_layers:
         for asset in authored_asset_paths(layer, error_log):
-            status, identifier = classify_authored_asset(layer, asset)
+            status, identifier, tiles = classify_asset(layer, asset)
             assets_report["authored_asset_count"] += 1
+            texture_path = Ar.SplitPackageRelativePathInner(asset)[1] if Ar.IsPackageRelativePath(asset) else asset
+            extension = Path(texture_path).suffix.lower()
+            if extension in TEXTURE_EXTENSIONS:
+                assets_report["authored_texture_count"] += 1
+                textures[identifier] = extension
+                if UDIM_TOKEN_PATTERN.search(asset):
+                    udim_sets[identifier].update(tiles)
             if status == "resolved":
                 assets_report["resolved_asset_count"] += 1
             elif status == "missing":
@@ -481,11 +792,47 @@ def check_assets(used_layers: list[Sdf.Layer], assets_report: dict, error_log: C
             else:
                 unverifiable_assets[identifier].add(layer.identifier)
 
-    for key, found in (("missing_authored_assets", missing_assets), ("unverifiable_assets", unverifiable_assets)):
+    for key, code, found in (
+        ("missing_authored_assets", "missing_authored_asset", missing_assets),
+        ("unverifiable_assets", "unverifiable_asset", unverifiable_assets),
+    ):
         for asset, layers in sorted(found.items()):
-            add_example(assets_report[key], f"{asset} (authored from {len(layers)} layer(s))", max_items=120)
+            add_example(assets_report[key], f"{asset} (authored from {len(layers)} layer(s))", limit=120)
+            findings.append(
+                Finding.create(
+                    code,
+                    "scene",
+                    identity=relative_asset(asset, stage_path),
+                    data={"asset": asset, "layers": sorted(layers)},
+                )
+            )
     assets_report["missing_authored_asset_count"] = len(missing_assets)
     assets_report["unverifiable_asset_count"] = len(unverifiable_assets)
+    for key, found in (("missing", missing_assets), ("unverifiable", unverifiable_assets)):
+        matches = sorted(textures.keys() & found.keys())
+        assets_report[f"{key}_texture_count"] = len(matches)
+        assets_report[f"{key}_textures"] = matches[:120]
+    assets_report["unique_texture_count"] = len(textures)
+    assets_report["texture_paths"] = sorted(textures)
+    assets_report["texture_extensions"] = dict(sorted(Counter(textures.values()).items()))
+    assets_report["udim_set_count"] = len(udim_sets)
+    for identifier, tiles in sorted(udim_sets.items()):
+        if not tiles:
+            continue
+        gaps = sorted(set(range(min(tiles), max(tiles) + 1)) - tiles)
+        assets_report["udim_tile_coverage_gap_count"] += len(gaps)
+        if gaps:
+            findings.append(
+                Finding.create(
+                    "udim_tile_coverage_gap",
+                    "scene",
+                    identity=relative_asset(identifier, stage_path),
+                    count=len(gaps),
+                    data={"asset": identifier, "tiles": gaps},
+                )
+            )
+        for tile in gaps:
+            add_example(assets_report["udim_tile_coverage_gaps"], f"{identifier} (tile {tile})", limit=120)
 
 
 def sorted_used_layers(stage: Usd.Stage) -> list[Sdf.Layer]:
@@ -502,57 +849,59 @@ def sorted_used_layers(stage: Usd.Stage) -> list[Sdf.Layer]:
     )
 
 
-def analyze(stage_path: Path, prefix_style_pattern: str | None = None) -> dict:
+@stage_audit
+def analyze(stage_path: Path, prefix_style_pattern: str | None = None, *, _run: AuditRun) -> dict:
     """Audit naming, material bindings, and authored asset references on a composed stage."""
     start = time.perf_counter()
     error_log = CheckErrorLog()
     prefix_style_re = re.compile(prefix_style_pattern) if prefix_style_pattern else None
-    stage = Usd.Stage.Open(str(stage_path))
-    if stage is None:
-        raise RuntimeError(f"Could not open stage: {stage_path}")
+    stage = _run.stage
+    findings: list[Finding] = []
 
     used_layers = sorted_used_layers(stage)
     report = new_report(stage_path, stage, used_layers, prefix_style_pattern)
 
-    prims, report["prototype_count"] = prims_with_prototypes(stage)
-    inventory = scan_prims(stage, prims, report, prefix_style_re)
-    check_sibling_names(inventory, report["naming"])
-    check_material_bindings(stage, inventory, report["materials"])
-    check_assets(used_layers, report["assets"], error_log)
+    prims, report["prototype_count"] = _run.inventory or (
+        prims_with_prototypes(stage, include_inactive=True) if _run.include_inactive else prims_with_prototypes(stage)
+    )
+    inventory = scan_prims(stage, prims, report, prefix_style_re, findings)
+    check_sibling_names(inventory, report["naming"], findings)
+    check_material_bindings(stage, inventory, report["materials"], findings)
+    report["structure_findings"] = analyze_structure(
+        stage, prims, used_layers, inventory.shown, error_log, include_inactive=_run.include_inactive
+    )
+    findings.extend(
+        Finding.create(
+            row["code"],
+            "scene",
+            row["prim_path"],
+            data=row,
+            identity=relative_asset(row["layer"], stage_path) if "layer" in row else None,
+        )
+        for row in report["structure_findings"]
+    )
+    with Ar.ResolverContextBinder(stage.GetPathResolverContext()):
+        check_assets(used_layers, report["assets"], error_log, findings, stage_path)
 
     report["prims"] = {
         "total": sum(inventory.type_counts.values()),
         "by_type": dict(inventory.type_counts.most_common()),
     }
     report["check_errors"] = error_log.as_report()
+    findings.extend(record_check_failures(error_log.failures))
+    report["_findings"] = [finding.as_report() for finding in findings]
     report["elapsed_seconds"] = round(time.perf_counter() - start, 3)
     # Convert defaultdicts for JSON stability.
     report["naming"]["examples"] = dict(report["naming"]["examples"])
     return report
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("stage", type=Path)
-    parser.add_argument("--json-out", type=Path)
-    parser.add_argument(
-        "--prefix-style-pattern",
-        help="Optional regex for vendor/package prefix-style names. Disabled by default.",
-    )
-    args = parser.parse_args()
+def main() -> int:
+    """Run the legacy scene audit command."""
+    from usd_scene_audit.cli import legacy_main
 
-    if args.prefix_style_pattern:
-        try:
-            re.compile(args.prefix_style_pattern)
-        except re.error as exc:
-            parser.error(f"invalid --prefix-style-pattern: {exc}")
-
-    report = analyze(args.stage, prefix_style_pattern=args.prefix_style_pattern)
-    payload = json.dumps(report, indent=2, sort_keys=True)
-    if args.json_out:
-        args.json_out.write_text(payload + "\n", encoding="utf-8")
-    print(payload)
+    return legacy_main("scene")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

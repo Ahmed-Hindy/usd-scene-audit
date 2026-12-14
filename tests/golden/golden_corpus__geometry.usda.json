@@ -82,7 +82,7 @@
     "zero_area_triangles": 1
    }
   },
-  "serious_geometry_failures": 13,
+  "serious_geometry_failures": 14,
   "likely_benign_collision_helper_warnings": 1,
   "check_errors": {
    "count": 0,
@@ -2534,7 +2534,627 @@
     },
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "faces_with_repeated_vertices",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "A polygon references the same point more than once.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "indices": [
+        0,
+        1,
+        1,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        1
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "empty_or_negative_faces",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "Faces have zero or negative vertex counts.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      3
+     ]
+    }
+   },
+   {
+    "code": "one_or_two_vertex_faces",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "Faces have too few vertices to form a polygon.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "code": "negative_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "Faces refer to negative point indices.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      -1
+     ]
+    }
+   },
+   {
+    "code": "out_of_range_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "Faces refer to points outside the points array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      9
+     ]
+    }
+   },
+   {
+    "code": "huge_coordinate_points",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "Coordinates exceed the configured magnitude.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "index": 1,
+       "point": [
+        1000000000.0,
+        0.0,
+        0.0
+       ],
+       "max_abs": 1000000000.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "non_finite_points",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "Positions contain NaN or infinity.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_count_index_length_mismatch",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "The face counts do not sum to the index array length.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_points",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "The mesh has no points value.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_face_vertex_counts",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "Face counts are missing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "Face indices are missing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "authored_extent_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "The authored extent disagrees with point bounds.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "primvar_index_out_of_range",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "A primvar index refers outside its value table.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "color",
+       "issue": "primvar_index_out_of_range",
+       "value_count": 2,
+       "bad_index_examples": [
+        5
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "primvar_element_size_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "A primvar array cannot be divided into elementSize groups.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "grouped",
+       "issue": "primvar_element_size_mismatch",
+       "value_count": 5,
+       "element_size": 2
+      }
+     ]
+    }
+   },
+   {
+    "code": "primvar_length_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "Primvar cardinality disagrees with interpolation.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "grouped",
+       "issue": "primvar_length_mismatch",
+       "interpolation": "vertex",
+       "expected": 3,
+       "actual": 2,
+       "value_count": 5,
+       "index_count": 0,
+       "element_size": 2
+      },
+      {
+       "primvar": "uv1",
+       "issue": "primvar_length_mismatch",
+       "interpolation": "faceVarying",
+       "expected": 3,
+       "actual": 0,
+       "value_count": 0,
+       "index_count": 0,
+       "element_size": 1
+      }
+     ]
+    }
+   },
+   {
+    "code": "uv_unusual_interpolation",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "UVs use an unusual interpolation.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "st",
+       "issue": "uv_unusual_interpolation",
+       "interpolation": "uniform"
+      }
+     ]
+    }
+   },
+   {
+    "code": "uv_empty",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "An authored UV channel contains no values.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "uv1",
+       "issue": "uv_empty"
+      }
+     ]
+    }
+   },
+   {
+    "code": "normals_length_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "Normal cardinality disagrees with interpolation.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "issue": "normals_length_mismatch",
+       "interpolation": "faceVarying",
+       "expected": 3,
+       "actual": 2
+      }
+     ]
+    }
+   },
+   {
+    "code": "normals_non_finite",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "Normals contain NaN or infinity.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "issue": "normals_non_finite",
+       "index_examples": [
+        1
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "negative_transform_determinant",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "The transform reverses handedness.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "near_zero_transform_determinant",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "The transform is effectively singular.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "collision_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/proxy/HelperMesh",
+    "normalized_path": "/World/proxy/HelperMesh",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "unknown_helper_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 32,
+   "by_severity": {
+    "error": 17,
+    "warning": 15,
+    "info": 0
+   },
+   "by_code": {
+    "authored_extent_mismatch": 1,
+    "empty_or_negative_faces": 1,
+    "face_vertex_count_index_length_mismatch": 1,
+    "faces_with_repeated_vertices": 1,
+    "huge_coordinate_points": 1,
+    "missing_face_vertex_counts": 1,
+    "missing_face_vertex_indices": 1,
+    "missing_points": 1,
+    "near_zero_transform_determinant": 1,
+    "negative_face_vertex_indices": 1,
+    "negative_transform_determinant": 1,
+    "non_finite_points": 2,
+    "normals_length_mismatch": 1,
+    "normals_non_finite": 1,
+    "one_or_two_vertex_faces": 2,
+    "out_of_range_face_vertex_indices": 1,
+    "primvar_element_size_mismatch": 1,
+    "primvar_index_out_of_range": 1,
+    "primvar_length_mismatch": 2,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1,
+    "uv_empty": 1,
+    "uv_unusual_interpolation": 1,
+    "zero_area_triangles": 5
+   }
+  }
  },
  "geometry_fast_cached": {
   "stage": "<fixtures>/golden_corpus/geometry.usda",
@@ -3925,7 +4545,320 @@
     },
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "empty_or_negative_faces",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "Faces have zero or negative vertex counts.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      3
+     ]
+    }
+   },
+   {
+    "code": "one_or_two_vertex_faces",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "Faces have too few vertices to form a polygon.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "code": "negative_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "Faces refer to negative point indices.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      -1
+     ]
+    }
+   },
+   {
+    "code": "out_of_range_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "Faces refer to points outside the points array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      9
+     ]
+    }
+   },
+   {
+    "code": "huge_coordinate_points",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "Coordinates exceed the configured magnitude.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "index": 1,
+       "point": [
+        1000000000.0,
+        0.0,
+        0.0
+       ],
+       "max_abs": 1000000000.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "non_finite_points",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "Positions contain NaN or infinity.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_count_index_length_mismatch",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "The face counts do not sum to the index array length.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_points",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "The mesh has no points value.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_face_vertex_counts",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "Face counts are missing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "Face indices are missing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "authored_extent_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "The authored extent disagrees with point bounds.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "negative_transform_determinant",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "The transform reverses handedness.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "near_zero_transform_determinant",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "The transform is effectively singular.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 18,
+   "by_severity": {
+    "error": 15,
+    "warning": 3,
+    "info": 0
+   },
+   "by_code": {
+    "authored_extent_mismatch": 1,
+    "empty_or_negative_faces": 1,
+    "face_vertex_count_index_length_mismatch": 1,
+    "huge_coordinate_points": 1,
+    "missing_face_vertex_counts": 1,
+    "missing_face_vertex_indices": 1,
+    "missing_points": 1,
+    "near_zero_transform_determinant": 1,
+    "negative_face_vertex_indices": 1,
+    "negative_transform_determinant": 1,
+    "non_finite_points": 2,
+    "one_or_two_vertex_faces": 2,
+    "out_of_range_face_vertex_indices": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "geometry_standard_frame1": {
   "stage": "<fixtures>/golden_corpus/geometry.usda",
@@ -4008,7 +4941,7 @@
    },
    "collision_like": {}
   },
-  "serious_geometry_failures": 13,
+  "serious_geometry_failures": 14,
   "likely_benign_collision_helper_warnings": 0,
   "check_errors": {
    "count": 0,
@@ -6390,7 +7323,604 @@
     },
     "details": {}
    }
-  ]
+  ],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "faces_with_repeated_vertices",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "A polygon references the same point more than once.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "indices": [
+        0,
+        1,
+        1,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        1
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "empty_or_negative_faces",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "Faces have zero or negative vertex counts.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      3
+     ]
+    }
+   },
+   {
+    "code": "one_or_two_vertex_faces",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "Faces have too few vertices to form a polygon.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "code": "negative_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "Faces refer to negative point indices.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      -1
+     ]
+    }
+   },
+   {
+    "code": "out_of_range_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "Faces refer to points outside the points array.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      9
+     ]
+    }
+   },
+   {
+    "code": "huge_coordinate_points",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "Coordinates exceed the configured magnitude.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "index": 1,
+       "point": [
+        1000000000.0,
+        0.0,
+        0.0
+       ],
+       "max_abs": 1000000000.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "non_finite_points",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "Positions contain NaN or infinity.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "code": "face_vertex_count_index_length_mismatch",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "The face counts do not sum to the index array length.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_points",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "The mesh has no points value.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_face_vertex_counts",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "Face counts are missing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "missing_face_vertex_indices",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "Face indices are missing.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "authored_extent_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "The authored extent disagrees with point bounds.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "primvar_index_out_of_range",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "A primvar index refers outside its value table.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "color",
+       "issue": "primvar_index_out_of_range",
+       "value_count": 2,
+       "bad_index_examples": [
+        5
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "primvar_element_size_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "A primvar array cannot be divided into elementSize groups.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "grouped",
+       "issue": "primvar_element_size_mismatch",
+       "value_count": 5,
+       "element_size": 2
+      }
+     ]
+    }
+   },
+   {
+    "code": "primvar_length_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "Primvar cardinality disagrees with interpolation.",
+    "identity": null,
+    "count": 2,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "grouped",
+       "issue": "primvar_length_mismatch",
+       "interpolation": "vertex",
+       "expected": 3,
+       "actual": 2,
+       "value_count": 5,
+       "index_count": 0,
+       "element_size": 2
+      },
+      {
+       "primvar": "uv1",
+       "issue": "primvar_length_mismatch",
+       "interpolation": "faceVarying",
+       "expected": 3,
+       "actual": 0,
+       "value_count": 0,
+       "index_count": 0,
+       "element_size": 1
+      }
+     ]
+    }
+   },
+   {
+    "code": "uv_unusual_interpolation",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "UVs use an unusual interpolation.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "st",
+       "issue": "uv_unusual_interpolation",
+       "interpolation": "uniform"
+      }
+     ]
+    }
+   },
+   {
+    "code": "uv_empty",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "An authored UV channel contains no values.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "primvar": "uv1",
+       "issue": "uv_empty"
+      }
+     ]
+    }
+   },
+   {
+    "code": "normals_length_mismatch",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "Normal cardinality disagrees with interpolation.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "issue": "normals_length_mismatch",
+       "interpolation": "faceVarying",
+       "expected": 3,
+       "actual": 2
+      }
+     ]
+    }
+   },
+   {
+    "code": "normals_non_finite",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "Normals contain NaN or infinity.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "issue": "normals_non_finite",
+       "index_examples": [
+        1
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "code": "negative_transform_determinant",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "The transform reverses handedness.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "near_zero_transform_determinant",
+    "domain": "geometry",
+    "severity": "error",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "The transform is effectively singular.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": []
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/proxy/HelperMesh",
+    "normalized_path": "/World/proxy/HelperMesh",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "unknown_helper_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "zero_area_triangles",
+    "domain": "geometry",
+    "severity": "warning",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "A triangle has area at or below the configured tolerance.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "category": "render_like",
+     "details": [
+      {
+       "triangle_indices": [
+        0,
+        1,
+        2
+       ],
+       "area": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 31,
+   "by_severity": {
+    "error": 17,
+    "warning": 14,
+    "info": 0
+   },
+   "by_code": {
+    "authored_extent_mismatch": 1,
+    "empty_or_negative_faces": 1,
+    "face_vertex_count_index_length_mismatch": 1,
+    "faces_with_repeated_vertices": 1,
+    "huge_coordinate_points": 1,
+    "missing_face_vertex_counts": 1,
+    "missing_face_vertex_indices": 1,
+    "missing_points": 1,
+    "near_zero_transform_determinant": 1,
+    "negative_face_vertex_indices": 1,
+    "negative_transform_determinant": 1,
+    "non_finite_points": 2,
+    "normals_length_mismatch": 1,
+    "normals_non_finite": 1,
+    "one_or_two_vertex_faces": 2,
+    "out_of_range_face_vertex_indices": 1,
+    "primvar_element_size_mismatch": 1,
+    "primvar_index_out_of_range": 1,
+    "primvar_length_mismatch": 2,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1,
+    "uv_empty": 1,
+    "uv_unusual_interpolation": 1,
+    "zero_area_triangles": 4
+   }
+  }
  },
  "names": {
   "stage": "<fixtures>/golden_corpus/geometry.usda",
@@ -6443,7 +7973,96 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 3,
+   "by_severity": {
+    "error": 3,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
+  }
  },
  "names_prefix": {
   "stage": "<fixtures>/golden_corpus/geometry.usda",
@@ -6503,6 +8122,135 @@
   },
   "name_oddity_counts": {
    "non_prefix_style": 3
+  },
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Rock_COL"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Dup_A"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/Dup_B"
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 6,
+   "by_severity": {
+    "error": 3,
+    "warning": 3,
+    "info": 0
+   },
+   "by_code": {
+    "non_prefix_style": 3,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
   }
  },
  "scene": {
@@ -6597,7 +8345,8 @@
    ],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,
@@ -6605,11 +8354,529 @@
    "missing_authored_asset_count": 0,
    "missing_authored_assets": [],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Empty",
+    "normalized_path": "/World/Empty",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/proxy/HelperMesh",
+    "normalized_path": "/World/proxy/HelperMesh",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Animated",
+    "normalized_path": "/World/Animated",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Empty",
+    "normalized_path": "/World/Empty",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/proxy/HelperMesh",
+    "normalized_path": "/World/proxy/HelperMesh",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Animated",
+    "normalized_path": "/World/Animated",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 41,
+   "by_severity": {
+    "error": 3,
+    "warning": 19,
+    "info": 19
+   },
+   "by_code": {
+    "mesh_without_computed_material": 19,
+    "mesh_without_mesh_or_subset_material": 19,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
   }
  },
  "scene_prefix": {
@@ -6710,7 +8977,8 @@
    ],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 0,
@@ -6718,11 +8986,563 @@
    "missing_authored_asset_count": 0,
    "missing_authored_assets": [],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 0,
+   "unique_texture_count": 0,
+   "missing_texture_count": 0,
+   "missing_textures": [],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {},
+   "texture_paths": []
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Empty",
+    "normalized_path": "/World/Empty",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/proxy/HelperMesh",
+    "normalized_path": "/World/proxy/HelperMesh",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Animated",
+    "normalized_path": "/World/Animated",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_computed_material",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "A mesh has no computed mesh-level material.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Repeated",
+    "normalized_path": "/World/Repeated",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Degenerate",
+    "normalized_path": "/World/Degenerate",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/NegIndex",
+    "normalized_path": "/World/NegIndex",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/OutOfRange",
+    "normalized_path": "/World/OutOfRange",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Huge",
+    "normalized_path": "/World/Huge",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/NaN",
+    "normalized_path": "/World/NaN",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Mismatch",
+    "normalized_path": "/World/Mismatch",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Empty",
+    "normalized_path": "/World/Empty",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/NoTopology",
+    "normalized_path": "/World/NoTopology",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/BadExtent",
+    "normalized_path": "/World/BadExtent",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Primvars",
+    "normalized_path": "/World/Primvars",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Normals",
+    "normalized_path": "/World/Normals",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Flipped/Mesh",
+    "normalized_path": "/World/Flipped/Mesh",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Flat/Mesh",
+    "normalized_path": "/World/Flat/Mesh",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Rock_COL",
+    "normalized_path": "/World/Rock_COL",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/proxy/HelperMesh",
+    "normalized_path": "/World/proxy/HelperMesh",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Animated",
+    "normalized_path": "/World/Animated",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Dup_A",
+    "normalized_path": "/World/Dup_A",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "mesh_without_mesh_or_subset_material",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/Dup_B",
+    "normalized_path": "/World/Dup_B",
+    "message": "No material is computed on the mesh or any subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify its linear scale in metersPerUnit.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> does not specify an upAxis.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdGeomValidators:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   },
+   {
+    "code": "usdValidation:StageMetadataChecker.MissingDefaultPrim",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": "/",
+    "normalized_path": "/",
+    "message": "Stage with root layer <<fixtures>/golden_corpus/geometry.usda> has an invalid or missing defaultPrim.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "validator": "usdValidation:StageMetadataChecker",
+     "sites": [
+      "/"
+     ],
+     "layers": []
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 44,
+   "by_severity": {
+    "error": 3,
+    "warning": 22,
+    "info": 19
+   },
+   "by_code": {
+    "mesh_without_computed_material": 19,
+    "mesh_without_mesh_or_subset_material": 19,
+    "non_prefix_style": 3,
+    "usdGeomValidators:StageMetadataChecker.MissingMetersPerUnitMetadata": 1,
+    "usdGeomValidators:StageMetadataChecker.MissingUpAxisMetadata": 1,
+    "usdValidation:StageMetadataChecker.MissingDefaultPrim": 1
+   }
   }
  }
 }

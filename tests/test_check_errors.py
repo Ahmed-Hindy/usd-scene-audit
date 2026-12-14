@@ -148,7 +148,7 @@ def test_scene_report_exposes_check_errors(stage_path) -> None:
 
 @pytest.mark.expects_check_errors
 def test_scene_records_unreadable_layer_fields(monkeypatch, stage_path) -> None:
-    """An unreadable Sdf field could hide an asset reference, so it must be logged."""
+    """Unreadable Sdf fields can hide assets or metadata and must be logged."""
 
     def exploding_get_info(self, field):
         raise RuntimeError(f"cannot read {field}")
@@ -159,7 +159,7 @@ def test_scene_records_unreadable_layer_fields(monkeypatch, stage_path) -> None:
 
     assert report["check_errors"]["count"] > 0
     checks = {entry["check"] for entry in report["check_errors"]["examples"]}
-    assert checks == {"authored_asset_paths"}
+    assert checks == {"authored_asset_paths", "layer_unit_findings"}
     assert "cannot read" in report["check_errors"]["examples"][0]["error"]
 
 

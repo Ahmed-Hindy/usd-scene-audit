@@ -3,8 +3,8 @@
     """A wholly valid static mesh: authored extent matching its points, vertex
     normals, and a UV primvar.
 
-    This is the false-positive guard for the whole corpus. Any finding reported
-    against this stage is a bug in the audit, not in the asset.
+    The geometry audit must report zero findings. The mesh intentionally has
+    no material binding. Use clean_all_domains.usda for a fully bound stage.
     """
     defaultPrim = "World"
     metersPerUnit = 1

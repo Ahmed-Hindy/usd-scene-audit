@@ -36,7 +36,67 @@
   "worst_meshes": [],
   "largest_meshes_by_points": [],
   "largest_meshes_by_faces": [],
-  "largest_meshes_by_extent": []
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "exhaustive",
+   "mesh_cache_mode": "off",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 1,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
+  }
  },
  "geometry_fast_cached": {
   "stage": "<fixtures>/assets_missing_texture.usda",
@@ -75,7 +135,67 @@
   "worst_meshes": [],
   "largest_meshes_by_points": [],
   "largest_meshes_by_faces": [],
-  "largest_meshes_by_extent": []
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "fast",
+   "mesh_cache_mode": "face-hash",
+   "frame": null,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 1,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
+  }
  },
  "geometry_standard_frame1": {
   "stage": "<fixtures>/assets_missing_texture.usda",
@@ -114,7 +234,67 @@
   "worst_meshes": [],
   "largest_meshes_by_points": [],
   "largest_meshes_by_faces": [],
-  "largest_meshes_by_extent": []
+  "largest_meshes_by_extent": [],
+  "options": {
+   "zero_area_epsilon": 1e-12,
+   "huge_coord_threshold": 1000000.0,
+   "extent_tolerance": 0.0001,
+   "geometry_engine": "numpy",
+   "audit_mode": "standard",
+   "mesh_cache_mode": "off",
+   "frame": 1.0,
+   "time_samples": "none",
+   "max_samples": 100,
+   "max_displacement_ratio": 10.0,
+   "naming_policy": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 1,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
+  }
  },
  "names": {
   "stage": "<fixtures>/assets_missing_texture.usda",
@@ -164,7 +344,60 @@
    "count": 0,
    "examples": []
   },
-  "name_oddity_counts": {}
+  "name_oddity_counts": {},
+  "options": {
+   "prefix_style_pattern": null,
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 1,
+   "by_severity": {
+    "error": 1,
+    "warning": 0,
+    "info": 0
+   },
+   "by_code": {
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
+  }
  },
  "names_prefix": {
   "stage": "<fixtures>/assets_missing_texture.usda",
@@ -220,6 +453,86 @@
   },
   "name_oddity_counts": {
    "non_prefix_style": 2
+  },
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "naming_policy": null,
+   "text_lint": false,
+   "text_allowed_terms": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/mtl/Surface/preview",
+    "normalized_path": "/World/mtl/Surface/preview",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/mtl/Surface/preview"
+    }
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "names",
+    "severity": "warning",
+    "prim_path": "/World/mtl/Surface/albedo",
+    "normalized_path": "/World/mtl/Surface/albedo",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {
+     "example": "/World/mtl/Surface/albedo"
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 3,
+   "by_severity": {
+    "error": 1,
+    "warning": 2,
+    "info": 0
+   },
+   "by_code": {
+    "non_prefix_style": 2,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
   }
  },
  "scene": {
@@ -275,7 +588,8 @@
    "mesh_without_mesh_or_subset_material_examples": [],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 1,
@@ -285,11 +599,108 @@
     "<fixtures>/tex/absent.exr (authored from 1 layer(s))"
    ],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 1,
+   "unique_texture_count": 1,
+   "missing_texture_count": 1,
+   "missing_textures": [
+    "<fixtures>/tex/absent.exr"
+   ],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 1
+   },
+   "texture_paths": [
+    "<fixtures>/tex/absent.exr"
+   ]
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": null,
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "unbound_material_prim",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/mtl/Surface",
+    "normalized_path": "/World/mtl/Surface",
+    "message": "A Material is not used by any audited mesh or subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/tex/absent.exr",
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 3,
+   "by_severity": {
+    "error": 2,
+    "warning": 0,
+    "info": 1
+   },
+   "by_code": {
+    "missing_authored_asset": 1,
+    "unbound_material_prim": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
   }
  },
  "scene_prefix": {
@@ -350,7 +761,8 @@
    "mesh_without_mesh_or_subset_material_examples": [],
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
-   "materials_without_surface_output_count": 0
+   "materials_without_surface_output_count": 0,
+   "primvar_findings": []
   },
   "assets": {
    "authored_asset_count": 1,
@@ -360,11 +772,131 @@
     "<fixtures>/tex/absent.exr (authored from 1 layer(s))"
    ],
    "unverifiable_asset_count": 0,
-   "unverifiable_assets": []
+   "unverifiable_assets": [],
+   "authored_texture_count": 1,
+   "unique_texture_count": 1,
+   "missing_texture_count": 1,
+   "missing_textures": [
+    "<fixtures>/tex/absent.exr"
+   ],
+   "unverifiable_texture_count": 0,
+   "unverifiable_textures": [],
+   "udim_set_count": 0,
+   "udim_tile_coverage_gap_count": 0,
+   "udim_tile_coverage_gaps": [],
+   "texture_extensions": {
+    ".exr": 1
+   },
+   "texture_paths": [
+    "<fixtures>/tex/absent.exr"
+   ]
   },
   "check_errors": {
    "count": 0,
    "examples": []
+  },
+  "structure_findings": [],
+  "options": {
+   "prefix_style_pattern": "[A-Z][A-Za-z0-9]*",
+   "skip_builtin_validators": false,
+   "include_inactive": false,
+   "load_payloads": true
+  },
+  "traversal": {
+   "include_inactive": false,
+   "skipped_inactive_prim_count": 0,
+   "skipped_undefined_prim_count": 0,
+   "skipped_abstract_prim_count": 0,
+   "skipped_unloaded_prim_count": 0,
+   "unloaded_payload_count": 0,
+   "unloaded_payload_paths": []
+  },
+  "tool_version": "1.0.0",
+  "schema_version": 2,
+  "usd_version": "0.26.5",
+  "diagnostics": [],
+  "diagnostic_count": 0,
+  "findings": [
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/mtl/Surface/preview",
+    "normalized_path": "/World/mtl/Surface/preview",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "non_prefix_style",
+    "domain": "scene",
+    "severity": "warning",
+    "prim_path": "/World/mtl/Surface/albedo",
+    "normalized_path": "/World/mtl/Surface/albedo",
+    "message": "A name fails the configured prefix pattern.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "unbound_material_prim",
+    "domain": "scene",
+    "severity": "info",
+    "prim_path": "/World/mtl/Surface",
+    "normalized_path": "/World/mtl/Surface",
+    "message": "A Material is not used by any audited mesh or subset.",
+    "identity": null,
+    "count": 1,
+    "data": {}
+   },
+   {
+    "code": "missing_authored_asset",
+    "domain": "scene",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "The USD resolver could not find an authored asset.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "asset": "<fixtures>/tex/absent.exr",
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   },
+   {
+    "code": "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency",
+    "domain": "openusd",
+    "severity": "error",
+    "prim_path": null,
+    "normalized_path": null,
+    "message": "Found unresolvable external dependency '<fixtures>/tex/absent.exr'.",
+    "identity": "tex/absent.exr",
+    "count": 1,
+    "data": {
+     "validator": "usdUtilsValidators:MissingReferenceValidator",
+     "sites": [],
+     "layers": [
+      "<fixtures>/assets_missing_texture.usda"
+     ]
+    }
+   }
+  ],
+  "finding_summary": {
+   "total": 5,
+   "by_severity": {
+    "error": 2,
+    "warning": 2,
+    "info": 1
+   },
+   "by_code": {
+    "missing_authored_asset": 1,
+    "non_prefix_style": 2,
+    "unbound_material_prim": 1,
+    "usdUtilsValidators:MissingReferenceValidator.UnresolvableDependency": 1
+   }
   }
  }
 }

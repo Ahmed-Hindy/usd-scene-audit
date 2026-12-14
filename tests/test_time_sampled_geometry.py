@@ -76,15 +76,53 @@ def test_missing_points_are_still_reported(stage_path) -> None:
 
 
 def test_topology_change_across_time_reports_no_false_findings(stage_path) -> None:
-    """Time-varying defects are out of scope here, but must not fire falsely.
-
-    This stage is valid at its earliest time sample and corrupt later on. Until
-    time-sampled auditing lands, the correct behaviour is to report nothing
-    rather than to report the wrong thing.
-    """
+    """The default single-frame audit finds the stage valid at its start frame."""
     report = audit(stage_path("animated_topology_change.usda"))
 
     assert report["summary_counts"] == {}
+
+
+@pytest.mark.parametrize("mode", ["attribute", "stage-range"])
+def test_temporal_audit_reports_non_finite_points_and_count_changes(stage_path, mode) -> None:
+    path = stage_path("animated_topology_change.usda")
+    report = audit(path, time_samples=mode)
+    details = report["worst_meshes"][0]["details"]
+
+    assert report["summary_counts"]["animated_point_count_change"] == 1
+    assert details["animated_point_count_change"][0]["time"] == 8
+    assert any(sample["time"] == 5 for sample in details["animated_non_finite_points"])
+    assert "mesh.time_samples" in report["phase_timings"]
+    assert report["time_sampling"]["mode"] == mode
+
+
+def test_temporal_audit_is_opt_in_and_respects_sample_budget(stage_path) -> None:
+    path = stage_path("animated_topology_change.usda")
+    default = audit(path)
+    bounded = audit(path, time_samples="attribute", max_samples=2)
+    assert "mesh.time_samples" not in default["phase_timings"]
+    assert "time_sampling" not in default
+    assert bounded["summary_counts"] == {"animated_point_count_change": 1}
+    assert bounded["worst_meshes"][0]["details"]["animated_point_count_change"][0]["previous_time"] == 1
+
+
+def test_temporal_audit_compares_extent_displacement_and_timeline(tmp_path) -> None:
+    path = tmp_path / "animated.usda"
+    stage = Usd.Stage.CreateNew(str(path))
+    stage.SetStartTimeCode(1)
+    stage.SetEndTimeCode(2)
+    mesh = UsdGeom.Mesh.Define(stage, "/Mesh")
+    mesh.CreateFaceVertexCountsAttr([3])
+    mesh.CreateFaceVertexIndicesAttr([0, 1, 2])
+    mesh.CreateExtentAttr([(0, 0, 0), (1, 1, 0)])
+    mesh.CreatePointsAttr().Set([(0, 0, 0), (1, 0, 0), (0, 1, 0)], 1)
+    mesh.GetPointsAttr().Set([(100, 0, 0), (101, 0, 0), (100, 1, 0)], 3)
+    stage.GetRootLayer().Save()
+
+    assert audit(path, time_samples="attribute")["summary_counts"] == {
+        "geometry_samples_outside_stage_range": 1,
+        "animated_points_outside_static_extent": 1,
+        "animated_large_point_displacement": 1,
+    }
 
 
 # --------------------------------------------------------------- time code plumbing
