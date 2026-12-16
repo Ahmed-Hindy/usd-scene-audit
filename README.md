@@ -1,84 +1,47 @@
 # USD Scene Audit
 
-Audit composed OpenUSD stages for geometry defects, naming and hierarchy
-problems, material bindings, and authored asset references. The audits include
-instance prototypes so shared geometry is checked once.
+Find broken mesh data, missing textures, and naming or material issues before publishing an OpenUSD scene. The command-line tool also checks geometry shared by instances.
 
-## Installation
+## Run your first audit
+
+Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). Clone the repository and try the included sample scene.
 
 ```sh
-uv --system-certs sync
+git clone https://github.com/Ahmed-Hindy/usd-scene-audit.git
+cd usd-scene-audit
+uv --system-certs sync --locked
 uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda
 ```
 
-Install the optional Numba engine with `uv --system-certs sync --extra numba`
-when the audit spends significant time on exact mesh face checks.
-
-The examples use paths relative to the repository root. On Windows, PowerShell
-also accepts these paths. Quote paths with spaces, such as
-`"C:\Assets\OpenChessSet\chess_set.usda"`.
-
-## Commands
-
-| Command | What it checks | Guide |
-|---|---|---|
-| `usd-audit geometry` | Mesh topology, points, normals, primvars, extents, transforms, subdivision, subsets, and supported non-mesh geometry | [Geometry audit](docs/geometry-audit.md) |
-| `usd-audit names` | Prim names, sibling collisions, hierarchy structure, project naming conventions, and optional metadata text | [Names and hierarchy audit](docs/names-hierarchy-audit.md) |
-| `usd-audit scene` | Stage composition, authored assets and texture patterns, material coverage, and shader primvar requirements | [Scene audit](docs/scene-audit.md) |
-| `usd-audit all` | All three audits using one composed stage and one summary | [Report schema](docs/report-schema.md) |
+The sample should report **1 mesh, 5 prims, 1 material, and 0 findings**. To check your own scene and save a report, replace `scene.usda` with your file path.
 
 ```sh
-uv --system-certs run usd-audit geometry tests/fixtures/static_mesh_out_of_range_indices.usda
-uv --system-certs run usd-audit names tests/fixtures/golden_corpus/naming.usda
-uv --system-certs run usd-audit scene tests/fixtures/assets_missing_texture.usda
+uv --system-certs run usd-audit all "scene.usda" --json-out report.json
 ```
 
-The older commands `usd-geometry-audit`, `usd-names-hierarchy-audit`, and
-`usd-scene-audit` map to the corresponding subcommands and emit a deprecation
-notice. The legacy scene and names commands keep JSON as the default stdout
-format. Use `--format summary` for console output. The USD Working Group's OpenChessSet is a larger example with referenced
-geometry and MaterialX assets.
-[OpenChessSet](https://github.com/usd-wg/assets/tree/main/full_assets/OpenChessSet)
+Using the [v1.0.0 release](https://github.com/Ahmed-Hindy/usd-scene-audit/releases/tag/v1.0.0)? It ships [three separate commands](https://github.com/Ahmed-Hindy/usd-scene-audit/tree/v1.0.0#commands). The combined `usd-audit` command is available on `main`.
 
-## Reports and CI
+## Choose what to check
 
-The default console summary groups findings by severity and code. Select
-`--format json`, `--format sarif`, `--format markdown`, or `--format csv` for stdout.
-Use `--json-out` to save the full JSON report alongside any console output.
+Keep `all` to run every audit, or replace it with one of these commands.
+
+| Command | What it checks |
+| --- | --- |
+| [`geometry`](docs/geometry-audit.md) | Mesh topology, normals, primvars, bounds, and transforms |
+| [`names`](docs/names-hierarchy-audit.md) | Prim names, hierarchy, and studio naming rules |
+| [`scene`](docs/scene-audit.md) | Missing assets, texture paths, composition, and material bindings |
+
+The summary groups findings by severity and code. Look up a code in the [check reference](docs/check-reference.md) for suggested fixes.
+
+## Catch new errors in CI
+
+Save a baseline before editing the scene. Run the second command after your changes.
 
 ```sh
-uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda --json-out usd_audit.json
+uv --system-certs run usd-audit all "scene.usda" --write-baseline baseline.json
+uv --system-certs run usd-audit all "scene.usda" --baseline baseline.json --fail-on serious
 ```
 
-Use `--only CODE` or `--ignore CODE` to select findings by code. Repeat the flags
-to select multiple codes. Each finding carries a severity, a prim path when one
-is available, a message, and an occurrence count. The check reference describes
-the built-in codes and their remedies. [Check reference](docs/check-reference.md)
+The comparison counts new, fixed, and unchanged findings. With these options, new errors return exit code `1`. A successful check returns `0`, and invalid input or a failed run returns `2`.
 
-Use `--fail-on serious` to gate error-level findings and `--fail-on any` to gate
-every severity. `--fail-threshold N` allows up to N matching occurrences.
-The default policy `--fail-on never` allows any number of findings.
-
-| Exit code | Meaning |
-|---|---|
-| 0 | Audit completed within the selected threshold |
-| 1 | Findings exceeded the selected threshold |
-| 2 | Invalid input, an unopenable stage, or an audit execution error |
-
-```sh
-uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda --write-baseline usd_audit_baseline.json
-uv --system-certs run usd-audit all tests/fixtures/clean_all_domains.usda --baseline usd_audit_baseline.json --fail-on serious
-```
-
-A baseline limits the actionable report and exit gate to new finding identities.
-The report also counts fixed and unchanged identities. Shared thresholds, naming
-policies, and reviewed exceptions can live in `.usd-audit.toml`.
-[Audit configuration](docs/configuration.md)
-
-Every run records OpenUSD diagnostics and validator results. The
-`--skip-builtin-validators` switch runs the project's checks alone. By default,
-payloads load during the audit. Use `--load-none` for a composition inventory with
-payloads unloaded and `--include-inactive` to check inactive prims accessible to
-OpenUSD. The report records traversal coverage.
-
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Configuration](docs/configuration.md) · [Report formats](docs/report-schema.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
