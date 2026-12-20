@@ -17,6 +17,7 @@ from pxr import Tf
 
 from usd_scene_audit import __version__, geometry, names_hierarchy, scene
 from usd_scene_audit.config import AuditConfig, load_config
+from usd_scene_audit.directory import USD_STAGE_EXTENSIONS
 from usd_scene_audit.findings import REGISTRY
 from usd_scene_audit.naming_policy import load_naming_policy, validate_pattern
 from usd_scene_audit.reporting import (
@@ -24,6 +25,7 @@ from usd_scene_audit.reporting import (
     AuditRun,
     builtin_findings,
     finding_summary,
+    provenance,
 )
 
 AUDITS = {"geometry": geometry.analyze, "names": names_hierarchy.analyze, "scene": scene.analyze}
@@ -38,9 +40,14 @@ def nonnegative_int(value: str) -> int:
     return number
 
 
-def add_common_options(parser: argparse.ArgumentParser) -> None:
+def add_common_options(parser: argparse.ArgumentParser, *, directory: bool = False) -> None:
     """Register options shared by every audit command."""
-    parser.add_argument("stage", type=Path)
+    if directory:
+        target = parser.add_mutually_exclusive_group(required=True)
+        target.add_argument("stage", type=Path, nargs="?", default=None)
+        target.add_argument("--directory", type=Path, help="Audit published stages in a package directory.")
+    else:
+        parser.add_argument("stage", type=Path)
     parser.add_argument("--config", type=Path, help="Load audit defaults and suppressions from a TOML file.")
     parser.add_argument("--format", choices=("summary", "json", "sarif", "markdown", "csv"), help="Stdout format.")
     parser.add_argument("--json-out", type=Path, help="Also write the full JSON report to this file.")
@@ -72,7 +79,7 @@ def add_common_options(parser: argparse.ArgumentParser) -> None:
 
 def add_audit_options(parser: argparse.ArgumentParser, domain: str) -> None:
     """Register the audit options relevant to a domain."""
-    add_common_options(parser)
+    add_common_options(parser, directory=domain == "scene")
     if domain in {"geometry", "all"}:
         geometry.add_cli_options(parser)
     if domain in {"names", "scene", "all"}:
@@ -149,6 +156,8 @@ def load_baseline(path: Path) -> list[dict]:
     value = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict) or value.get("schema_version") != SCHEMA_VERSION:
         raise ValueError(f"baseline {path} must use report schema {SCHEMA_VERSION}")
+    if "directory" in value:
+        raise ValueError("a directory report cannot be used as a single-stage baseline")
     findings = value.get("findings")
     if not isinstance(findings, list):
         raise ValueError(f"baseline {path} has no findings list")
@@ -234,7 +243,8 @@ def sarif(report: dict) -> dict:
             rule["shortDescription"] = {"text": check.meaning}
             rule["help"] = {"text": check.remediation}
         rules[code] = rule
-        location = {"physicalLocation": {"artifactLocation": {"uri": stage_uri}}}
+        uri = Path(row["stage"]).resolve().as_uri() if "stage" in row else stage_uri
+        location = {"physicalLocation": {"artifactLocation": {"uri": uri}}}
         if row["prim_path"]:
             location["logicalLocations"] = [{"fullyQualifiedName": row["prim_path"], "kind": "prim"}]
         results.append(
@@ -269,7 +279,13 @@ def render_summary(domain: str, report: dict) -> str:
             lines.append(f"Meshes with no record: {report['unaudited_mesh_count']}")
     if domain == "names":
         lines.append(f"Prims scanned: {report['total_prims_including_prototypes']}")
-    if domain == "scene":
+    if "directory" in report:
+        lines = [
+            f"Directory: {report['directory']}",
+            f"Stages audited: {report['audited_stage_count']}/{report['stage_count']}",
+        ]
+        lines.extend(f"Failed: {item['stage']} ({item['error']})" for item in report["failures"])
+    elif domain == "scene":
         lines.append(
             f"Prims scanned: {report['prims']['total']} | Materials: {report['materials']['material_prim_count']}"
         )
@@ -303,6 +319,10 @@ def render(domain: str, report: dict, output_format: str) -> str:
         payload = sarif(report) if output_format == "sarif" else report
         return json.dumps(payload, indent=2, ensure_ascii=False)
     columns = ("code", "severity", "prim_path", "count", "message")
+    headings = ("Code", "Severity", "Prim path", "Count", "Message")
+    if "directory" in report:
+        columns = ("stage", *columns)
+        headings = ("Stage", *headings)
     rows = [[str(row.get(key) if row.get(key) is not None else "") for key in columns] for row in report["findings"]]
     if output_format == "csv":
         output = io.StringIO(newline="")
@@ -310,7 +330,6 @@ def render(domain: str, report: dict, output_format: str) -> str:
         writer.writerow(columns)
         writer.writerows(rows)
         return output.getvalue().rstrip("\r\n")
-    headings = ("Code", "Severity", "Prim path", "Count", "Message")
     table = [list(headings), ["---"] * len(headings), *rows]
     return "\n".join(
         [
@@ -330,10 +349,36 @@ def exit_status(report: dict, policy: str, threshold: int) -> int:
     return 0
 
 
+def directory_report(path: Path, options: dict, config: AuditConfig) -> dict:
+    """Audit each published stage with a single package-wide policy."""
+
+    def audit_stage(stage: Path) -> dict:
+        report = dispatch("scene", stage, options)
+        apply_filters(report, options, config)
+        return report
+
+    package = scene.analyze_directory(path, analyze_stage=audit_stage)
+    reports = package["reports"]
+    rows = [dict(row, stage=report["stage"]) for report in reports for row in report["findings"]]
+    package.update(
+        provenance(),
+        stage=str(path),
+        findings=rows,
+        finding_summary=finding_summary(rows),
+        diagnostic_count=sum(report["diagnostic_count"] for report in reports),
+    )
+    return package
+
+
 def run(parser: argparse.ArgumentParser, domain: str, given: dict) -> int:
     """Resolve effective options and execute the audit and its output policy."""
     try:
-        stage_path = given["stage"]
+        directory = given.get("directory")
+        stage_path = directory or given["stage"]
+        if directory and ("baseline" in given or "write_baseline" in given):
+            raise ValueError("baselines require a single input stage")
+        if directory and "json_out" in given and given["json_out"].resolve().suffix.lower() in USD_STAGE_EXTENSIONS:
+            raise ValueError("a directory report cannot overwrite a USD file")
         config = load_config(stage_path, given.get("config"))
         options = {**config.options, **given}
         if "naming_policy" in given:
@@ -350,7 +395,11 @@ def run(parser: argparse.ArgumentParser, domain: str, given: dict) -> int:
             raise ValueError("an output path cannot overwrite the input stage")
         baseline_path = given.get("baseline")
         baseline = load_baseline(baseline_path) if baseline_path else None
-        report = dispatch(domain, stage_path, options)
+        if directory:
+            report = directory_report(directory, options, config)
+        else:
+            report = dispatch(domain, stage_path, options)
+            apply_filters(report, options, config)
         report["cli"] = {
             "audit": domain,
             "format": options.get("format", "summary"),
@@ -359,7 +408,6 @@ def run(parser: argparse.ArgumentParser, domain: str, given: dict) -> int:
             "fail_on": options.get("fail_on", "never"),
             "fail_threshold": options.get("fail_threshold", 0),
         }
-        apply_filters(report, options, config)
         if path := given.get("write_baseline"):
             write_json(path, report)
         if baseline is not None:
@@ -369,6 +417,8 @@ def run(parser: argparse.ArgumentParser, domain: str, given: dict) -> int:
         if path := given.get("json_out"):
             write_json(path, report)
         print(render(domain, report, report["cli"]["format"]))
+        if report.get("failed_stage_count"):
+            return 2
         return exit_status(report, report["cli"]["fail_on"], report["cli"]["fail_threshold"])
     except (OSError, ValueError, RuntimeError, Tf.ErrorException) as error:
         parser.error(str(error))

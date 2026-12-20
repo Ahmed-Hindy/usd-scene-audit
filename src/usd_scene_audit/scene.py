@@ -19,6 +19,8 @@ from usd_scene_audit.common import (
     add_example,
     prims_with_prototypes,
 )
+from usd_scene_audit.directory import analyze_directory as analyze_directory
+from usd_scene_audit.directory import discover_stages as discover_stages
 from usd_scene_audit.findings import Finding
 from usd_scene_audit.reporting import AuditRun, record_check_failures, relative_asset, stage_audit
 from usd_scene_audit.scene_structure import analyze_structure
@@ -315,13 +317,26 @@ class PrimInventory:
 
 def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer], prefix_style_pattern) -> dict:
     """Return the report skeleton, with every count at zero and every list empty."""
+    root_layer = stage.GetRootLayer()
+    default_prim = stage.GetDefaultPrim()
     return {
         "stage": str(stage_path),
-        "root_layer": stage.GetRootLayer().identifier,
-        "default_prim": str(stage.GetDefaultPrim().GetPath()) if stage.GetDefaultPrim() else None,
+        "root_layer": root_layer.identifier,
+        "default_prim": str(default_prim.GetPath()) if default_prim else None,
         "meters_per_unit": UsdGeom.GetStageMetersPerUnit(stage),
         "up_axis": UsdGeom.GetStageUpAxis(stage),
         "layer_count": len(used_layers),
+        "composition": {
+            "default_prim_missing": not bool(default_prim),
+            "has_authored_meters_per_unit": root_layer.pseudoRoot.HasInfo("metersPerUnit"),
+            "has_authored_up_axis": root_layer.pseudoRoot.HasInfo("upAxis"),
+            "root_sublayer_count": len(root_layer.subLayerPaths),
+            "authored_payload_prim_count": 0,
+            "variant_set_count": 0,
+            "variant_selection_count": 0,
+            "invalid_variant_selection_count": 0,
+            "invalid_variant_selections": [],
+        },
         "prims": {},
         "prototype_count": 0,
         "naming_policy": {
@@ -361,6 +376,12 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
             "geom_subset_without_material_examples": [],
             "materials_without_surface_output": [],
             "materials_without_surface_output_count": 0,
+            "material_with_any_surface_output": 0,
+            "material_without_any_surface_output": 0,
+            "materials_without_any_surface_output": [],
+            "material_with_mtlx_surface_output": 0,
+            "surface_output_context_counts": {},
+            "surface_outputs_without_source": [],
             "primvar_findings": [],
         },
         "assets": {
@@ -377,6 +398,8 @@ def new_report(stage_path: Path, stage: Usd.Stage, used_layers: list[Sdf.Layer],
             "unverifiable_texture_count": 0,
             "unverifiable_textures": [],
             "udim_set_count": 0,
+            # Sparse UDIMs are valid. A coverage gap alone never proves a tile is missing.
+            "missing_udim_tile_count": 0,
             "udim_tile_coverage_gap_count": 0,
             "udim_tile_coverage_gaps": [],
             "texture_extensions": {},
@@ -505,6 +528,23 @@ def inventory_prim(prim: Usd.Prim, path: str, inventory: PrimInventory, material
             inventory.subsets_by_parent_mesh[str(mesh.GetPath())].append(path)
 
 
+def inventory_composition(prim: Usd.Prim, shown_path: str, composition: dict) -> None:
+    """Count payloads and variant selections during the shared prim traversal."""
+    if prim.HasAuthoredPayloads():
+        composition["authored_payload_prim_count"] += 1
+    variants = prim.GetVariantSets()
+    for name in variants.GetNames():
+        composition["variant_set_count"] += 1
+        variant = variants.GetVariantSet(name)
+        selection = variant.GetVariantSelection()
+        if not selection:
+            continue
+        composition["variant_selection_count"] += 1
+        if selection not in variant.GetVariantNames():
+            composition["invalid_variant_selection_count"] += 1
+            add_example(composition["invalid_variant_selections"], f"{shown_path}: {name}={selection}", MAX_EXAMPLES)
+
+
 def scan_prims(
     stage: Usd.Stage,
     prims: list[Usd.Prim],
@@ -520,6 +560,7 @@ def scan_prims(
         path = str(prim.GetPath())
         check_prim_name(prim.GetName(), inventory.shown(path), report["naming"], prefix_style_re, findings)
         inventory_prim(prim, path, inventory, report["materials"])
+        inventory_composition(prim, inventory.shown(path), report["composition"])
         check_direct_bindings(stage, prim, inventory.shown, report["materials"], findings)
     return inventory
 
@@ -703,6 +744,16 @@ def check_material_primvars(
     return findings
 
 
+def material_surface_outputs(material: UsdShade.Material) -> list[tuple[str, UsdShade.Output]]:
+    """Enumerate authored outputs, excluding the schema's unauthored universal surface."""
+    outputs = []
+    for output in material.GetOutputs():
+        parts = output.GetFullName().split(":")[1:]
+        if parts[-1] == "surface":
+            outputs.append((":".join(parts[:-1]) or "universal", output))
+    return outputs
+
+
 def check_material_bindings(
     stage: Usd.Stage, inventory: PrimInventory, materials: dict, findings: list[Finding]
 ) -> None:
@@ -735,13 +786,32 @@ def check_material_bindings(
         add_example(materials["mesh_without_mesh_or_subset_material_examples"], shown(mesh_path), MAX_EXAMPLES)
         findings.append(Finding.create("mesh_without_mesh_or_subset_material", "scene", shown(mesh_path)))
 
+    contexts: Counter[str] = Counter()
     for material_path in inventory.material_paths:
-        surface = UsdShade.Material(stage.GetPrimAtPath(material_path)).GetSurfaceOutput()
+        material = UsdShade.Material(stage.GetPrimAtPath(material_path))
+        outputs = material_surface_outputs(material)
+        if outputs:
+            materials["material_with_any_surface_output"] += 1
+        else:
+            materials["material_without_any_surface_output"] += 1
+            add_example(materials["materials_without_any_surface_output"], shown(material_path), MAX_EXAMPLES)
+        for context, output in outputs:
+            contexts[context] += 1
+            if context == "mtlx":
+                materials["material_with_mtlx_surface_output"] += 1
+            if not output.HasConnectedSource():
+                add_example(
+                    materials["surface_outputs_without_source"], f"{shown(material_path)} ({context})", MAX_EXAMPLES
+                )
+
+        # Keep the existing universal output check independent of renderer-specific outputs.
+        surface = material.GetSurfaceOutput()
         if not surface or not surface.HasConnectedSource():
             materials["materials_without_surface_output_count"] += 1
             add_example(materials["materials_without_surface_output"], shown(material_path), MAX_EXAMPLES)
             findings.append(Finding.create("materials_without_surface_output", "scene", shown(material_path)))
 
+    materials["surface_output_context_counts"] = dict(sorted(contexts.items()))
     materials["material_prim_count"] = len(inventory.material_paths)
     materials["mesh_count"] = len(inventory.mesh_paths)
     materials["geom_subset_count"] = len(inventory.geom_subset_paths)

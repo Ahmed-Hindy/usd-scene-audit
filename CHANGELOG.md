@@ -4,6 +4,8 @@
 
 ### Added
 
+- Audit a folder of USD assets with `usd-audit scene --directory` and trace each finding to its stage.
+- Scene reports include authored stage metadata, payloads, variants, and MaterialX surface outputs.
 - Geometry can use multiple mesh workers with `--jobs`. Reports retain traversal order and shared face-cache statistics.
 
 - `usd-audit` runs geometry, names, scene, or all audits. The combined command shares one stage open. All commands support summary, JSON, SARIF, Markdown, and CSV output.
