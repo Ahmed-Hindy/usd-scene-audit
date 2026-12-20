@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 
 import pytest
+from pxr import Usd
 
 from usd_scene_audit import geometry, names_hierarchy, scene
 
@@ -74,6 +75,10 @@ def test_reports_match_golden(stage: Path) -> None:
         golden.write_text(json.dumps(actual, indent=1) + "\n", encoding="utf-8")
 
     expected = json.loads(golden.read_text(encoding="utf-8"))
+    # Check provenance against the installed runtime, which may differ from uv.lock.
+    runtime_version = ".".join(map(str, Usd.GetVersion()))
+    for report in expected.values():
+        report["usd_version"] = runtime_version
     assert actual == expected
     # Equal dicts can still differ in key order, which archived report diffs see.
     assert json.dumps(actual, indent=1) == json.dumps(expected, indent=1)
