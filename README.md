@@ -31,6 +31,8 @@ Keep `all` to run every audit, or replace it with one of these commands.
 | [`names`](docs/names-hierarchy-audit.md) | Prim names, hierarchy, and studio naming rules |
 | [`scene`](docs/scene-audit.md) | Missing assets, texture paths, composition, and material bindings |
 
+For a folder of assets, run `uv --system-certs run usd-audit scene --directory "Assets" --json-out package.json`. See [how the audit selects stages](docs/scene-audit.md#audit-a-directory).
+
 The summary groups findings by severity and code. Look up a code in the [check reference](docs/check-reference.md) for suggested fixes.
 
 ## Catch new errors in CI

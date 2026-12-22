@@ -116,7 +116,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],
@@ -249,7 +249,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],
@@ -415,7 +415,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],
@@ -514,7 +514,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],
@@ -596,7 +596,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],
@@ -619,6 +619,17 @@
   "meters_per_unit": 1.0,
   "up_axis": "Y",
   "layer_count": 2,
+  "composition": {
+   "default_prim_missing": false,
+   "has_authored_meters_per_unit": true,
+   "has_authored_up_axis": true,
+   "root_sublayer_count": 0,
+   "authored_payload_prim_count": 0,
+   "variant_set_count": 0,
+   "variant_selection_count": 0,
+   "invalid_variant_selection_count": 0,
+   "invalid_variant_selections": []
+  },
   "prims": {
    "total": 2,
    "by_type": {
@@ -668,6 +679,12 @@
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
    "materials_without_surface_output_count": 0,
+   "material_with_any_surface_output": 0,
+   "material_without_any_surface_output": 0,
+   "materials_without_any_surface_output": [],
+   "material_with_mtlx_surface_output": 0,
+   "surface_output_context_counts": {},
+   "surface_outputs_without_source": [],
    "primvar_findings": []
   },
   "assets": {
@@ -684,6 +701,7 @@
    "unverifiable_texture_count": 0,
    "unverifiable_textures": [],
    "udim_set_count": 0,
+   "missing_udim_tile_count": 0,
    "udim_tile_coverage_gap_count": 0,
    "udim_tile_coverage_gaps": [],
    "texture_extensions": {},
@@ -709,7 +727,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],
@@ -758,6 +776,17 @@
   "meters_per_unit": 1.0,
   "up_axis": "Y",
   "layer_count": 2,
+  "composition": {
+   "default_prim_missing": false,
+   "has_authored_meters_per_unit": true,
+   "has_authored_up_axis": true,
+   "root_sublayer_count": 0,
+   "authored_payload_prim_count": 0,
+   "variant_set_count": 0,
+   "variant_selection_count": 0,
+   "invalid_variant_selection_count": 0,
+   "invalid_variant_selections": []
+  },
   "prims": {
    "total": 2,
    "by_type": {
@@ -807,6 +836,12 @@
    "geom_subset_without_material_examples": [],
    "materials_without_surface_output": [],
    "materials_without_surface_output_count": 0,
+   "material_with_any_surface_output": 0,
+   "material_without_any_surface_output": 0,
+   "materials_without_any_surface_output": [],
+   "material_with_mtlx_surface_output": 0,
+   "surface_output_context_counts": {},
+   "surface_outputs_without_source": [],
    "primvar_findings": []
   },
   "assets": {
@@ -823,6 +858,7 @@
    "unverifiable_texture_count": 0,
    "unverifiable_textures": [],
    "udim_set_count": 0,
+   "missing_udim_tile_count": 0,
    "udim_tile_coverage_gap_count": 0,
    "udim_tile_coverage_gaps": [],
    "texture_extensions": {},
@@ -848,7 +884,7 @@
    "unloaded_payload_count": 0,
    "unloaded_payload_paths": []
   },
-  "tool_version": "1.0.0",
+  "tool_version": "1.1.0",
   "schema_version": 2,
   "usd_version": "0.26.5",
   "diagnostics": [],

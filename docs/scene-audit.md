@@ -7,6 +7,29 @@ prim inventory, and authored dependencies.
 uv --system-certs run usd-audit scene tests/fixtures/assets_missing_texture.usda --json-out usd_scene_audit.json
 ```
 
+## Audit a directory
+
+```sh
+uv --system-certs run usd-audit scene --directory "Assets" --json-out package.json
+```
+
+The audit searches subfolders for stages named after their parent folder, such as
+`Chair/Chair.usda`. If it finds any, it audits only those entry points across
+the entire tree. Matching ignores case and prefers `.usd`, then `.usda`, `.usdc`,
+and `.usdz` when a folder has several matches. If none match, it audits every
+USD file, including individual layers.
+
+One configuration applies to the whole directory. The report includes per-stage
+results and counts shared textures once by identifier. If a stage fails to open,
+the command keeps the other results and exits with code 2. Baseline comparisons
+require a single stage.
+
+## Composition and materials
+
+Each stage report records its default prim, authored units and up axis, root
+sublayers, payloads, and variant selections. Material counts distinguish
+MaterialX and other render contexts from the universal surface output.
+
 ## Materials and shader inputs
 
 The audit inventories materials and shaders, checks material surface outputs,
