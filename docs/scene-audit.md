@@ -4,13 +4,13 @@ Run this audit to review a composed stage's material assignments, shader inputs,
 prim inventory, and authored dependencies.
 
 ```sh
-uv --system-certs run usd-audit scene tests/fixtures/assets_missing_texture.usda --json-out usd_scene_audit.json
+uv run usd-audit scene tests/fixtures/assets_missing_texture.usda --json-out usd_scene_audit.json
 ```
 
 ## Audit a directory
 
 ```sh
-uv --system-certs run usd-audit scene --directory "Assets" --json-out package.json
+uv run usd-audit scene --directory "Assets" --json-out package.json
 ```
 
 The audit searches subfolders for stages named after their parent folder, such as
