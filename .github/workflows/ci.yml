@@ -17,13 +17,13 @@ jobs:
           python-version: "3.13"
           enable-cache: true
       - name: Check the dependency lock
-        run: uv --system-certs lock --check
+        run: uv lock --check
       - name: Install development dependencies
-        run: uv --system-certs sync --locked --dev
+        run: uv sync --locked --dev
       - name: Lint
-        run: uv --system-certs run --no-sync ruff check
+        run: uv run --no-sync ruff check
       - name: Check formatting
-        run: uv --system-certs run --no-sync ruff format --check
+        run: uv run --no-sync ruff format --check
 
   test:
     runs-on: ${{ matrix.os }}
@@ -44,9 +44,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install dependencies
-        run: uv --system-certs sync --locked --all-extras --dev
+        run: uv sync --locked --all-extras --dev
       - name: Run tests
-        run: uv --system-certs run --no-sync pytest --cov=usd_scene_audit --cov-report=term-missing
+        run: uv run --no-sync pytest --cov=usd_scene_audit --cov-report=term-missing
       - name: Publish coverage summary
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
-        run: uv --system-certs run --no-sync coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+        run: uv run --no-sync coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"

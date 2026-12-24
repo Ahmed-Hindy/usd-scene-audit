@@ -3,7 +3,7 @@
 Run this audit to review prim names and organization in a composed stage.
 
 ```sh
-uv --system-certs run usd-audit names tests/fixtures/golden_corpus/naming.usda --json-out usd_names_audit.json
+uv run usd-audit names tests/fixtures/golden_corpus/naming.usda --json-out usd_names_audit.json
 ```
 
 ## Naming and hierarchy checks
@@ -29,14 +29,14 @@ name. The audit exempts known container names and generated internal names.
 Scene prefix checks also allow the plural container names `payloads` and `variants`.
 
 ```sh
-uv --system-certs run usd-audit names tests/fixtures/golden_corpus/naming.usda --prefix-style-pattern 'USD_[A-Z]+_[A-Za-z0-9]+'
+uv run usd-audit names tests/fixtures/golden_corpus/naming.usda --prefix-style-pattern 'USD_[A-Z]+_[A-Za-z0-9]+'
 ```
 
 Provide a JSON policy to set project conventions. You can also load the same
 policy through `.usd-audit.toml`. [Audit configuration](configuration.md)
 
 ```sh
-uv --system-certs run usd-audit names tests/fixtures/golden_corpus/naming.usda --naming-policy docs/naming_policy.example.json --text-lint
+uv run usd-audit names tests/fixtures/golden_corpus/naming.usda --naming-policy docs/naming_policy.example.json --text-lint
 ```
 
 | Policy key | Purpose |

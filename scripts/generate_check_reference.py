@@ -12,7 +12,7 @@ def render() -> str:
     lines = [
         "# Audit check reference",
         "",
-        "Regenerate with `uv --system-certs run python scripts/generate_check_reference.py`.",
+        "Regenerate with `uv run python scripts/generate_check_reference.py`.",
         "Use the exact code with `--only`, `--ignore`, or a suppression rule.",
         "The domain below groups related checks. The JSON finding's domain identifies the audit that emitted it.",
         "The serious gate counts errors. The any gate also counts warnings and informational findings.",

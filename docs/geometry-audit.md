@@ -54,7 +54,7 @@ A cache with pre-roll on `points` but `extent` authored only over the shot range
 ### Selecting a frame
 
 ```sh
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --frame 1001
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --frame 1001
 ```
 
 Reports record `requested_frame` (the value passed, or `null`) and `time_code` (the numeric frame evaluated, or `"earliest"`/`"default"`), so a report states which moment in time it describes.
@@ -62,8 +62,8 @@ Reports record `requested_frame` (the value passed, or `null`) and `time_code` (
 ### Comparing time samples
 
 ```bash
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --time-samples attribute --max-samples 100
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --time-samples stage-range --max-samples 24
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --time-samples attribute --max-samples 100
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --time-samples stage-range --max-samples 24
 ```
 
 The default audit runs at one time code. Enable `--time-samples attribute` to check the authored point, topology, and extent sample times. Use `stage-range` for one-time-code increments starting at the authored stage start, including the end. A stage without an authored range uses the attribute sample times.
@@ -120,7 +120,7 @@ Otherwise one defect would repeat as a finding for every index and every primvar
 Override them with:
 
 ```sh
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --zero-area-epsilon 1e-10 --huge-coord-threshold 100000 --extent-tolerance 1e-3
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --zero-area-epsilon 1e-10 --huge-coord-threshold 100000 --extent-tolerance 1e-3
 ```
 
 ## Audit Modes
@@ -140,14 +140,14 @@ The expensive part of the audit is the exact per-face geometry pass: repeated ve
 Install the optional extra with:
 
 ```sh
-uv --system-certs sync --extra numba
+uv sync --extra numba
 ```
 
 Force a specific engine with:
 
 ```sh
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --geometry-engine numba
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --geometry-engine numpy
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --geometry-engine numba
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --geometry-engine numpy
 ```
 
 The JSON report includes both `geometry_engine`, the requested mode, and `face_analysis_engine`, the engine actually used. Numba only accelerates numeric mesh-array checks; USD composition, prototype traversal, attribute reads, JSON writing, normal validation, and primvar validation still run through the Python/OpenUSD path.
@@ -163,7 +163,7 @@ Reports include `phase_timings`, which breaks the audit into broad buckets such 
 Example:
 
 ```sh
-uv --system-certs run usd-audit geometry tests/fixtures/animated_points_valid.usda --audit-mode standard --mesh-cache face-hash --json-out usd_geometry_audit_standard_cached.json
+uv run usd-audit geometry tests/fixtures/animated_points_valid.usda --audit-mode standard --mesh-cache face-hash --json-out usd_geometry_audit_standard_cached.json
 ```
 
 ### Cache key benchmark

@@ -4,11 +4,11 @@ Use Python 3.10–3.13 and the locked project environment. The optional Numba
 backend lets you run both per-face engines from the test suite.
 
 ```sh
-uv --system-certs sync --locked --all-extras --dev
-uv --system-certs lock --check
-uv --system-certs run --no-sync ruff check
-uv --system-certs run --no-sync ruff format --check
-uv --system-certs run --no-sync pytest --cov=usd_scene_audit
+uv sync --locked --all-extras --dev
+uv lock --check
+uv run --no-sync ruff check
+uv run --no-sync ruff format --check
+uv run --no-sync pytest --cov=usd_scene_audit
 ```
 
 ## Adding a check
@@ -34,8 +34,8 @@ discovers standalone `.usda` fixtures automatically.
 On Linux or macOS, regenerate golden JSON after a deliberate report change.
 
 ```sh
-USD_AUDIT_UPDATE_GOLDEN=1 uv --system-certs run pytest tests/test_golden_reports.py
-uv --system-certs run pytest tests/test_golden_reports.py
+USD_AUDIT_UPDATE_GOLDEN=1 uv run pytest tests/test_golden_reports.py
+uv run pytest tests/test_golden_reports.py
 ```
 
 In PowerShell, set `$env:USD_AUDIT_UPDATE_GOLDEN = "1"` before the first command
