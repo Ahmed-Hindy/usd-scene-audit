@@ -14,7 +14,7 @@ The comparison counts new, fixed, and unchanged findings.
 | Code | Meaning |
 | --- | --- |
 | `0` | Success |
-| `1` | New findings at or above the `--fail-on` threshold |
+| `1` | New findings matching the `--fail-on` policy exceed `--fail-threshold` (default `0`) |
 | `2` | Invalid input or a failed run |
 
 See [configuration](configuration.md) and [report schema](report-schema.md) for related options.
